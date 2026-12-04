@@ -85,6 +85,10 @@ export default function SetAlertScreen() {
       pickedDayCount: nightsMode === 'pick' ? pickedDays.size : 0,
       timing,
       isUpdate: existing != null,
+      // Which object, for target alerts: same planKey format as
+      // object-detail's `target_added`, so the two events join.
+      objectName: isLocation ? undefined : alertLabel,
+      planKey: isLocation ? undefined : `${locIndex}-${type}-${objIndex ?? 'prime'}`,
     });
     router.back();
   }

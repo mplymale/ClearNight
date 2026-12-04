@@ -89,7 +89,7 @@ if (Platform.OS === 'android') {
 // of just opening the app to wherever it last was.
 export type AlertNavData =
   | { kind: 'location'; locationName: string }
-  | { kind: 'target'; locationName: string; targetType: 'prime' | 'object'; objIndex?: number };
+  | { kind: 'target'; locationName: string; targetType: 'prime' | 'object'; objIndex?: number; objectName?: string };
 
 interface ScheduleParams {
   title: string;

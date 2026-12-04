@@ -362,6 +362,9 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
             locationName: loc.name,
             targetType: type,
             objIndex: type === 'object' ? parseInt(objIndex, 10) : undefined,
+            // Carried so `alert_opened` can say which object was tapped
+            // without a lookup that breaks if the location was edited.
+            objectName: rec.label,
           };
         } else {
           continue;

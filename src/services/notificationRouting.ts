@@ -38,11 +38,24 @@ export function useNotificationRouting() {
       // opened alert, and how often that happens is itself worth knowing.
       if (!trackedResponseIds.current.has(responseId)) {
         trackedResponseIds.current.add(responseId);
+        // Notifications scheduled by older builds (and server pushes) carry
+        // no objectName, so fall back to looking it up from the location.
+        let objectName: string | undefined;
+        if (navData.kind === 'target') {
+          objectName = navData.objectName;
+          if (!objectName && locIndex !== -1) {
+            const l = locations[locIndex];
+            objectName = navData.targetType === 'prime'
+              ? l.prime?.name
+              : navData.objIndex != null ? l.objects?.[navData.objIndex]?.name : undefined;
+          }
+        }
         track('alert_opened', userIdRef.current, {
           kind: navData.kind,
           locationName: navData.locationName,
           targetType: navData.kind === 'target' ? navData.targetType : undefined,
           objIndex: navData.kind === 'target' ? navData.objIndex : undefined,
+          objectName,
           coldStart,
           locationFound: locIndex !== -1,
         });
