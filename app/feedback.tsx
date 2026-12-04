@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useNightVision, NV_CARD } from '../src/context/NightVisionContext';
 import { useAuth } from '../src/context/AuthContext';
-import { FeatureVoteCard } from '../src/components/feedback/FeatureVoteCard';
+import { IdeaBox } from '../src/components/feedback/IdeaBox';
 
 const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdAiMbjFPOTkY7rsBXo5Gar4WNbqSbIwKqescIH1oGUMxzEAQ/viewform?embedded=true';
 
@@ -44,8 +44,8 @@ export default function FeedbackScreen() {
         <Text style={styles.navTitle}>Feedback</Text>
         <View style={styles.navSpacer} />
       </View>
-      {/* One-tap "what should we build next?" vote, above the general form */}
-      <FeatureVoteCard userId={user?.id ?? null} />
+      {/* Open "got an idea?" box, above the general form */}
+      <IdeaBox userId={user?.id ?? null} />
       {loading && (
         <View style={styles.loader}>
           <ActivityIndicator color="#7ef0d2" />
