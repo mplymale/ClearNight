@@ -28,11 +28,12 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
 - [x] Alert target names in analytics (468a856)
 - [x] Location swipe: native horizontal pager (608515c). Needs a device test: diagonal drags,
       chevrons, day strip, pull-to-refresh, 1 vs. several spots, free tier.
-- [x] "What should we build next?" vote (c926563, moved a0e3e73) + `feature_votes` table (applied
-      to Supabase). Per Mike it lives at the top of Settings > Feedback, not on the home screen,
-      so it never interrupts; it shows the person's current vote and lets them change it. **Mike to confirm the vote options:** placeholders are Observing log,
-      Eclipse & planet alerts, Apple Watch, Planet finder, Something else (everything on this
-      list ships in this release, so the vote asks about what comes after it).
+- [x] Idea box (a187889): per Mike, an open "Got an idea for ClearNight?" text box at the top of
+      Settings > Feedback (not voting, not on the home screen). Saves to a new `feature_ideas`
+      table; `idea_submitted` event carries length only. **Pending:** apply
+      supabase/migrations/20261204230000_feature_ideas.sql (drops the empty, never-shipped
+      `feature_votes` table, creates `feature_ideas`); Supabase's confirmation prompt timed out.
+      Open question: keep the Google Form below it (bug reports), or drop it?
 - [ ] Meteor showers  - [ ] Rocket launches  - [ ] ISS passes  - [ ] Aurora alerts
 - [ ] Dark sky map (license check first)
 - [ ] Share card, home screen widget: need a new native library / native target, which needs
