@@ -24,6 +24,7 @@ import { FactorChips } from '../../src/components/home/FactorChips';
 import { LockedCards } from '../../src/components/home/LockedCards';
 import { NightArc } from '../../src/components/home/NightArc';
 import { FeaturedTargets } from '../../src/components/home/PrimeTargetCard';
+import { FeatureVoteCard } from '../../src/components/home/FeatureVoteCard';
 import { MoonHumidityRow } from '../../src/components/home/MoonHumidityRow';
 import { SkyBackground } from '../../src/components/home/SkyBackground';
 import { StarField } from '../../src/components/home/StarField';
@@ -488,6 +489,9 @@ export default function HomeScreen() {
             );
           })}
         </ScrollView>
+
+        {/* "What should we build next?" vote — shows after a few opens */}
+        <FeatureVoteCard userId={user?.id ?? null} accent={verdict.accent} />
 
         {/* ── FREE: locked upsell cards (week ahead + alerts) ── */}
         {isFree && (
