@@ -4,6 +4,8 @@ import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useNightVision, NV_CARD } from '../src/context/NightVisionContext';
+import { useAuth } from '../src/context/AuthContext';
+import { FeatureVoteCard } from '../src/components/feedback/FeatureVoteCard';
 
 const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdAiMbjFPOTkY7rsBXo5Gar4WNbqSbIwKqescIH1oGUMxzEAQ/viewform?embedded=true';
 
@@ -30,6 +32,7 @@ export default function FeedbackScreen() {
   const { nightVision } = useNightVision();
   const bg = nightVision ? NV_CARD : '#0a0d18';
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   return (
     <View style={[styles.screen, { backgroundColor: bg, paddingTop: insets.top }]}>
@@ -41,6 +44,8 @@ export default function FeedbackScreen() {
         <Text style={styles.navTitle}>Feedback</Text>
         <View style={styles.navSpacer} />
       </View>
+      {/* One-tap "what should we build next?" vote, above the general form */}
+      <FeatureVoteCard userId={user?.id ?? null} />
       {loading && (
         <View style={styles.loader}>
           <ActivityIndicator color="#7ef0d2" />
