@@ -32,7 +32,21 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
       Settings > Feedback (not voting, not on the home screen). Saves to a new `feature_ideas`
       table (migration applied Dec 4, 6:30 PM; empty `feature_votes` dropped). `idea_submitted`
       event carries length only. Google Form stays below it as is (Mike).
-- [ ] Meteor showers  - [ ] Rocket launches  - [ ] ISS passes  - [ ] Aurora alerts
+- **Design decision (Mike, Dec 4, 6:37 PM): meteor showers, ISS passes, aurora and rocket
+  launches are new TARGETS on Tonight's Targets (new sections), not a separate screen.** They use
+  the existing target alerts. Advance notice comes from alerts; launches also get a one-line
+  "Next launch near you" so the section is never empty.
+- **(Mike, 6:38 PM): they also go on onboarding's interest picker** ("What do you chase?").
+  Proposed: 6 tiles in a 2x3 grid: Milky Way, Deep sky, Planets, Meteors, Aurora, Satellites &
+  launches. Found: existing users can never change interests (no Settings entry), and their saved
+  interests lack the new keys, so the home card would hide the new targets from them. Proposed
+  fix: turn the new interests on for existing users + add an Interests row in Settings.
+- **Prerequisite bug (found Dec 4):** favorites/alerts/plan key targets by list position
+  (`${locIndex}-object-${objIndex}`), and the list is rebuilt nightly, so a saved favorite/alert
+  can drift to a different object when meteor showers enter/leave. Satellites would make it
+  worse. Fix first: key by stable name, with a one-time migration of saved keys.
+- [ ] Stable target keys  - [ ] Meteor showers (peak, Moon, countdown)  - [ ] Satellites (ISS)
+  - [ ] Aurora  - [ ] Rocket launches  - [ ] Onboarding + Settings interests
 - [ ] Dark sky map (license check first)
 - [ ] Share card, home screen widget: need a new native library / native target, which needs
       one CocoaPods install command run on the Mac (Terminal) before archiving.
