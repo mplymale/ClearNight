@@ -28,8 +28,9 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
 - [x] Alert target names in analytics (468a856)
 - [x] Location swipe: native horizontal pager (608515c). Needs a device test: diagonal drags,
       chevrons, day strip, pull-to-refresh, 1 vs. several spots, free tier.
-- [x] "What should we build next?" vote card (c926563) + `feature_votes` table (applied to
-      Supabase). **Mike to confirm the vote options:** placeholders are Observing log,
+- [x] "What should we build next?" vote (c926563, moved a0e3e73) + `feature_votes` table (applied
+      to Supabase). Per Mike it lives at the top of Settings > Feedback, not on the home screen,
+      so it never interrupts; it shows the person's current vote and lets them change it. **Mike to confirm the vote options:** placeholders are Observing log,
       Eclipse & planet alerts, Apple Watch, Planet finder, Something else (everything on this
       list ships in this release, so the vote asks about what comes after it).
 - [ ] Meteor showers  - [ ] Rocket launches  - [ ] ISS passes  - [ ] Aurora alerts
