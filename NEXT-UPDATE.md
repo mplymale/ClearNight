@@ -1,0 +1,230 @@
+# ClearNight: notes for the next big update
+
+_Last updated Dec 4, 2026: removed the "Did you go out?" check-in (Mike: no user-generated content to moderate yet); rocket launches back in, simplest version._
+
+## Baseline (verified Dec 4, 2026)
+
+- **Live on the App Store: 1.0.6 (33).** Checked four ways: App Store Connect shows 1.0.6 "Ready
+  for Distribution" with build 33 attached; TestFlight's newest upload is 33 (nothing after it);
+  the public App Store lookup shows 1.0.6, released Nov 4; local app.json / Info.plist /
+  Xcode project all say 1.0.6 (33). EAS manages build numbers remotely, so the next build is 34.
+- **Build 33 = commit 605ec8a (Nov 3).** `main` has **5 newer commits (Nov 9) that are NOT in
+  the store**: the six activation-funnel analytics events + pre-sign-in event queue (the
+  analytics brief, already implemented), ad units chosen by build profile, and push-token
+  reclaim so reinstalls don't get doubled/ghost alerts. They ship in the next release and have
+  never been in a production build, so test them with it.
+- **Server side is already live:** the `send-alerts` Supabase function (v10) was deployed Nov 9.
+  It skips a push when the phone already has a local notification queued (`fires`). Build 33
+  already syncs `fires`, so this is compatible with what users have now.
+- Uncommitted locally: AGENTS.md edits, this file, App Store graphics/screenshots folders.
+
+## 0. Release plan: EVERYTHING ships together in the next release (Mike, Dec 4, 4:08 PM)
+
+**Scope (Mike, Dec 4, 4:20 PM): finish the whole list, then ship, built in the current Xcode 26
+on this iMac.** Exception: the CocoaPods move (section 1) waits for Expo, see there. Mike plans to
+get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
+
+**Progress on branch `release-next`** (each item committed after type-check + iOS bundle build):
+- [x] Alert target names in analytics (468a856)
+- [x] Location swipe: native horizontal pager (608515c). Needs a device test: diagonal drags,
+      chevrons, day strip, pull-to-refresh, 1 vs. several spots, free tier.
+- [x] "What should we build next?" vote card (c926563) + `feature_votes` table (applied to
+      Supabase). **Mike to confirm the vote options:** placeholders are Observing log,
+      Eclipse & planet alerts, Apple Watch, Planet finder, Something else (everything on this
+      list ships in this release, so the vote asks about what comes after it).
+- [ ] Meteor showers  - [ ] Rocket launches  - [ ] ISS passes  - [ ] Aurora alerts
+- [ ] Dark sky map (license check first)
+- [ ] Share card, home screen widget: need a new native library / native target, which needs
+      one CocoaPods install command run on the Mac (Terminal) before archiving.
+
+Noticed, not on the list: Supabase has 797 profiles vs ~9 active users in PostHog (likely the
+old duplicate anonymous-session bug). Supabase security advisor flags `handle_new_user()` and
+`register_push_token()` as SECURITY DEFINER functions callable via the API by anyone; worth a
+look in a later release.
+
+Mike: "I want all of it to be included in the next release." So no separate small release of the
+Nov 9 fixes. The 1.0.7 (36) Xcode archive below was built and verified but should NOT be submitted
+for review on its own. (Earlier note, now superseded: "ship 1.0.7 first with only the Nov 9 commits".)
+
+### History of the 1.0.7 (36) archive
+
+On the current Expo SDK 54 / CocoaPods setup, before the migration. Contents: the six
+analytics events + pre-sign-in event queue, ad units by build profile, push-token reclaim
+(no ghost/double alerts after reinstall). Test on TestFlight before submitting: events arrive in
+PostHog (project 682102), ads load (live units in production builds; testers must not tap them),
+alerts arrive exactly once, including after a reinstall.
+
+Status (Dec 4, 4:08 PM): the EAS build/auto-submit of 1.0.7 (35) never reached Apple. Switched to
+a local Xcode archive: **1.0.7 (36)**, archived 4:04 PM with Xcode 26.3 / iOS 26.2 SDK. Verified
+inside the archive: version 1.0.7 (36), live AdMob unit IDs, test-ads flag inlined out, all six
+events present. Local-only settings for this: ios/ Info.plist + pbxproj set to 1.0.7 (36) and
+`export EXPO_PUBLIC_USE_TEST_ADS=false` in ios/.xcode.env.local (eas.json does not apply to Xcode
+builds). app.json buildNumber "36" is uncommitted. Build 33 and earlier were also Xcode uploads,
+which is why the EAS remote counter was stale at 15.
+Not uploaded and not submitted (superseded by the all-in-one release decision above). Optional:
+upload 36 to TestFlight only, to test the Nov 9 fixes early, without submitting it for review.
+Before the next EAS build run `eas build:version:set -p ios` = 36 (or higher if 36 gets uploaded).
+
+Written Nov 25, 2026. Nothing here is urgent; do these together in the next major release.
+
+## 1. Move off CocoaPods (RevenueCat + Expo)
+
+**Why:** CocoaPods' public repository goes read-only on **Dec 2, 2026**. No new or updated
+libraries get published there after that. RevenueCat emailed about it (Nov 25).
+
+**Where we are now:**
+- Expo SDK 54, React Native 0.81.5, iOS built with CocoaPods (`ios/Podfile`).
+- `react-native-purchases` ^10.15.1 (RevenueCat iOS 5.96.1), installed through CocoaPods.
+
+**What breaks and when:**
+- Nothing breaks on Dec 2. The shipped app, existing builds and the current SDK versions keep working.
+- `react-native-purchases` **12** is the first version that needs Swift Package Manager (SPM) on iOS.
+  Upgrading to it (even for a bug fix) means moving RevenueCat's iOS side to SPM.
+- CocoaPods also installs React Native and every Expo module here, so this is a project-wide
+  move, not just RevenueCat. Expo is moving off CocoaPods as well.
+
+**Plan:**
+1. Upgrade Expo to the current SDK first (read the versioned Expo docs per AGENTS.md), then
+   `react-native-purchases` to the latest major, in the same release.
+2. Follow Expo's guidance for building iOS without CocoaPods for that SDK, and RevenueCat's
+   CocoaPods-to-SPM migration (their `revenuecat-migrate-to-spm` skill in the RevenueCat AI
+   toolkit: https://www.revenuecat.com/docs/tools/ai-toolkit/plugins).
+3. Test on device: purchases, restore, the paywall, entitlements after reinstall, and the
+   RevenueCat ↔ Supabase user id link.
+
+Cairna and Dive Tend already use SPM for RevenueCat and are not affected.
+
+**Status (Dec 4): waiting on Expo, deliberately not in this release.** RevenueCat's own
+CocoaPods-to-SPM guide says React Native's SPM integration is experimental, tells Expo apps to stay
+on CocoaPods for now, and requires React Native 0.88+ (ClearNight: 0.81; 0.88 comes with Expo
+SDK 58, in beta). Existing pod versions stay available, so nothing breaks; the only cost is no
+RevenueCat updates past v10 until then. Revisit when Expo ships official non-CocoaPods iOS builds.
+
+**Recommended direction (Dec 4, not yet decided by Mike): target iOS 27 and build on EAS.** Mike's iMac is Intel; Xcode 27
+installs only on Apple silicon, so this Mac tops out at Xcode 26. When Apple starts requiring the
+27 SDK (expected around April 2027, not yet confirmed by Apple), local builds here stop being
+accepted. Expo SDK 58 (beta as of Dec 4) is the release built for iOS 27 (scene-based life cycle),
+and EAS is adding Xcode 27 images. So aim the migration at the newest stable Expo SDK that supports
+iOS 27 (SDK 58 once stable), built on EAS, to get off CocoaPods and off the Intel Mac in one move.
+Same exposure applies to Cairna and Dive Tend.
+
+## 2. Analytics: which alerts people set for which targets
+
+**Goal:** a PostHog chart of the most popular alerts per target (asked for on Nov 24; held for
+the next update).
+
+**Gap:** `alert_set` (app/set-alert.tsx) sends `alertType`, `targetKind`, `threshold`,
+`nightsMode`, but not *which* object. `alert_opened` (src/services/notificationRouting.ts) sends
+`targetType` and `objIndex` but no name.
+
+**Change:**
+- Add `objectName` (and `planKey`, matching `target_added`) to `alert_set` for target alerts.
+- Add `objectName` to `alert_opened` for target alerts.
+- Then build the chart in PostHog (Clear Night project 682102): `alert_set` broken down by
+  `objectName`, filtered to `alertType = target`.
+
+## 3. New feature candidates (brainstormed Dec 4, 2026, not decided yet)
+
+The Nov 29 feature list (rocket launches / ISS) lived only in a chat that later chats can't open,
+so these ideas were redone from scratch. Keep this file as the single planning list: add to it
+here, not only in chat.
+
+Ranked by fit with ClearNight's promise ("tell me when to look up") vs. cost:
+
+1. **Meteor shower calendar + peak alerts** (static data, low cost). Showers ranked by that
+   night's clarity score and moonlight at the user's saved spots. Fits the existing alert system.
+   Quadrantids peak Jan 3-4, so it's worth shipping before then.
+2. **ISS / bright satellite passes**. Visible passes over saved locations; alert only when the
+   pass is visible *and* the sky is clear. Data: compute from TLEs (CelesTrak + satellite.js,
+   no API key) or the N2YO API. Good premium alert.
+3. **Aurora alerts**. NOAA SWPC Kp forecast x cloud cover at saved locations. Big interest
+   during the current solar cycle; free data.
+4. **Shareable forecast card**. Tonight's score + location as an image for Messages/Instagram.
+   Cheap growth lever.
+5. **Home screen widget (tonight's score)**. Highest daily-engagement payoff, but it's a native
+   WidgetKit target in an Expo app. Do it *after* the CocoaPods/SPM migration, not in the same
+   release.
+6. **Rocket launches: "near you" and "can you see it?" (Dec 4: Mike's minimum = launches
+   close to the user; next = whether they can see it, based on the rocket).**
+   - **Data:** The Space Devs Launch Library 2 (free, no key; anonymous limit 15 calls/hour per
+     IP). Each launch has rocket configuration/family, pad coordinates, launch time/window,
+     status, orbit, and webcast links. Fetch the next ~25 launches in the app, cache ~6 hours.
+     Their FAQ asks commercial users to consider supporting them on Patreon (also the way to
+     get a key with higher limits).
+   - **Step 1 (minimum): near you.** Distance from the user (current location or saved spots) to
+     each pad with the existing `haversineMiles` (src/services/geo.ts). Sort nearest first and
+     show distance plus a compass direction to look ("look SE"). Most launches come from a
+     handful of pads (Florida, Vandenberg, Wallops, Starbase, NZ), so always show "nearest
+     upcoming launch" so the screen is never empty.
+   - **Step 2: can you see it?** A simple rules table, no physics:
+     - *Rocket size class* from the rocket family: heavy (Starship, Falcon Heavy, SLS, New
+       Glenn), medium (Falcon 9, Atlas V, Vulcan), small (Electron, Firefly Alpha). Each class
+       gets a visibility radius. Start with rough guesses (e.g. heavy ~600 mi, medium ~400 mi,
+       small ~150 mi) and tune from real sighting reports; treat them as estimates.
+     - *Light at launch time*, from SunCalc (already used in src/services/moon.ts): night or
+       twilight = visible; twilight = best (the sunlit "jellyfish" plume); daytime = only "if
+       you're close, you may see it" (under ~50 mi).
+     - *Clouds* at the user's spot at launch time, from ClearNight's own forecast. This is the
+       part other launch apps don't do.
+     - Result label: **Likely visible / Maybe, low on the horizon / Not visible** with the reason
+       ("too far", "daytime", "cloudy").
+   - **Later:** use the trajectory (orbit type, e.g. ISS launches from Florida head northeast up
+     the East Coast) to widen the radius along the flight path; launch alerts for "Likely
+     visible" launches.
+
+7. **"What should we build next?" prompt (Dec 4: Mike wants this, higher priority).** Today
+   feedback is buried: Settings > Feedback (app/settings.tsx:804) opens an embedded Google Form
+   (app/feedback.tsx). Plan:
+   - Surface it where people are: a dismissible card on the home screen (app/(tabs)/index.tsx),
+     shown at a good moment (after a few opens, or the morning after a GO night), not on first run.
+   - Make it a native one-tap vote, not the Google Form: show items 1-6 above plus "Something
+     else" with a text box. This doubles as feature voting for this list.
+   - Store answers in a Supabase table keyed to the user id (the same id PostHog and RevenueCat
+     use), and send a `feature_vote` event through the existing `track()`.
+   - Keep the Settings entry and the Google Form for bug reports.
+   Caveat: with ~9 active users, read votes as direction, not proof.
+
+8. **Dark sky / light pollution map (Dec 4: Mike calls this "a big one").** Reference: a competitor
+   screenshot with a color map, search, and a saved-site card (Bortle class, SQM brightness,
+   limiting magnitude, drive time, "Open in Maps").
+   - **It also fixes the score.** Bortle today is a guess: src/services/bortleEstimate.ts uses a
+     hard-coded list of major cities with radii, plus 252 entries in darkSkyPlaces.ts. A real
+     light-pollution grid would make every Bortle number (and scoreEngine) accurate, map or not.
+   - **Data licensing is the first gate (paid app).** The Falchi 2016 World Atlas (the usual
+     source of these maps) is published CC BY-NC, i.e. non-commercial; confirm the dataset terms
+     or ask the authors before using it. Raw VIIRS night lights (NASA Black Marble VNP46, EOG
+     monthly composites, listed as public domain on Earth Engine) are free to use, but they show
+     light at the source, not skyglow, so they need a skyglow model + Bortle calibration step
+     (offline preprocessing into map tiles, hosted on Supabase storage or similar).
+   - **Rendering without a new native dependency:** MapLibre GL JS inside the existing
+     react-native-webview, with the light-pollution layer as raster tiles. Avoids adding
+     react-native-maps during the CocoaPods/SPM migration. Needs a basemap source
+     (self-hosted PMTiles/Protomaps or a hosted tile provider).
+   - **Scope for v1:** map + tap any point for Bortle and SQM + "save as location" + Open in
+     Maps. Drive time and dark-spot search can come later.
+   - Likely premium. It is also the strongest App Store screenshot of anything on this list,
+     which helps the visibility problem below.
+
+## 4. Fixes
+
+1. **Swiping between locations on the home screen is unreliable (Dec 4, Mike: "it's not
+   good").**
+   - **Why:** the left/right swipe is a JavaScript PanResponder (app/(tabs)/index.tsx ~297-350)
+     sitting inside the page's vertical ScrollView. iOS's native scroll view grabs any slightly
+     vertical drag first and cancels the swipe, so diagonal swipes scroll instead. The swipe area
+     was also narrowed to the NightArc only (so the cards' taps still work), but the whole block
+     slides, so swiping on the chips or target cards does nothing. It feels random.
+   - **Recommended fix:** replace the PanResponder with a native horizontal pager: a horizontal
+     `FlatList`/`ScrollView` with `pagingEnabled`, one page per location, inside the vertical
+     scroll. iOS then locks direction natively (the Apple Weather pattern). No new native
+     dependency, so it's safe during the CocoaPods/SPM migration. Test any horizontal scroller
+     nested inside a page (e.g. the day strip) against the pager.
+   - Alternative if paging is too big a refactor: react-native-gesture-handler Pan with
+     `activeOffsetX` / `failOffsetY` so vertical scroll wins clearly and horizontal wins clearly.
+     That adds a native dependency (better after the migration).
+   - Either way keep the ‹ › chevrons and dots, and consider a tap-to-open location picker on
+     the location name, since swipes aren't discoverable.
+
+Open question before committing to features: PostHog showed ~9 active people in 30 days (early
+Nov brief). With that few users, App Store visibility (screenshots not showing in search results)
+and sharing may matter more than new features.
