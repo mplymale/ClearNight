@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Animated,
   Dimensions,
-  PanResponder,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -294,61 +292,37 @@ export default function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fire on what is shown, not on data refresh
   }, [loc?.name, dayIndex]);
 
-  // Use refs so PanResponder callbacks always see current values
-  const locIndexRef = useRef(locIndex);
-  const locationsRef = useRef(locations);
-  useEffect(() => { locIndexRef.current = locIndex; }, [locIndex]);
-  useEffect(() => { locationsRef.current = locations; }, [locations]);
+  // Location paging. A native horizontal pager (one page per spot) sits
+  // inside the page's vertical ScrollView, so iOS decides swipe vs. scroll
+  // itself (the Apple Weather pattern). The old JS PanResponder lost most
+  // slightly diagonal drags to the vertical scroll view, and only the night
+  // arc accepted swipes while the whole block moved, so it felt random.
+  const pagerRef = useRef<ScrollView>(null);
+  const [pageHeight, setPageHeight] = useState<number | undefined>(undefined);
+  const canPage = !isFree && locations.length > 1;
+  const animateNextPageScroll = useRef(false);
 
-  const swipeX = useRef(new Animated.Value(0)).current;
+  // Keep the pager on the shown spot when it changes from outside a swipe
+  // (chevrons, manage-locations, a tapped alert, a removed spot).
+  useEffect(() => {
+    if (!canPage) return;
+    pagerRef.current?.scrollTo({ x: safeLocIndex * SCREEN_W, animated: animateNextPageScroll.current });
+    animateNextPageScroll.current = false;
+  }, [safeLocIndex, canPage]);
 
-  const goLoc = (delta: number) => {
-    const next = locIndexRef.current + delta;
-    if (next < 0 || next >= locationsRef.current.length) return;
-    // Slide out in the swipe direction, then jump to new location
-    Animated.timing(swipeX, {
-      toValue: delta < 0 ? SCREEN_W : -SCREEN_W,
-      duration: 180,
-      useNativeDriver: true,
-    }).start(() => {
-      swipeX.setValue(0);
-      setLocIndex(next);
-      setDayIndex(0);
-    });
+  const showLoc = (next: number) => {
+    if (next < 0 || next >= locations.length || next === safeLocIndex) return;
+    setLocIndex(next);
+    setDayIndex(0);
   };
 
-  const arcSwiper = useRef(
-    PanResponder.create({
-      // Claim the gesture as soon as there's clear horizontal intent
-      onMoveShouldSetPanResponder: (_, gs) =>
-        Math.abs(gs.dx) > 6 && Math.abs(gs.dx) > Math.abs(gs.dy),
-      onMoveShouldSetPanResponderCapture: (_, gs) =>
-        Math.abs(gs.dx) > 12 && Math.abs(gs.dx) > Math.abs(gs.dy) * 1.2,
-      onPanResponderMove: (_, gs) => {
-        const atStart = locIndexRef.current === 0 && gs.dx > 0;
-        const atEnd = locIndexRef.current === locationsRef.current.length - 1 && gs.dx < 0;
-        swipeX.setValue(atStart || atEnd ? gs.dx * 0.2 : gs.dx);
-      },
-      onPanResponderRelease: (_, gs) => {
-        const atStart = locIndexRef.current === 0;
-        const atEnd = locIndexRef.current === locationsRef.current.length - 1;
-        // Trigger on distance OR fast flick velocity
-        const wantsNext = gs.dx < -40 || gs.vx < -0.4;
-        const wantsPrev = gs.dx > 40 || gs.vx > 0.4;
-
-        if (wantsNext && !atEnd) {
-          goLoc(1);
-        } else if (wantsPrev && !atStart) {
-          goLoc(-1);
-        } else {
-          Animated.spring(swipeX, { toValue: 0, useNativeDriver: true, tension: 150, friction: 20 }).start();
-        }
-      },
-      onPanResponderTerminate: () => {
-        Animated.spring(swipeX, { toValue: 0, useNativeDriver: true, tension: 150, friction: 20 }).start();
-      },
-    })
-  ).current;
+  // Chevrons: slide the pager to the neighbouring spot.
+  const goLoc = (delta: number) => {
+    const next = safeLocIndex + delta;
+    if (next < 0 || next >= locations.length) return;
+    animateNextPageScroll.current = true;
+    showLoc(next);
+  };
 
   // No spots saved (e.g. the user removed their last one) — prompt to add
   // one rather than crashing on undefined location/day data below.
@@ -470,29 +444,50 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Night arc + cards — swipeable block. The slide animation stays on
-            this whole block so the visual motion is unchanged, but the pan
-            responder itself is scoped down to just the NightArc wrapper
-            below — NightArc has no touchable of its own, while FactorChips,
-            MoonHumidityRow, and the target cards in FeaturedTargets all do,
-            and they were losing touch ownership to this responder on almost
-            every touch-down when it covered the whole block. */}
-        <Animated.View style={{ transform: [{ translateX: swipeX }] }}>
-          <View {...(isFree ? {} : arcSwiper.panHandlers)}>
-            <NightArc loc={loc} day={day} verdict={verdict} />
-          </View>
+        {/* Night arc + cards, one page per spot. Only the shown spot renders
+            its full cards; neighbours show their night arc so a swipe has
+            something to reveal. alignItems flex-start keeps each page at
+            its natural height so onLayout can size the pager to the shown
+            page instead of clipping it. */}
+        <ScrollView
+          ref={pagerRef}
+          horizontal
+          pagingEnabled
+          scrollEnabled={canPage}
+          showsHorizontalScrollIndicator={false}
+          directionalLockEnabled
+          contentOffset={{ x: canPage ? safeLocIndex * SCREEN_W : 0, y: 0 }}
+          contentContainerStyle={{ alignItems: 'flex-start' }}
+          onMomentumScrollEnd={(e) => showLoc(Math.round(e.nativeEvent.contentOffset.x / SCREEN_W))}
+          style={pageHeight != null ? { height: pageHeight } : undefined}
+        >
+          {(canPage ? locations : [loc]).map((pageLoc, i) => {
+            const isShown = !canPage || i === safeLocIndex;
+            const pageDay = pageLoc.days?.[0];
+            return (
+              <View key={`${pageLoc.name}-${i}`} style={{ width: SCREEN_W }}>
+                {isShown ? (
+                  <View onLayout={(e) => setPageHeight(e.nativeEvent.layout.height)}>
+                    <NightArc loc={loc} day={day} verdict={verdict} />
 
-            {/* Factor chips — premium only (day-by-day breakdown) */}
-          {!isFree && (
-            <>
-              <FactorChips day={day} locIndex={locIndex} dayIndex={dayIndex} />
-              <MoonHumidityRow day={day} locIndex={locIndex} dayIndex={dayIndex} />
-            </>
-          )}
+                    {/* Factor chips — premium only (day-by-day breakdown) */}
+                    {!isFree && (
+                      <>
+                        <FactorChips day={day} locIndex={locIndex} dayIndex={dayIndex} />
+                        <MoonHumidityRow day={day} locIndex={locIndex} dayIndex={dayIndex} />
+                      </>
+                    )}
 
-          {/* Prime target card — always visible, even on free */}
-          <FeaturedTargets loc={loc} day={day} verdict={verdict} locIndex={locIndex} freeMode={isFree} />
-        </Animated.View>
+                    {/* Prime target card — always visible, even on free */}
+                    <FeaturedTargets loc={loc} day={day} verdict={verdict} locIndex={locIndex} freeMode={isFree} />
+                  </View>
+                ) : pageDay ? (
+                  <NightArc loc={pageLoc} day={pageDay} verdict={VERDICTS[pageDay.verdict]} />
+                ) : null}
+              </View>
+            );
+          })}
+        </ScrollView>
 
         {/* ── FREE: locked upsell cards (week ahead + alerts) ── */}
         {isFree && (
