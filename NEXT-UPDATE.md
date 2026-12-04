@@ -30,10 +30,8 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
       chevrons, day strip, pull-to-refresh, 1 vs. several spots, free tier.
 - [x] Idea box (a187889): per Mike, an open "Got an idea for ClearNight?" text box at the top of
       Settings > Feedback (not voting, not on the home screen). Saves to a new `feature_ideas`
-      table; `idea_submitted` event carries length only. **Pending:** apply
-      supabase/migrations/20261204230000_feature_ideas.sql (drops the empty, never-shipped
-      `feature_votes` table, creates `feature_ideas`); Supabase's confirmation prompt timed out.
-      Open question: keep the Google Form below it (bug reports), or drop it?
+      table (migration applied Dec 4, 6:30 PM; empty `feature_votes` dropped). `idea_submitted`
+      event carries length only. Google Form stays below it as is (Mike).
 - [ ] Meteor showers  - [ ] Rocket launches  - [ ] ISS passes  - [ ] Aurora alerts
 - [ ] Dark sky map (license check first)
 - [ ] Share card, home screen widget: need a new native library / native target, which needs

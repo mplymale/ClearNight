@@ -1,5 +1,4 @@
--- NOT YET APPLIED (Dec 4): the Supabase MCP asked for confirmation because of the DROP and timed out.
--- Apply this, then delete this comment line.
+-- Applied to project czwwqragxwvjynlhlagh on 2026-12-04 via the Supabase MCP (migration "feature_ideas_replace_votes").
 -- Replace the never-shipped feature_votes table (0 rows) with an open idea box.
 drop table if exists public.feature_votes;
 
