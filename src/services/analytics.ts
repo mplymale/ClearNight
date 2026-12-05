@@ -7,6 +7,11 @@
 //
 // Real PostHog Cloud project token, confirmed live Oct 23.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
+import * as Device from 'expo-device';
+import { Dimensions } from 'react-native';
+
+import { buildDeviceProps } from './deviceProps';
 
 const POSTHOG_PROJECT_TOKEN = 'phc_toRMaJbsC3Zy5wFSnxGXycNiSCSqryHLaBiNPXMAUCc3';
 const POSTHOG_HOST = 'https://us.i.posthog.com'; // use eu.i.posthog.com if the project is EU Cloud
@@ -73,6 +78,30 @@ const ready: Promise<void> = (async () => {
   }
 })();
 
+// Device details sent with every event: phone or tablet, model, iOS version,
+// app version and screen size. Read fresh each time because the screen size
+// changes when an iPad rotates. Never allowed to throw: if anything here
+// fails the event still goes out, just without the device details.
+function deviceProps(): Record<string, unknown> {
+  try {
+    const screen = Dimensions.get('screen');
+    return buildDeviceProps({
+      modelId: Device.modelId,
+      modelName: Device.modelName,
+      deviceType: Device.deviceType,
+      manufacturer: Device.manufacturer,
+      osName: Device.osName,
+      osVersion: Device.osVersion,
+      appVersion: Constants.expoConfig?.version,
+      appBuild: Constants.platform?.ios?.buildNumber ?? Constants.expoConfig?.ios?.buildNumber,
+      screenWidth: screen?.width,
+      screenHeight: screen?.height,
+    });
+  } catch {
+    return {};
+  }
+}
+
 // Fire-and-forget, best-effort — analytics should never be able to affect
 // the app, same posture as everything else ad/analytics-adjacent here
 // (AdsErrorBoundary, the silent catches throughout SubscriptionContext).
@@ -89,7 +118,7 @@ function send(
       api_key: POSTHOG_PROJECT_TOKEN,
       event,
       timestamp,
-      properties: { distinct_id: distinctId, ...properties },
+      properties: { distinct_id: distinctId, ...deviceProps(), ...properties },
     }),
   }).catch(() => {});
 }

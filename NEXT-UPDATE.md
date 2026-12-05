@@ -83,11 +83,36 @@ Claude:
        paid tier), not by whether it has earned money yet; Claude is not a lawyer. Still to check: Supabase bandwidth allowance for
        map tiles; PostHog country split.
 
+**Device details in analytics (Mike asked Dec 5, 5:40 PM: "what people are using the app on
+the most. iphone or ipad and what models too"). DONE in code, 5:50 PM; needs a new archive.**
+Finding: PostHog had NO device information at all (the app sends events with a plain web
+call, not PostHog's kit, so nothing was added automatically; checked the live project: only
+path and location-by-IP properties existed). Now every event carries: `$device_type`
+(Mobile or Tablet), `$device_name` (e.g. "iPhone 16 Pro"), `device_model_id` (Apple's code,
+e.g. "iPhone17,1"; covers models newer than the name list), `$device_manufacturer`,
+`$os_name`, `$os_version`, `$app_version`, `$app_build`, `$screen_width`, `$screen_height`,
+and `ipad_runs_iphone_layout` (true for an iPad showing the iPhone layout, i.e. iPad users
+before iPad support). The `$` names are the ones PostHog's own mobile kits use. Phone or
+tablet is decided from the hardware code first, because an iPad running the iPhone-only app
+tells the app it is a phone. Files: new `src/services/deviceProps.ts` (pure logic),
+`src/services/analytics.ts` (adds it to every event; an event's own properties win; can
+never block an event). Uses `expo-device` and `expo-constants`, both already in the build,
+so no new native parts. In-app privacy policy text now names these device details and is
+dated December 5, 2026. Checked: 11 logic checks pass, type-check clean, iOS bundle builds,
+and in the web build all 7 captured events carried the device details with their own
+properties intact. NOT checkable off a phone: the real model values; confirm on the first
+TestFlight events. Only builds from this one on report it; older versions never will.
+Still for Mike: the website privacy page (`marketing-site/privacy.html`, its own repository)
+has the same PostHog sentence and should get the same wording; Claude has not changed it.
+Meanwhile App Store Connect Analytics already has a Device filter (iPhone, iPad, ...) for
+downloads and usage, but no models.
+
 Release (Mike uploads; Claude does not):
 8. [ ] Archive in Xcode with test ads off, upload to TestFlight.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
+        Include the device charts (see "Device details in analytics" below).
 11. [ ] App Store "What's New" text and new screenshots, submit for review, then merge
         `release-next` into `main`.
         **Draft "What's New" text, Dec 5, 5:35 PM (Mike asked; not yet approved):**
@@ -167,8 +192,17 @@ Then, roughly in this order:
   and 1180x820) in the web build with NO code changes. Nothing breaks or overlaps; the map
   looks right as is; everything else simply stretches edge to edge (very wide cards, buttons
   and rows). Not checkable in the web build: sheets and pop-ups, the keyboard, the ad banner,
-  the paywall, split view, the widget on iPad. Open design question for Mike: centered column
-  with a maximum width, or keep the stretched look.
+  the paywall, split view, the widget on iPad. Claude showed a centered-column mock-up
+  (700 pt column, sky either side). **DECIDED by Mike, Dec 5, 5:40 PM: "I think stretched is
+  fine."** So no centered column and no layout rework: the iPad job is now (a) switch iPad on
+  (`supportsTablet: true`, drop `requireFullScreen` and the portrait lock for iPad, device
+  family "1,2" on the app and widget targets, iPad orientations in Info.plist), (b) Mike looks
+  at it on an iPad or the iPad simulator (sheets, keyboard, ad banner, paywall, widget),
+  (c) iPad screenshots for the store. **NOT switched on yet (5:50 PM):** it changes the Xcode
+  project, needs a fresh archive, and is one-way once released, so Claude asked Mike to
+  confirm it goes in this build (1.1.0) before touching it.
+  Note on times: the clock tool says it is 5:45 PM as this is written, so some earlier times
+  in this file today were not checked against the clock and run ahead of the real time.
 - The big one, with a deadline: move off CocoaPods to the new Expo SDK built on EAS, and a
   Mac that can run Xcode 27, before Apple requires it (expected around April 2027; section 1).
 

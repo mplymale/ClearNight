@@ -33,7 +33,7 @@ export default function PrivacyPolicyScreen() {
           <View style={styles.navSpacer} />
         </View>
 
-        <Text style={styles.updated}>Last updated: October 23, 2026</Text>
+        <Text style={styles.updated}>Last updated: December 5, 2026</Text>
 
         <Section title="Overview">
           ClearNight ("we", "our", or "us") is committed to protecting your privacy. This policy explains what information we collect, how we use it, and your choices regarding your data.
@@ -48,7 +48,7 @@ export default function PrivacyPolicyScreen() {
         </Section>
 
         <Section title="Data Sharing">
-          We do not sell, trade, or rent your personal information to third parties. On the free tier, we show ads through Google AdMob. We also share anonymized, aggregated usage data with PostHog, our analytics provider, to help us understand how the app is used.
+          We do not sell, trade, or rent your personal information to third parties. On the free tier, we show ads through Google AdMob. We also share anonymized, aggregated usage data with PostHog, our analytics provider, to help us understand how the app is used. This includes which screens are opened and basic device details: device model, iOS version, app version and screen size.
         </Section>
 
         <Section title="Advertising">
