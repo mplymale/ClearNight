@@ -76,6 +76,36 @@ link alone). Events: `forecast_shared` / `_cancelled` / `_failed`, and new `app_
 `app_share_cancelled` / `app_share_failed`. Device re-check: Messages, Facebook / Instagram,
 Copy then paste.
 
+**Device feedback, Dec 5 morning (Mike, 10:38-10:42 AM), done:**
+- Tonight header: the full spot name now wraps (up to 3 lines) and the score pill sits below
+  it, left-aligned, instead of squeezing the name into one cut-off line.
+- Tonight: "Satellites & Launches" split into two titled groups, **Satellites** (station
+  passes) and **Rocket Launches**, each spaced like every other group.
+- Found while testing, fixed: the "Next up" meteor shower line ran one month behind (month
+  numbering off by one), so in December it offered the Leonids (Nov 17) instead of the next
+  real shower.
+
+**WIDGET BUILT, NOT YET COMPILED (Dec 5, ~11 AM).** Mike signed off (10:38 AM): small and
+medium content as mocked up; background follows the verdict like the app.
+- Swift: `plugins/ios-templates/widget/ClearNightWidget.swift` (one self-contained file:
+  reads the Siri App Group snapshot, spot picker via Edit Widget, small + medium views, sky
+  gradient and accent per verdict, hourly timeline so "Tonight" rolls over on its own),
+  plus `Info.plist` and `ClearNightWidget.entitlements` (same App Group).
+- Xcode: `plugins/widgetTarget.js` adds the `ClearNightWidget` extension target
+  (`com.clearnight.app.widget`, iOS 17+, version follows the app), a dependency from the app,
+  and an "Embed Foundation Extensions" phase placed before the script phases. Already applied
+  to the local `ios/` project (backup: `ios/ClearNight.xcodeproj/project.pbxproj.before-widget`)
+  and wired into `plugins/withSiriIntents.js` so a future prebuild recreates it.
+- App side: the Siri bridge now calls `WidgetCenter.reloadAllTimelines()` after each forecast
+  write; the snapshot carries each night's dusk / dawn; tapping the widget opens
+  `clearnight:///?widgetSpot=<name>` and the app switches to that spot (`widget_opened` event).
+  Routing checked in the web build. What's new has a "Home screen widget" item.
+- Known limits: system font (the app's fonts are not bundled into the widget); the best-window
+  time is always 12-hour; iOS 16 phones are not offered the widget.
+- **Next: Mike runs it from Xcode.** Possible one-time prompts: signing for the new widget
+  bundle id / App Group. Send Claude a screenshot of any red error. To back out: restore the
+  `.before-widget` project file and remove the What's new item.
+
 **C. Claude: once B is answered**
 - [x] Version set to 1.1.0 (37) everywhere, Dec 4, 11 PM. Mike: confirm Settings > About shows
       "Version 1.1.0" after the next Xcode Run.

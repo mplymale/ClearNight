@@ -1,4 +1,5 @@
-// Builds the trimmed snapshot the native Siri App Intents read, and pushes
+// Builds the trimmed snapshot the native Siri App Intents and the home screen
+// widget read, and pushes
 // it to the shared App Group container via the ClearNightSiriBridge native
 // module. Called from LocationsContext whenever a location's forecast
 // finishes refreshing — the same moment it's already synced to AsyncStorage
@@ -39,6 +40,9 @@ export interface SiriCachedNight {
   primeDark: string | null;
   moonPhase: string;
   seeingWord: string;
+  /** For the home screen widget: lets it pick the right night when this snapshot is a day or two old. */
+  duskMs: number;
+  dawnMs: number;
 }
 
 export interface SiriCachedLocation {
@@ -72,6 +76,8 @@ export function buildSiriCachePayload(locations: Location[]): SiriCachedLocation
         primeDark: d.primeDark && d.primeDark !== '—' ? d.primeDark : null,
         moonPhase: d.moonPhase,
         seeingWord: d.seeingWord,
+        duskMs: d.duskMs ?? 0,
+        dawnMs: d.dawnMs ?? 0,
       })),
     }));
 }

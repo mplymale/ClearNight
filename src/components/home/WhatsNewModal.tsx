@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { track } from '../../services/analytics';
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuroraIcon } from '../common/AuroraIcon';
 import { MeteorIcon } from '../common/MeteorIcon';
@@ -25,12 +26,24 @@ const ACCENT = '#7ef0d2';
 type IconComp = (p: { size?: number; color?: string }) => React.ReactElement;
 
 
+// A home screen widget: a rounded tile with a score ring in it.
+function WidgetIcon({ size = 22, color = '#fff' }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={3.5} y={3.5} width={17} height={17} rx={4.5} stroke={color} strokeWidth={1.4} />
+      <Circle cx={10} cy={12.5} r={3.4} stroke={color} strokeWidth={1.4} />
+      <Path d="M15.5 10.5h2M15.5 14.5h2" stroke={color} strokeWidth={1.4} strokeLinecap="round" opacity={0.6} />
+    </Svg>
+  );
+}
+
 const ITEMS: { Icon: IconComp; title: string; body: string }[] = [
   { Icon: TonightTabIcon, title: 'Tonight', body: 'Hour-by-hour and every target in one place, with what you follow first.' },
   { Icon: MeteorIcon, title: 'Meteor shower peaks', body: 'Countdown to the peak, how bright the Moon will be, and alerts only near the peak.' },
   { Icon: SatelliteIcon, title: 'Space stations and launches', body: 'ISS and Tiangong passes with a heads-up 10 minutes before, plus rocket launches near you and whether you can see them.' },
   { Icon: AuroraIcon, title: 'Aurora', body: 'NOAA’s Kp forecast for your spots, and what it takes to see it from there.' },
   { Icon: MapTabIcon, title: 'Dark sky map', body: 'A worldwide light pollution map, built by ClearNight. Tap anywhere for its measured Bortle class, and save a spot in one tap. Your spots now use measured sky brightness too.' },
+  { Icon: WidgetIcon, title: 'Home screen widget', body: 'Tonight’s score for the spot you choose, right on your home screen. Hold the widget and tap Edit Widget to pick the spot.' },
   { Icon: InterestsTabIcon, title: 'Interests', body: 'Change what you chase anytime. Aurora and satellites are on for you; turn them off there.' },
   { Icon: NightVisionIcon, title: 'Night vision, one tap', body: 'The red button in the tab bar keeps your eyes dark-adapted.' },
 ];

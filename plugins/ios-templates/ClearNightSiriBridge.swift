@@ -14,6 +14,7 @@
 
 import Foundation
 import React
+import WidgetKit
 
 private let kAppGroupID = "group.com.clearnight.app.siri"
 private let kCacheKey = "clearnight.siri.forecastCache.v1"
@@ -82,6 +83,8 @@ class ClearNightSiriBridge: NSObject {
     @objc(writeForecastCache:resolver:rejecter:)
     func writeForecastCache(_ json: String, resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         ClearNightForecastCache.write(json: json)
+        // The home screen widget reads this same snapshot: redraw it now.
+        WidgetCenter.shared.reloadAllTimelines()
         resolve(nil)
     }
 

@@ -50,11 +50,11 @@ export default function TonightScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={accent} />}
       >
+        {/* The full spot name, wrapping if it has to; the score sits below it
+            so a long name is never cut short to make room (Mike, Dec 5). */}
         <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.kicker, { color: textDim }]}>Tonight · {day.date}</Text>
-            <Text style={[styles.title, { color: textPrimary }]} numberOfLines={1}>{loc.name}</Text>
-          </View>
+          <Text style={[styles.kicker, { color: textDim }]}>Tonight · {day.date}</Text>
+          <Text style={[styles.title, { color: textPrimary }]} numberOfLines={3}>{loc.name}</Text>
           <View style={[styles.verdict, { borderColor: accent }]}>
             <Text style={[styles.verdictText, { color: accent }]}>{verdict.label} · {day.score}</Text>
           </View>
@@ -75,10 +75,10 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   emptyText: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 15 },
   content: { paddingHorizontal: 16, paddingBottom: 32 },
-  header: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 16 },
+  header: { marginBottom: 16 },
   kicker: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 12, letterSpacing: 0.4 },
-  title: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 28, fontWeight: '600', letterSpacing: -0.4 },
-  verdict: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, marginBottom: 4 },
+  title: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 28, lineHeight: 33, fontWeight: '600', letterSpacing: -0.4, marginTop: 2 },
+  verdict: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, marginTop: 10 },
   verdictText: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 12, fontWeight: '600', letterSpacing: 0.4 },
   card: { borderRadius: 18, borderWidth: 1, padding: 14, marginBottom: 22 },
 });

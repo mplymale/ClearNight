@@ -22,7 +22,9 @@ import { HomeNativeAdCard } from '../ads/HomeNativeAdCard';
 
 function nextMeteorShower(): { name: string; peakMonth: number; peakDay: number } | null {
   const now = new Date();
-  const curOrd = now.getMonth() * 100 + now.getDate();
+  // getMonth() counts from 0 and the shower table from 1: without the +1 this
+  // ran a month behind and offered a shower that had already peaked.
+  const curOrd = (now.getMonth() + 1) * 100 + now.getDate();
   const toOrd = (month: number, day: number) => month * 100 + day;
   const toDiff = (month: number, day: number) => {
     const ord = toOrd(month, day);
@@ -144,7 +146,12 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
 
             return (
               <View key={cat} style={styles.section}>
-                <Text style={[styles.sectionHeader, { color: textFaint }]}>{CATEGORY_LABELS[cat] ?? cat}</Text>
+                {/* Satellites and launches each get their own title, like every
+                    other group (Mike, Dec 5). The satellites title only shows
+                    when there is station content under it. */}
+                {(cat !== 'satellites' || !!items?.length || !!loc.satellites) && (
+                  <Text style={[styles.sectionHeader, { color: textFaint }]}>{cat === 'satellites' ? 'Satellites' : (CATEGORY_LABELS[cat] ?? cat)}</Text>
+                )}
 
                 {(!items?.length && cat === 'aurora' && loc.aurora) ? (
                   <View style={[styles.zeroStateCard, { backgroundColor: cardBg, borderColor: cardBorder }]}>
@@ -252,7 +259,8 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
                   );
                 })}
                 {cat === 'satellites' && !!loc.launches?.length && (
-                  <View style={{ marginTop: 12 }}>
+                  <View style={{ marginTop: (items?.length || loc.satellites) ? (items?.length ? 20 : 28) : 0 }}>
+                  <Text style={[styles.sectionHeader, { color: textFaint }]}>Rocket Launches</Text>
                   <LaunchesBlock
                     launches={loc.launches}
                     fmt={fmt}
