@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useInterests, InterestKey, Interests } from '../../src/context/InterestsContext';
@@ -9,8 +10,8 @@ import { InterestGrid } from '../../src/components/interests/InterestTile';
 import { StarField } from '../../src/components/home/StarField';
 
 // Interests tab: the same picker as onboarding ("What do you chase?").
-// Taps change a draft; nothing is saved until Save is pressed. The button is
-// disabled until something differs from what's saved (Mike, Dec 4).
+// Taps change a draft, saved by the Save button (disabled until something
+// differs from what's saved; Mike, Dec 4) or on leaving the tab (Dec 5).
 export default function InterestsScreen() {
   const insets = useSafeAreaInsets();
   const { interests, setInterests } = useInterests();
@@ -33,13 +34,18 @@ export default function InterestsScreen() {
     setJustSaved(false);
     setDraft((d) => ({ ...d, [k]: !d[k] }));
   };
-  const save = () => {
+  const save = (how: 'button' | 'left_tab' = 'button') => {
     if (!dirty) return;
     const on = keys.filter((k) => draft[k]);
-    track('interests_set', user?.id ?? null, { source: 'interests_tab', interests: on, count: on.length, changed });
+    track('interests_set', user?.id ?? null, { source: 'interests_tab', interests: on, count: on.length, changed, how });
     setInterests(draft);
     setJustSaved(true);
   };
+  // Leaving the tab with changes pending saves them, so nothing a person
+  // picked is lost because they didn't press the button (Mike, Dec 5).
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useFocusEffect(useCallback(() => () => saveRef.current('left_tab'), []));
   const { nightVision } = useNightVision();
   const accent = nightVision ? NV_ACCENT : '#7ef0d2';
   const textPrimary = nightVision ? NV_TEXT : '#fff';
@@ -62,7 +68,7 @@ export default function InterestsScreen() {
         />
         <TouchableOpacity
           style={[styles.saveBtn, { backgroundColor: accent, opacity: dirty ? 1 : 0.35 }]}
-          onPress={save}
+          onPress={() => save('button')}
           disabled={!dirty}
           activeOpacity={0.85}
           accessibilityRole="button"
@@ -70,7 +76,7 @@ export default function InterestsScreen() {
         >
           <Text style={styles.saveText}>{dirty ? 'Save changes' : justSaved ? 'Saved' : 'Save'}</Text>
         </TouchableOpacity>
-        {dirty && <Text style={[styles.note, { color: textFaint }]}>You have changes that aren't saved yet.</Text>}
+        {dirty && <Text style={[styles.note, { color: textFaint }]}>Not saved yet. Leaving this tab saves them too.</Text>}
       </ScrollView>
     </View>
   );

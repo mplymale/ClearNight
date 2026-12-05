@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 4, 2026, 10:55 PM: everything except the widget is built and running on Mike's phone; device feedback rounds 1-2 fixed. **Start with "Next steps" just below.**_
+_Last updated Dec 5, 2026, 10:30 AM: version 1.1.0 (37); everything except the widget is built and running on Mike's phone; Mike's Dec 5 decisions applied; widget is a GO and is next. **Start with "Next steps" just below.**_
 
 ## NEXT STEPS (written Dec 4, 10:55 PM, for Saturday Dec 5)
 
@@ -30,19 +30,40 @@ deploy. Work top to bottom. Nothing has been archived or uploaded to Apple.
    Dec 4, 11 PM** in app.json (committed), ios Info.plist + Xcode project (local, not in git),
    the What's new key / version (so the What's new screen shows once more on Mike's phone),
    and Settings / About now read the real version instead of a typed-in "Version 1.0".
-2. Ten "dark sky places" that measure Bortle 6-8 (city club sites, e.g. Houge Park): remove
-   from the list (recommended), or keep and relabel as club sites.
-3. Home screen widget: go or no-go for THIS release. Recommendation: no-go, ship it in the
-   next one. It is the only item that needs Swift code Claude cannot compile or test, and
-   everything else is already working on the phone.
-4. Email Mike when a new idea arrives? (Offered 10:53 PM, not answered.)
-5. Keep or change: Interests keeps an unsaved draft if you leave the tab; the map opens on
-   where you are, not on the spot you were viewing.
+2. ~~Ten bright "dark sky places"~~ **DECIDED (Mike, Dec 5, 10:19 AM): remove. Done Dec 5:**
+   nine removed (Valle de Oro NWR, Houge Park, Hopkinsville Eclipse Fld, Lum Robinson Obs,
+   Northwest Obs (NWAS), Texas Astronomical Society, Ute Valley Obs, Wenatchee Valley College,
+   KwaZulu Star Party). The tenth, "Ladakh", was a real dark sky reserve pinned on Leh town by
+   mistake: kept, renamed **Hanle Dark Sky Reserve** and moved to the reserve (32.7794, 78.9642),
+   which measures Bortle 2. Claude's call, flagged to Mike; say the word to remove it instead.
+   The list is now 242 places.
+3. ~~Widget~~ **DECIDED (Mike, Dec 5, 10:19 AM): YES, the home screen widget ships in 1.1.0,
+   and it gets a line in the What's new screen.** (Claude had recommended waiting; overruled.)
+   Plan: see "Widget plan" below. Not started.
+4. ~~Idea email~~ **DECIDED (Mike, Dec 5): no email; ideas just stay in the database**
+   (`feature_ideas` table).
+5. ~~Interests draft~~ **DECIDED (Mike, Dec 5): leaving the Interests tab with unsaved changes
+   saves them. Done Dec 5:** the Save changes button stays; leaving the tab saves too
+   (`interests_set` carries `how`: button / left_tab). Checked in the web build. The other half
+   of this item (map opens on where you are) was not changed and not commented on.
+
+**Widget plan (Dec 5).** Good news found while scoping: the app already has a native bridge for
+Siri (`plugins/withSiriIntents.js` + `plugins/ios-templates/`, App Group
+`group.com.clearnight.app.siri`) that stores tonight's forecast where an extension can read it,
+so the widget does not need a new data pipe or a new library. Work: (1) Mike signs off on what
+the widget shows; (2) Claude writes the WidgetKit Swift code and adds a widget extension target
+to the Xcode project (by script, also folded into the config plugin so a future prebuild keeps
+it); (3) the bridge tells widgets to refresh when the forecast updates; (4) Mike builds in
+Xcode (automatic signing has to register the widget's bundle id and the App Group, which may
+show a one-time prompt); (5) fix compile errors from Mike's screenshots, since Claude cannot
+compile Swift; (6) add the What's new line once it works. Risk: steps 4-5 can take several
+rounds. If it is not solid, the fallback is to pull the target and ship 1.1.0 without it.
 
 **C. Claude: once B is answered**
 - [x] Version set to 1.1.0 (37) everywhere, Dec 4, 11 PM. Mike: confirm Settings > About shows
       "Version 1.1.0" after the next Xcode Run.
-- [ ] Apply the dark-sky-places decision. Build the widget only if it is a go.
+- [x] Dark-sky-places decision applied (Dec 5).
+- [ ] Build the home screen widget (go, see Widget plan above) + What's new line.
 - [ ] Fix whatever the walkthrough in A turns up; type-check + iOS bundle + web render each time.
 - [ ] Clean up: remove the temporary `_to_delete/cn-web.tgz` and `~/cnweb` test copy; delete the
       test alert rows the web test account created in Supabase; decide on the uncommitted
