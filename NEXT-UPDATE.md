@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 5:10 PM: version 1.1.0 (37). Everything on the list is built, it compiles and runs on Mike's phone, and the widget works there. Launch alerts are live on the server. Nothing is uploaded to Apple. **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 5:30 PM: version 1.1.0 (37). Built, runs on Mike's phone, and Mike reports everything he tried works. Launch alerts are live and proven on his phone. Nothing is uploaded to Apple. One decision is open: Open-Meteo's paid plan (see step 7). **Start with "Where we are" just below.**_
 
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
@@ -14,8 +14,10 @@ Mike, on the Mac and phone:
        chatter from iOS, not build errors. One is worth knowing: Apple's "UIScene life cycle is
        now required with the latest SDKs" notice, which is the same April 2027 deadline as the
        Expo upgrade in "After 1.1.0 is live"; it does not block this release.
-2. [ ] Walk through on the phone (full checklist in section A below, plus these new ones).
-       **Mike, 1:53 PM: "ok i tried all", no results given yet; Claude asked what he saw.** What
+2. [x] Walk through on the phone (full checklist in section A below, plus these new ones).
+       **Mike, 5:09 PM: "yep all is working as intended so far"** (asked specifically about the
+       Push notifications switch, the Forecast scroll cut-off and image-only sharing). Earlier,
+       1:53 PM: "ok i tried all". Not seen by Claude: screenshots of these. What
        the server shows: launch alert on at Cape Canaveral; push is on; his Acworth location
        alert has 1 notification scheduled (consistent with switching push off and back on).
    - Tonight: the "Alert me..." links under Aurora, Satellites and Rocket Launches; set each.
@@ -34,7 +36,15 @@ Mike, on the Mac and phone:
 
 Claude:
 3. [ ] Fix whatever steps 1-2 turn up (widget compile errors are the likely ones).
-4. [ ] Go through every control in Settings and confirm it does what its label says.
+4. [x] Every control in Settings checked against the code, Dec 5, 5:20 PM. Wired and read
+       somewhere real: Push notifications (fixed today), Quiet hours, each alert's switch
+       (fixed today) and remove, Night vision, Temperature, Time format, Wind speed, Share an
+       idea, Feedback, Privacy, Ads privacy, Terms, About, Delete Account Data. Findings:
+       (a) FIXED: ISS alert notifications always showed 12-hour time ("6:52pm") even with
+       Time format set to 24-hour; they now follow the setting. (b) NOT changed, for Mike to
+       decide later: "Delete Account Data" removes spots, alerts and the phone's push address,
+       as its text says, but leaves the person's submitted ideas, their profile row and the
+       sign-in record on the server. (c) "Reset onboarding" only exists in development builds.
 5. [x] Server dry run through the whole path, **done Dec 5, 1:55 PM.** Mike turned launch
        alerts on at a new spot "Cape Canaveral" (1:53 PM: "ok i tried all"); the server has it
        with his time zone, quiet hours 11 PM-7 AM and one phone. No real Florida launch is
@@ -57,9 +67,18 @@ Claude:
        its sent-log row removed again; the live job reloads the real schedule on its next run.
        **Launch alerts are now proven end to end on a real phone:** turn on, server decision,
        wording, delivery, tap opens Tonight on that spot.
-6. [ ] Clean up test files and the test alert rows; decide on the uncommitted AGENTS.md edit.
-7. [ ] Checks: Supabase bandwidth allowance for map tiles; Open-Meteo's terms for a paid app
-       with ads; PostHog country split.
+6. [ ] Clean up. Test rows found in Supabase under Claude's web test account
+       (b18b11fb...): 3 alerts (Aurora, Geminids, ISS) and 1 spot, no phone attached, so they
+       can never send anything. Deleting them needs Mike's OK (asked 5:30 PM). Test files sit in
+       `_to_delete/` in the project folder for Mike to delete. AGENTS.md edit still undecided.
+7. [ ] Checks. **Open-Meteo, checked Dec 5 on their terms page: the free weather service is
+       for non-commercial use only; commercial use needs one of their paid API plans.**
+       ClearNight has ads and a paid tier and takes all its cloud, wind, humidity and
+       temperature data from the free service (the store version too), and launch alerts now
+       call it from the server as well. **Decision for Mike before submitting: subscribe to
+       their paid plan (then Claude switches the app and the server to the paid address with
+       its key), or change weather source.** Still to check: Supabase bandwidth allowance for
+       map tiles; PostHog country split.
 
 Release (Mike uploads; Claude does not):
 8. [ ] Archive in Xcode with test ads off, upload to TestFlight.

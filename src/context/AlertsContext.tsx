@@ -13,7 +13,7 @@ import { formatKp } from '../services/aurora';
 // Space station passes are a few minutes long, so the alert comes this far
 // ahead of the pass, not at the start of a night-long window.
 const STATION_LEAD_MS = 10 * 60000;
-import { usePreferences } from './PreferencesContext';
+import { applyTimeFormat, usePreferences } from './PreferencesContext';
 import { LAUNCH_ALERT_LABEL } from '../services/launches';
 
 const STORAGE_KEY = 'clearnight:alerts';
@@ -499,9 +499,11 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
           }
           const look = `Look ${compass(pass.startAz)}; it climbs to ${pass.maxAlt}° and heads ${compass(pass.endAz)}.`;
           const clouds = pass.cloud != null ? ` Clouds ${pass.cloud}%.` : '';
+          // The pass time follows the Time format setting, like every screen.
+          const passAt = applyTimeFormat(clock(pass.startMs), use24h);
           title = timing === 'dayBefore'
-            ? `${rec.label} passes over tomorrow at ${clock(pass.startMs)}`
-            : `${rec.label} passes over at ${clock(pass.startMs)}`;
+            ? `${rec.label} passes over tomorrow at ${passAt}`
+            : `${rec.label} passes over at ${passAt}`;
           body = `${brightnessWord(pass.mag)} pass. ${look}${clouds}`;
           const stationIdx = resolveObjectIndex(loc, targetMatch[3]);
           navData = {
