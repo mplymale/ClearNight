@@ -7,6 +7,7 @@ import { useLocations } from '../src/context/LocationsContext';
 import { useAlerts, AlertPreference } from '../src/context/AlertsContext';
 import { useAuth } from '../src/context/AuthContext';
 import { track } from '../src/services/analytics';
+import { targetKey } from '../src/services/targetKeys';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../src/context/NightVisionContext';
 
 const NIGHTS_OPTIONS: { key: AlertPreference['nightsMode']; label: string }[] = [
@@ -48,7 +49,7 @@ export default function SetAlertScreen() {
 
   const alertKey = isLocation
     ? `alert-loc-${locIndex}`
-    : `alert-${locIndex}-${type}-${objIndex || 'prime'}`;
+    : `alert-${targetKey(locIndex, isPrime ? 'prime' : 'object', isPrime ? null : obj)}`;
   const alertLabel = isLocation ? loc.name : (objectName ?? obj?.name ?? '');
   const existing = getAlert(alertKey)?.preference;
 
@@ -88,7 +89,7 @@ export default function SetAlertScreen() {
       // Which object, for target alerts: same planKey format as
       // object-detail's `target_added`, so the two events join.
       objectName: isLocation ? undefined : alertLabel,
-      planKey: isLocation ? undefined : `${locIndex}-${type}-${objIndex ?? 'prime'}`,
+      planKey: isLocation ? undefined : targetKey(locIndex, isPrime ? 'prime' : 'object', isPrime ? null : obj),
     });
     router.back();
   }

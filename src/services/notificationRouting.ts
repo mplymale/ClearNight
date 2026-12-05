@@ -5,6 +5,7 @@ import { useLocations } from '../context/LocationsContext';
 import { useAuth } from '../context/AuthContext';
 import { AlertNavData } from './alertScheduling';
 import { track } from './analytics';
+import { targetSlug } from './targetKeys';
 
 // Routes a tapped alert notification to the specific location or target it
 // was about, instead of just opening the app to wherever it last was.
@@ -68,12 +69,24 @@ export function useNotificationRouting() {
         router.push('/(tabs)');
       }
       if (navData.kind === 'target') {
+        // Pushes for name-keyed alerts carry objectName instead of objIndex;
+        // resolve it against tonight's list. Not up tonight -> open the spot.
+        let objIndex = navData.objIndex;
+        if (navData.targetType === 'object' && (objIndex == null || Number.isNaN(objIndex)) && navData.objectName) {
+          const slug = targetSlug(navData.objectName);
+          objIndex = locations[locIndex].objects.findIndex(o => targetSlug(o.name) === slug);
+        }
+        if (navData.targetType === 'object' && (objIndex == null || objIndex < 0)) {
+          setActiveLocIndex(locIndex);
+          router.push('/(tabs)');
+          return;
+        }
         router.push({
           pathname: '/object-detail',
           params: {
             locIndex: String(locIndex),
             type: navData.targetType,
-            objIndex: navData.objIndex != null ? String(navData.objIndex) : undefined,
+            objIndex: objIndex != null ? String(objIndex) : undefined,
           },
         });
       }

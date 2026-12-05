@@ -30,7 +30,7 @@ interface AlertData {
 
 type PushData =
   | { kind: 'location'; locationName: string }
-  | { kind: 'target'; locationName: string; targetType: 'prime' | 'object'; objIndex?: number };
+  | { kind: 'target'; locationName: string; targetType: 'prime' | 'object'; objIndex?: number; objectName?: string };
 
 interface PushMessage {
   to: string;
@@ -194,7 +194,10 @@ Deno.serve(async (req) => {
             kind: 'target',
             locationName: loc.name,
             targetType,
-            objIndex: targetType === 'object' ? parseInt(objIndexStr, 10) : undefined,
+            // Keys from app 1.0.7+ end in the object's name slug, not its list
+            // position; send the name and let the app resolve it.
+            objIndex: targetType === 'object' && /^\d+$/.test(objIndexStr) ? parseInt(objIndexStr, 10) : undefined,
+            objectName: targetType === 'object' ? alert.label : undefined,
           };
         }
 

@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Location } from '../data/mockForecast';
+import { migrateLegacyKey, parseTargetKey, resolveObjectIndex } from '../services/targetKeys';
+import { useLocations } from './LocationsContext';
 
 const STORAGE_KEY = 'clearnight:favorites';
 
@@ -24,6 +27,24 @@ const FavoritesContext = createContext<FavoritesCtx>({
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [hydrated, setHydrated] = useState(false);
+  const { locations } = useLocations();
+
+  // One-time-per-key conversion of legacy position keys ("0-object-3") to
+  // name keys, using tonight's list (what the star currently shows on).
+  // Idempotent: only legacy keys change, so re-running is a no-op.
+  useEffect(() => {
+    if (!hydrated) return;
+    setFavorites((prev) => {
+      let changed = false;
+      const next = new Set<string>();
+      for (const k of prev) {
+        const n = migrateLegacyKey(k, locations);
+        if (n !== k) changed = true;
+        next.add(n);
+      }
+      return changed ? next : prev;
+    });
+  }, [hydrated, locations]);
 
   useEffect(() => {
     (async () => {
@@ -82,15 +103,16 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 
 export const useFavorites = () => useContext(FavoritesContext);
 
-// Plan/favorite keys look like "${locIndex}-${type}-${objIndex ?? 'prime'}".
-// Returns the favorited object indices for a given location, in ascending order.
-export function favoritedObjectIndices(favorites: Set<string>, locIndex: number): number[] {
+// Plan/favorite keys look like "<locIndex>-prime-prime" or "<locIndex>-object-<name slug>"
+// (see services/targetKeys). Returns the indices in tonight's list of the
+// favorited objects for a location, ascending; favorites not up tonight are skipped.
+export function favoritedObjectIndices(favorites: Set<string>, locIndex: number, loc: Location | undefined): number[] {
   const indices: number[] = [];
   for (const key of favorites) {
-    const [locStr, type, objStr] = key.split('-');
-    if (Number(locStr) !== locIndex || type !== 'object') continue;
-    const idx = Number(objStr);
-    if (!Number.isNaN(idx)) indices.push(idx);
+    const p = parseTargetKey(key);
+    if (!p || p.locIndex !== locIndex || p.type !== 'object') continue;
+    const idx = resolveObjectIndex(loc, p.ref);
+    if (idx >= 0) indices.push(idx);
   }
   return indices.sort((a, b) => a - b);
 }

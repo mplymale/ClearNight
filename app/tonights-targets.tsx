@@ -1,4 +1,5 @@
 import React from 'react';
+import { targetKey } from '../src/services/targetKeys';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -192,7 +193,7 @@ export default function TonightsSkyScreen() {
                 );
               })() : items?.map((obj, i) => {
                 const objIndex = loc.objects.indexOf(obj);
-                const favKey = `${idx}-object-${objIndex}`;
+                const favKey = targetKey(idx, 'object', obj);
                 const starred = favorites.has(favKey);
                 const qColors = nightVision ? QUALITY_COLOR_NV : QUALITY_COLOR;
                 const qColor = qColors[obj.quality] ?? textDim;

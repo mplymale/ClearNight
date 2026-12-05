@@ -5,6 +5,7 @@ import { reclaimPushTokenIfPermitted, registerPushToken } from '../services/push
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
 import { useLocations } from './LocationsContext';
+import { isLegacyRef, parseTargetKey, resolveObjectIndex, targetKey } from '../services/targetKeys';
 import { usePreferences } from './PreferencesContext';
 
 const STORAGE_KEY = 'clearnight:alerts';
@@ -151,6 +152,35 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
       }
     })();
   }, []);
+
+  // Convert legacy position keys ("alert-0-object-3") to name keys using the
+  // alert's own label (the object's name, saved when it was set), so the
+  // conversion is exact. The old Supabase row is deleted; the sync effect
+  // below upserts the new one. Idempotent.
+  useEffect(() => {
+    if (!hydrated) return;
+    const renames: [string, string][] = [];
+    for (const [k, rec] of Object.entries(alerts)) {
+      const p = parseTargetKey(k);
+      if (!p || !k.startsWith('alert-') || p.type !== 'object' || !isLegacyRef(p.ref) || !rec.label) continue;
+      renames.push([k, `alert-${targetKey(p.locIndex, 'object', { name: rec.label })}`]);
+    }
+    if (renames.length === 0) return;
+    setAlerts(prev => {
+      const next = { ...prev };
+      for (const [oldKey, newKey] of renames) {
+        if (!next[oldKey]) continue;
+        if (!next[newKey]) next[newKey] = next[oldKey];
+        delete next[oldKey];
+        if (firedTodayRef.current[oldKey]) {
+          firedTodayRef.current[newKey] = firedTodayRef.current[oldKey];
+          delete firedTodayRef.current[oldKey];
+        }
+      }
+      return next;
+    });
+    for (const [oldKey] of renames) deleteAlertFromSupabase(oldKey).catch(() => {});
+  }, [hydrated, alerts]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -314,12 +344,13 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
           navData = { kind: 'location', locationName: loc.name };
         } else if (targetMatch) {
           const type = targetMatch[2] as 'prime' | 'object';
-          const objIndex = targetMatch[3];
-          const obj = type === 'prime' ? loc.prime : loc.objects[parseInt(objIndex, 10)];
-          if (!obj) continue;
+          // Name ref (or a not-yet-migrated legacy index) -> tonight's index.
+          const objIdx = type === 'object' ? resolveObjectIndex(loc, targetMatch[3]) : -1;
+          const obj = type === 'prime' ? loc.prime : objIdx >= 0 ? loc.objects[objIdx] : undefined;
+          if (!obj) continue; // not up tonight
           const windowLabel = type === 'prime'
             ? (loc.prime as typeof loc.prime).visible
-            : (loc.objects[parseInt(objIndex, 10)] as typeof loc.objects[0]).window;
+            : (obj as typeof loc.objects[0]).window;
           const windowStart = windowLabel ? parseWindowStartDate(windowLabel, dayBase) : null;
           if (!windowStart) continue;
 
@@ -361,7 +392,7 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
             kind: 'target',
             locationName: loc.name,
             targetType: type,
-            objIndex: type === 'object' ? parseInt(objIndex, 10) : undefined,
+            objIndex: type === 'object' ? objIdx : undefined,
             // Carried so `alert_opened` can say which object was tapped
             // without a lookup that breaks if the location was edited.
             objectName: rec.label,

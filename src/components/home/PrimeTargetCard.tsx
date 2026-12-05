@@ -6,6 +6,7 @@ import { Verdict } from '../../constants/verdicts';
 import { DayForecast, Location } from '../../data/mockForecast';
 import { useNightVision, NV_ACCENT, NV_ACCENT_SOFT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../../context/NightVisionContext';
 import { useFavorites, favoritedObjectIndices } from '../../context/FavoritesContext';
+import { targetKey } from '../../services/targetKeys';
 import { useInterests } from '../../context/InterestsContext';
 import { usePreferences, applyTimeFormat } from '../../context/PreferencesContext';
 import { CloudIcon } from '../common/CloudIcon';
@@ -232,7 +233,7 @@ export function FeaturedTargets({ loc, day, verdict: v, locIndex, freeMode }: Pr
     );
   }
 
-  const favIndices = favoritedObjectIndices(favorites, locIndex);
+  const favIndices = favoritedObjectIndices(favorites, locIndex, loc);
   const primeFavorited = favorites.has(`${locIndex}-prime-prime`);
 
   const coreIsUp = loc.prime.sub === 'Sagittarius · Galactic center';
@@ -259,8 +260,7 @@ export function FeaturedTargets({ loc, day, verdict: v, locIndex, freeMode }: Pr
     if (favIndices.length > 0 || primeFavorited) return;
     if (showMilky || !hasInterests) addFavorite(`${locIndex}-prime-prime`);
     interestObjects.forEach((obj) => {
-      const idx = loc.objects.indexOf(obj);
-      addFavorite(`${locIndex}-object-${idx}`);
+      addFavorite(targetKey(locIndex, 'object', obj));
     });
   }, [hydrated, locIndex, objectsLoaded]);
 

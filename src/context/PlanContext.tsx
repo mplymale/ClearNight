@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { migrateLegacyKey } from '../services/targetKeys';
+import { useLocations } from './LocationsContext';
 
 const STORAGE_KEY_PLAN = 'clearnight:plan';
 const STORAGE_KEY_CAPTURED = 'clearnight:planCaptured';
@@ -28,6 +30,24 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
   const [plan, setPlan] = useState<Set<string>>(new Set());
   const [captured, setCaptured] = useState<Set<string>>(new Set());
   const [hydrated, setHydrated] = useState(false);
+  const { locations } = useLocations();
+
+  // Convert legacy position keys to name keys (see services/targetKeys).
+  useEffect(() => {
+    if (!hydrated) return;
+    const migrate = (prev: Set<string>) => {
+      let changed = false;
+      const next = new Set<string>();
+      for (const k of prev) {
+        const n = migrateLegacyKey(k, locations);
+        if (n !== k) changed = true;
+        next.add(n);
+      }
+      return changed ? next : prev;
+    };
+    setPlan(migrate);
+    setCaptured(migrate);
+  }, [hydrated, locations]);
 
   useEffect(() => {
     (async () => {

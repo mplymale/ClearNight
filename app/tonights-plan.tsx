@@ -11,16 +11,17 @@ import { useLocations } from '../src/context/LocationsContext';
 import { Location } from '../src/data/mockForecast';
 import { parseWindowStartDate, parseWindowEndDate } from '../src/services/alertScheduling';
 import { usePreferences, applyTimeFormat } from '../src/context/PreferencesContext';
+import { parseTargetKey, resolveObjectIndex } from '../src/services/targetKeys';
 
 
 function resolvePlanKey(key: string, locations: Location[]) {
-  const parts = key.split('-');
-  const locIndex = Number(parts[0]);
-  const type = parts[1] as 'prime' | 'object';
-  const objIndex = parts[2] ? Number(parts[2]) : undefined;
-
+  const parsed = parseTargetKey(key);
+  if (!parsed) return null;
+  const { locIndex, type } = parsed;
   const loc = locations[locIndex];
   if (!loc) return null;
+  const resolved = type === 'object' ? resolveObjectIndex(loc, parsed.ref) : -1;
+  const objIndex = resolved >= 0 ? resolved : undefined;
 
   const day = loc.days[0];
   const verdict = VERDICTS[day.verdict];

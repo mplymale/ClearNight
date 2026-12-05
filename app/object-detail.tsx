@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { targetKey } from '../src/services/targetKeys';
 import {
   ScrollView,
   StyleSheet,
@@ -241,7 +242,7 @@ export default function ObjectDetailScreen() {
   const fmt = (s: string) => applyTimeFormat(s, use24h);
   const isPro = status !== 'free';
 
-  const planKey = `${locIndex}-${type}-${objIndex ?? 'prime'}`;
+  const planKey = targetKey(locIndex, isPrime ? 'prime' : 'object', isPrime ? null : obj);
   const planned = inPlan(planKey);
   const favorited = isFavorite(planKey);
   const alertKey = `alert-${planKey}`;
