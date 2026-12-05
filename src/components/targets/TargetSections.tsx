@@ -77,8 +77,12 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
     if (name === LAUNCH_ALERT_LABEL) return set ? 'Launch alerts are on for this spot' : 'Alert me about launches I can see from here';
     return set ? `Alert set for ${name} passes` : `Alert me before the ${name} passes`;
   };
+  // Target alerts are a Premium feature everywhere else (the target detail
+  // screen sends free users to the paywall); these links follow the same rule.
   const openAlert = (name: string) =>
-    router.push({ pathname: '/set-alert', params: { locIndex: String(idx), type: 'object', objectName: name } });
+    isFree
+      ? router.push({ pathname: '/paywall', params: { returnTo: 'tonight-alert' } })
+      : router.push({ pathname: '/set-alert', params: { locIndex: String(idx), type: 'object', objectName: name } });
   const { use24h } = usePreferences();
   const { nightVision } = useNightVision();
   const { status } = useSubscription();

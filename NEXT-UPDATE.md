@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 11:55 AM: version 1.1.0 (37); launch alerts are now IN 1.1.0 (Mike, 11:25 AM), built and tested but the server side is NOT switched on yet (needs Mike's OK); the widget is built but not yet compiled in Xcode. **Start with "Next steps" just below.**_
+_Last updated Dec 5, 2026, 12:30 PM: version 1.1.0 (37); launch alerts are now IN 1.1.0 (Mike, 11:25 AM), built and tested but the server side is NOT switched on yet (needs Mike's OK); the widget is built but not yet compiled in Xcode. **Start with "Next steps" just below.**_
 
 ## NEXT STEPS (written Dec 4, 10:55 PM, for Saturday Dec 5)
 
@@ -162,6 +162,18 @@ SERVER does the checking and sends the alert (iOS will not let an app wake itsel
 - **NOT DONE, needs Mike's OK (changes the live backend):** (1) create the two tables,
   (2) deploy `launch-alerts`, (3) dry run against real data, (4) schedule it every 15 minutes.
   Until then turning the alert on in the app does nothing.
+- **Settings (Mike asked, 12:19 PM):** launch alerts do show under Settings > Alerts > Saved
+  alerts, like every other alert, with an on/off switch and a remove button. Mike considered a
+  general "launches and satellites" switch and decided against it: these alerts are per spot
+  (what you can see depends on where you are). Fixed while checking: (1) saved target alerts now
+  show their spot ("Rocket launches · North Georgia Star Gaze"); before, two spots' ISS or launch
+  alerts were identical rows; (2) the "Alert me..." links on Tonight (aurora, ISS, launches) now
+  send free users to the paywall, the same rule the target detail screen already had (they
+  skipped it, and free users cannot see the Alerts section in Settings to manage one).
+- **BUG FOUND, NOT FIXED, needs Mike's decision:** Settings > Alerts > "Push notifications"
+  switch is saved but nothing reads it: turning it off does not stop any alert (already true
+  in 1.0.6). Proposed: off = no alerts scheduled on the phone and the server skips this
+  person, alerts kept so turning it back on restores them.
 - [ ] Mike on device after that: turn it on, check Settings shows it, tap a real launch alert.
 - Open questions for Mike: default quiet hours (11 PM-7 AM) block the final alert for pre-dawn
   launches, which are the best ones to watch; leave as is, or let launch alerts through?

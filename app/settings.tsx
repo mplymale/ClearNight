@@ -532,7 +532,13 @@ export default function SettingsScreen() {
   const { nightVision, setNightVision } = useNightVision();
   const { use24h, setUse24h, useCelsius, setUseCelsius, useKnots, setUseKnots, quietStart, quietEnd, setQuietStart, setQuietEnd, pushEnabled, setPushEnabled } = usePreferences();
   const { alerts, toggleAlert, clearAlert, clearAllAlerts } = useAlerts();
-  const { clearAllLocations } = useLocations();
+  const { clearAllLocations, locations } = useLocations();
+  // Target alerts are per spot; without the spot name two spots' ISS or
+  // launch alerts are identical rows.
+  const alertSpot = (key: string): string | undefined => {
+    const m = key.match(/^alert-(\d+)-(prime|object)-/);
+    return m ? locations[parseInt(m[1], 10)]?.name : undefined;
+  };
   const { status, trialDaysLeft, setStatus, setDevPreview } = useSubscription();
 
   const tier: Tier = status === 'subscribed' ? 'premium' : status;
@@ -720,7 +726,7 @@ export default function SettingsScreen() {
                             {rec.alertType === 'location' ? 'LOCATION' : 'TARGET'}
                           </Text>
                         </View>
-                        <Text style={[styles.savedAlertName, { color: textPrimary }]} numberOfLines={1}>{rec.label}</Text>
+                        <Text style={[styles.savedAlertName, { color: textPrimary }]} numberOfLines={1}>{rec.label}{alertSpot(key) ? ` · ${alertSpot(key)}` : ''}</Text>
                         <Text style={[styles.savedAlertMeta, { color: textDim }]}>
                           {rec.label === LAUNCH_ALERT_LABEL
                             ? 'Watching the launch schedule  ›'
