@@ -50,6 +50,12 @@ export default function AboutScreen() {
           </Text>
         </View>
 
+        <View style={styles.card}>
+          <Text style={styles.cardBody}>
+            Data credits: sky glow map by ClearNight, built from VIIRS nighttime lights (Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines) and calibrated with Globe at Night measurements (NSF NOIRLab), both CC BY 4.0. Weather from Open-Meteo, seeing from 7Timer!, aurora forecast from NOAA SWPC, space station orbits from CelesTrak, launches from The Space Devs. Map data from OpenStreetMap via OpenFreeMap.
+          </Text>
+        </View>
+
         <View style={styles.metaList}>
           <View style={styles.metaRow}>
             <Text style={styles.metaLabel}>Developer</Text>

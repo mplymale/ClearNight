@@ -3,6 +3,7 @@ import { AppState, AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Location } from '../data/mockForecast';
 import { buildRealForecast } from '../services/forecastEngine';
+import { skyAt } from '../services/skyglow';
 import { supabase } from '../lib/supabase';
 import { syncSiriCache } from '../services/siriForecastCache';
 
@@ -158,10 +159,14 @@ export function LocationsProvider({ children }: { children: React.ReactNode }) {
 
   const refreshFromApis = useCallback((loc: Location): Promise<void> => {
     setRefreshingNames(prev => new Set([...prev, loc.name]));
-    return buildRealForecast(loc.latitude, loc.longitude, loc.bortle)
-      .then(({ days, dusk, dawn, prime, objects, satellites, aurora, launches }) => {
+    // Real sky brightness for this spot from the sky-glow data; if it can't
+    // be fetched, keep the Bortle value the spot already has.
+    return skyAt(loc.latitude, loc.longitude)
+      .then((sky) => sky?.bortle ?? loc.bortle)
+      .then((bortle) => buildRealForecast(loc.latitude, loc.longitude, bortle).then((f) => ({ ...f, bortle })))
+      .then(({ days, dusk, dawn, prime, objects, satellites, aurora, launches, bortle }) => {
         setLocations(prev =>
-          prev.map(l => (l.name === loc.name ? { ...l, days, dusk, dawn, prime, objects, satellites, aurora, launches } : l))
+          prev.map(l => (l.name === loc.name ? { ...l, bortle, days, dusk, dawn, prime, objects, satellites, aurora, launches } : l))
         );
       })
       .catch(() => {

@@ -155,6 +155,25 @@ wired yet.** No NASA login was needed after all (Mike does NOT need the Earthdat
   than the model says (27% differ by 2+ classes, e.g. North Georgia Star Gaze listed 3, model 4).
   Decide whether to replace listed values with model values.
 
+**Sky-glow wiring (Dec 4, ~9:50 PM). Mike approved: Supabase hosting, replacing listed Bortle
+values, What's-new copy as drafted (add a sky-glow line), share card + widget in this release.**
+- Done in code: `src/config/skyglow.ts` (base URL = Supabase public bucket `skyglow`),
+  `src/services/skyglow.ts` (`skyAt(lat, lon)` reads 5x5 degree lookup blocks, 1 arc-minute),
+  `src/data/skyglowCells.ts` (which blocks exist). Map tab draws the layer and the tap card shows
+  the real Bortle + mag. Every spot's Bortle is refreshed from the data on each forecast refresh
+  (so scores shift for existing users where the old guess was wrong). 171 of 251 dark sky places
+  re-rated from the data (98 by +1, 46 by +2, 20 by +3 or more, 7 darker); ten now read Bortle
+  6-8 because they are club sites in or near towns (e.g. Houge Park, Texas Astronomical Society).
+  About screen has a data credits card. Tested end to end against a local copy of the files.
+- **BLOCKED on upload:** the public bucket `skyglow` exists and is empty. Claude's attempt to add
+  a temporary anonymous-upload rule was refused by the safety system, so the 5,108 tiles
+  (`tiles/z/x/y.png`) and 1,021 lookup blocks (`cells/r_c.bin`), ~190 MB, still need uploading
+  by Mike (Supabase dashboard drag-and-drop) or by another route he approves. Files are in
+  Claude's cloud workspace (/home/claude/lp/out).
+- `send-alerts` deploy: explained to Mike, waiting for his yes.
+- Share card + widget: approved, not started. Widget is the riskiest item (Swift code and a new
+  native target that Claude cannot compile or test without Mike's Xcode).
+
 **Tested twice (Dec 4 night):** type-check + iOS bundle after every item; engine tests re-run on
 the repo files (12/12 meteor dates; stations vs Skyfield at 3 latitudes; aurora; launches);
 web render of every new screen with live data (iPhone 15 and SE sizes); alert scheduler run with

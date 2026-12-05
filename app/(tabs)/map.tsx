@@ -9,6 +9,8 @@ import { useNightVision, NV_ACCENT, NV_BORDER, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAI
 import { DARK_SKY_PLACES } from '../../src/data/darkSkyPlaces';
 import { mkLocFromPlace } from '../../src/data/mockForecast';
 import { estimateBortle } from '../../src/services/bortleEstimate';
+import { SKYGLOW_TILES } from '../../src/config/skyglow';
+import { skyAt } from '../../src/services/skyglow';
 import { formatMiles, haversineMiles } from '../../src/services/geo';
 import { track } from '../../src/services/analytics';
 import { useAuth } from '../../src/context/AuthContext';
@@ -20,13 +22,11 @@ import { useAuth } from '../../src/context/AuthContext';
 // Rendered with MapLibre GL JS inside the existing react-native-webview, so
 // no new native code. Basemap: OpenFreeMap (free, no key, commercial use
 // allowed; attribution shown by MapLibre). A light-pollution overlay comes
-// later, once a commercially licensed sky-brightness dataset is settled.
+// is ClearNight's own sky-glow data (tools/skyglow), drawn under the labels.
 
 const MAPLIBRE = 'https://unpkg.com/maplibre-gl@5.24.1/dist';
 const STYLE = 'https://tiles.openfreemap.org/styles/dark';
-// ClearNight's own sky-glow layer (tools/skyglow): 512px PNG tiles, z0-7, as
-// ".../{z}/{x}/{y}.png". Unset = the map shows without the layer.
-const SKYGLOW_TILES = process.env.EXPO_PUBLIC_SKYGLOW_TILES ?? '';
+
 
 // Bortle 1 (darkest) .. 9 (city) colors, dark blue to orange.
 export const BORTLE_COLORS = ['#1b2a6b', '#1b2a6b', '#2c5aa0', '#3f8fb0', '#5fb58a', '#c9c85a', '#e0a040', '#e07a30', '#e05a30', '#d03a30'];
@@ -38,6 +38,8 @@ interface Selected {
   bortle: number;
   lat: number;
   lon: number;
+  /** Zenith brightness from the sky-glow data, once it has loaded. */
+  mag?: number;
 }
 
 function buildHtml(features: object, center: [number, number], zoom: number): string {
@@ -144,6 +146,11 @@ export default function MapScreen() {
       setSelected({ kind: m.kind, name: String(m.name), region: String(m.region ?? ''), bortle: Number(m.bortle), lat, lon });
     }
     track('map_point_selected', user?.id, { kind: m.kind });
+    // Swap the quick estimate for the real value from the sky-glow data.
+    skyAt(lat, lon).then((sky) => {
+      if (!sky) return;
+      setSelected((cur) => (cur && cur.lat === lat && cur.lon === lon ? { ...cur, bortle: sky.bortle, mag: sky.mag } : cur));
+    });
   };
 
   const alreadySaved = !!selected && locations.some((l) => l.name === selected.name || (Math.abs(l.latitude - selected.lat) < 1e-4 && Math.abs(l.longitude - selected.lon) < 1e-4));
@@ -218,7 +225,7 @@ export default function MapScreen() {
                 <View style={[styles.bortleDot, { backgroundColor: BORTLE_COLORS[selected.bortle] ?? '#888' }]} />
                 <Text style={[styles.statValue, { color: textPrimary }]}>{selected.bortle}</Text>
               </View>
-              <Text style={[styles.statSub, { color: textDim }]}>{selected.kind === 'place' ? 'Certified dark sky place' : 'Estimated'}</Text>
+              <Text style={[styles.statSub, { color: textDim }]}>{selected.mag != null ? `${selected.mag.toFixed(1)} mag/arcsec²` : 'Estimated'}</Text>
             </View>
             {active && selected.kind !== 'spot' && (
               <View style={styles.stat}>
