@@ -179,7 +179,7 @@ function BrowseLink({ accent, locIndex }: { accent: string; locIndex: number }) 
     <TouchableOpacity
       style={styles.browseLink}
       activeOpacity={0.7}
-      onPress={() => router.push({ pathname: '/tonights-targets', params: { locIndex: String(locIndex) } })}
+      onPress={() => router.navigate('/tonight')}
     >
       <Text style={[styles.browseLinkText, { color: accent }]}>+ Tonight's Targets</Text>
     </TouchableOpacity>

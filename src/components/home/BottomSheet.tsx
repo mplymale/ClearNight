@@ -92,6 +92,72 @@ interface Props {
   locIndex: number;
 }
 
+/** Tonight's hour-by-hour clarity bars + best window. Also used by the Tonight tab. */
+export function HourByHour({ day, verdict: v }: { day: Props['day']; verdict: Props['verdict'] }) {
+  const { nightVision } = useNightVision();
+  const { use24h } = usePreferences();
+  const fmt = (s: string) => applyTimeFormat(s, use24h);
+  const accent = nightVision ? NV_ACCENT : v.accent;
+  const textPrimary = nightVision ? NV_TEXT : '#fff';
+  const textDim = nightVision ? NV_TEXT_DIM : 'rgba(255,255,255,0.52)';
+  const textFaint = nightVision ? NV_TEXT_FAINT : 'rgba(255,255,255,0.36)';
+  const textSection = nightVision ? NV_TEXT_FAINT : 'rgba(255,255,255,0.48)';
+  return (
+    <>
+    {/* ── Hour-by-hour ── */}
+    <View style={styles.sectionHead}>
+      <Text style={[styles.sectionLabel, { color: textSection }]}>Hour-by-hour · Tonight</Text>
+      <View style={styles.legend}>
+        <Text style={[styles.legendText, { color: textFaint }]}>Poor</Text>
+        <LinearGradient
+          colors={STOPS.map(([, [r, g, b]]) => `rgb(${r},${g},${b})`) as [string, string, ...string[]]}
+          locations={STOPS.map(([pct]) => pct / 100) as [number, number, ...number[]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.legendRamp}
+        />
+        <Text style={[styles.legendText, { color: textFaint }]}>Great</Text>
+      </View>
+    </View>
+
+    <View style={styles.bars}>
+      {day.hourly.map((h, i) => {
+        const inWin = day.window
+          ? i / 8 >= day.window.s - 0.06 && i / 8 <= day.window.e + 0.02
+          : false;
+        return (
+          <View key={i} style={styles.barCol}>
+            <View style={styles.barTrack}>
+              <View
+                style={[
+                  styles.bar,
+                  { height: Math.max(12, h * 0.72), backgroundColor: clarityColor(h) },
+                ]}
+              />
+            </View>
+            <Text style={[styles.barLabel, { color: textFaint }, inWin && { color: textPrimary, fontFamily: 'HankenGrotesk_600SemiBold', fontWeight: '700' }]}>
+              {HOURS[i]}
+            </Text>
+            {/* Teal underline below label for in-window hours */}
+            {inWin
+              ? <View style={[styles.barWinUnderline, { backgroundColor: accent }]} />
+              : <View style={styles.barWinUnderlinePlaceholder} />
+            }
+          </View>
+        );
+      })}
+    </View>
+
+    {day.window && (
+      <View style={styles.winNote}>
+        <View style={[styles.winDash, { backgroundColor: accent }]} />
+        <Text style={[styles.winText, { color: textDim }]}>Best window · {fmt(day.window.label)}</Text>
+      </View>
+    )}
+    </>
+  );
+}
+
 export function BottomSheet({ loc, day, verdict: v, locIndex }: Props) {
   const { nightVision } = useNightVision();
   const { use24h } = usePreferences();
@@ -208,56 +274,7 @@ export function BottomSheet({ loc, day, verdict: v, locIndex }: Props) {
             bounces={true}
             keyboardShouldPersistTaps="handled"
           >
-            {/* ── Hour-by-hour ── */}
-            <View style={styles.sectionHead}>
-              <Text style={[styles.sectionLabel, { color: textSection }]}>Hour-by-hour · Tonight</Text>
-              <View style={styles.legend}>
-                <Text style={[styles.legendText, { color: textFaint }]}>Poor</Text>
-                <LinearGradient
-                  colors={STOPS.map(([, [r, g, b]]) => `rgb(${r},${g},${b})`) as [string, string, ...string[]]}
-                  locations={STOPS.map(([pct]) => pct / 100) as [number, number, ...number[]]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.legendRamp}
-                />
-                <Text style={[styles.legendText, { color: textFaint }]}>Great</Text>
-              </View>
-            </View>
-
-            <View style={styles.bars}>
-              {day.hourly.map((h, i) => {
-                const inWin = day.window
-                  ? i / 8 >= day.window.s - 0.06 && i / 8 <= day.window.e + 0.02
-                  : false;
-                return (
-                  <View key={i} style={styles.barCol}>
-                    <View style={styles.barTrack}>
-                      <View
-                        style={[
-                          styles.bar,
-                          { height: Math.max(12, h * 0.72), backgroundColor: clarityColor(h) },
-                        ]}
-                      />
-                    </View>
-                    <Text style={[styles.barLabel, { color: textFaint }, inWin && { color: textPrimary, fontFamily: 'HankenGrotesk_600SemiBold', fontWeight: '700' }]}>
-                      {HOURS[i]}
-                    </Text>
-                    {/* Teal underline below label for in-window hours */}
-                    {inWin
-                      ? <View style={[styles.barWinUnderline, { backgroundColor: accent }]} />
-                      : <View style={styles.barWinUnderlinePlaceholder} />
-                    }
-                  </View>
-                );
-              })}
-            </View>
-
-            {day.window && (
-              <View style={styles.winNote}>
-                <View style={[styles.winDash, { backgroundColor: accent }]} />
-                <Text style={[styles.winText, { color: textDim }]}>Best window · {fmt(day.window.label)}</Text>
-              </View>
-            )}
+            <HourByHour day={day} verdict={v} />
 
             {/* ── Visible tonight ── */}
             <View style={styles.visSectionHead}>

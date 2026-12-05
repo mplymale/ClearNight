@@ -18,7 +18,6 @@ import { VERDICTS } from '../../src/constants/verdicts';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../../src/context/NightVisionContext';
 import { usePlan } from '../../src/context/PlanContext';
 import { useLocations } from '../../src/context/LocationsContext';
-import { BottomSheet } from '../../src/components/home/BottomSheet';
 import { DayStrip } from '../../src/components/home/DayStrip';
 import { FactorChips } from '../../src/components/home/FactorChips';
 import { LockedCards } from '../../src/components/home/LockedCards';
@@ -231,7 +230,7 @@ export default function HomeScreen() {
   const { nightVision } = useNightVision();
   const { status, hasActivePurchase, trialDaysLeft } = useSubscription();
   const { plan } = usePlan();
-  const { locations, activeLocIndex, hydrated, refreshingNames, fetchErrorNames, clearFetchError, refreshAll } = useLocations();
+  const { locations, activeLocIndex, setActiveLocIndex, hydrated, refreshingNames, fetchErrorNames, clearFetchError, refreshAll } = useLocations();
   const [pullRefreshing, setPullRefreshing] = useState(false);
   const onPullToRefresh = async () => {
     setPullRefreshing(true);
@@ -314,6 +313,8 @@ export default function HomeScreen() {
     if (next < 0 || next >= locations.length || next === safeLocIndex) return;
     setLocIndex(next);
     setDayIndex(0);
+    // Tonight and Map follow the spot shown here.
+    setActiveLocIndex(next);
   };
 
   // Chevrons: slide the pager to the neighbouring spot.
@@ -498,14 +499,10 @@ export default function HomeScreen() {
           />
         )}
 
-        {/* Bottom sheet spacer so content isn't hidden behind the sheet —
-            taller than the sheet's peek height (88) to leave clear room
-            below content like the empty-state notes in FeaturedTargets. */}
-        <View style={{ height: 140 }} />
+        {/* Breathing room above the tab bar. Hour-by-hour and the full
+            target list moved from the old bottom drawer to the Tonight tab. */}
+        <View style={{ height: 32 }} />
       </ScrollView>
-
-      {/* Hour-by-hour bottom sheet */}
-      <BottomSheet loc={loc} day={day} verdict={verdict} locIndex={locIndex} />
     </View>
   );
 }
