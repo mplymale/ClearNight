@@ -15,6 +15,7 @@ import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 import { router } from 'expo-router';
 
 import { VERDICTS } from '../../src/constants/verdicts';
+import { ShareForecast } from '../../src/components/home/ShareForecast';
 import { WhatsNewModal } from '../../src/components/home/WhatsNewModal';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../../src/context/NightVisionContext';
 import { usePlan } from '../../src/context/PlanContext';
@@ -429,6 +430,8 @@ export default function HomeScreen() {
             })()}
           </View>
         )}
+
+        <ShareForecast loc={loc} day={day} verdict={verdict} color={nightVision ? NV_ACCENT : verdict.accent} userId={user?.id} />
 
         {/* Trial banner — only while actually on trial, not once subscribed */}
         {status === 'trial' && !hasActivePurchase && (

@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 4, 2026, ~8:30 PM: whole feature list built and tested (except share card / widget); see section 0._
+_Last updated Dec 4, 2026, ~9:40 PM: whole feature list built and tested; `send-alerts` v11 deployed; share card built; only the widget is left. See section 0._
 
 ## Baseline (verified Dec 4, 2026)
 
@@ -74,8 +74,8 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   - Existing users: aurora + satellites-and-launches default ON (recommendation; Mike did not
     object); changeable in the Interests tab, so no Settings > Interests row is needed.
 - [x] Stable target keys (a2ccafa): name-slug keys + one-time migration (16 unit tests pass).
-      **Release blocker: deploy the updated `send-alerts` function before this version ships**
-      (backward compatible with 1.0.6 users, so it can go out any time before).
+      ~~Release blocker: deploy the updated `send-alerts` function~~ **DONE Dec 4, 9:35 PM:
+      deployed as v11** (Mike: "ok yes then"). Backward compatible with 1.0.6 users.
 - **"What's new" modal (Mike, Dec 4, 7:07 PM):** on first launch of the new version only, after the
   intro animation, a modal over the page introducing everything new, with an explicit close
   button; seen once. Build last (content = the finished features); show Mike a draft first.
@@ -101,8 +101,15 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
 - [x] "What's new" modal (befb33f): existing users only, once, X + Got it. **Draft copy for Mike.**
 - [x] Test pass fixes (1492839): clouded-out station pass wording, crash guards on target detail /
       Set alert (cold start from a notification), stray "Planet ·", map credit placement.
-- [ ] Share card, home screen widget: need a new native library / native target, which needs
-      one CocoaPods install command run on the Mac (Terminal) before archiving. Not started.
+- [x] Share card (Dec 4, 9:40 PM): "Share this forecast" row on the Forecast tab under the
+      alert bell (all users, shares the selected day). `src/components/home/ShareForecast.tsx`
+      draws a 360x450 card (date, spot, score ring, verdict, best window, cloud / seeing / Bortle /
+      dark, wordmark), snapshots it at 3x and opens the iOS share sheet. Adds two native libraries:
+      `react-native-view-shot` 4.0.3 and `expo-sharing` ~14.0.8, so **Mike must run `pod install`
+      once before the next Xcode build** (`cd ios && pod install`). PostHog event `forecast_shared`.
+      Type-check, iOS bundle and web render pass; the snapshot itself can only be tested on device.
+- [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
+      the share card (Mike agreed to this order: "and yes to the rest too").
 
 **Dark sky map data licensing (checked Dec 4):** Falchi 2016 world atlas = CC BY-NC (no commercial
 use without permission). Lorenz 2024 atlas (djlorenz.github.io) = no license stated; needs his
@@ -173,9 +180,10 @@ values, What's-new copy as drafted (add a sky-glow line), share card + widget in
   contains the Supabase URL. To refresh the data later: rerun tools/skyglow, then re-upload
   (needs Mike's approval again, or a dashboard upload). What's-new copy mentions the map layer.
   Watch: Supabase free plan egress if map use grows (files are cacheable for a year).
-- `send-alerts` deploy: explained to Mike, waiting for his yes.
-- Share card + widget: approved, not started. Widget is the riskiest item (Swift code and a new
-  native target that Claude cannot compile or test without Mike's Xcode).
+- `send-alerts`: **deployed, v11, ACTIVE** (Dec 4, 9:35 PM). Only changes vs v10: the `nights`
+  rule, `nightKeyAt`, and `objectName` in the push data.
+- Share card: built (see checklist above). Widget: approved, not started. It is the riskiest item
+  (Swift code and a new native target that Claude cannot compile or test without Mike's Xcode).
 
 **Tested twice (Dec 4 night):** type-check + iOS bundle after every item; engine tests re-run on
 the repo files (12/12 meteor dates; stations vs Skyfield at 3 latitudes; aurora; launches);
@@ -183,8 +191,8 @@ web render of every new screen with live data (iPhone 15 and SE sizes); alert sc
 injected data: aurora fires at dark, ISS 10 min before a clear pass and skips a 95%-cloud pass,
 Geminids fire Dec 12/13/14 only. Screens are in the chat summary. Not yet tested on a device.
 
-**Before archiving:** deploy `send-alerts` (now also has the `nights` rule; backward compatible),
-TestFlight device test (pager swipe, alerts, map WebView, night vision), build number.
+**Before archiving:** `pod install` (share card libraries), TestFlight device test (pager swipe,
+alerts, map WebView + sky-glow layer, night vision, What's new, share sheet image), build number.
 
 Noticed, not on the list: Supabase has 797 profiles vs ~9 active users in PostHog (likely the
 old duplicate anonymous-session bug). Supabase security advisor flags `handle_new_user()` and
