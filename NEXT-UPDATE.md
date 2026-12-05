@@ -104,17 +104,24 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
 - [x] Share card (Dec 4, 9:40 PM): "Share this forecast" row on the Forecast tab under the
       alert bell (all users, shares the selected day). `src/components/home/ShareForecast.tsx`
       draws a 360x450 card (date, spot, score ring, verdict, best window, cloud / seeing / Bortle /
-      dark, wordmark), snapshots it at 3x and opens the iOS share sheet. Adds two native libraries:
-      `react-native-view-shot` 4.0.3 and `expo-sharing` ~14.0.8, so **Mike must run `pod install`
-      once before the next Xcode build** (`cd ios && pod install`). PostHog event `forecast_shared`.
-      Type-check, iOS bundle and web render pass; the snapshot itself can only be tested on device.
+      dark, wordmark), snapshots it at 3x and opens the iOS share sheet. Adds ONE native library,
+      `react-native-view-shot` 4.0.3, so **Mike must run `pod install` once before the next Xcode
+      build** (`cd ios && pod install`). Type-check, iOS bundle and web render pass; the snapshot
+      itself can only be tested on device.
+      **App mention (Mike, Dec 4, 9:55 PM: yes to both):** footer now reads "Stargazing forecast
+      app / Free on the App Store" (kept quiet on purpose: no badge, no QR, no "download now"), and
+      a line of text with the App Store link (https://apps.apple.com/app/id6788958981) is shared
+      with the image. Switched to React Native's built-in share sheet, so `expo-sharing` was
+      removed again, and iOS now reports the outcome: `forecast_shared` (with `to` = where it went)
+      vs `forecast_share_cancelled`. Device check: some apps may drop the text or the image when
+      both are shared (look at Messages and Instagram).
 - [x] Analytics for the new features (Mike, Dec 4, 9:39 PM: "setup analytics for all the new
       functionality also so we can track what people are using"). New PostHog events:
       `target_viewed` (objectName, category, targetType, locName), `interest_toggled` (interest,
       on, source), `interests_set` (onboarding picks), `whats_new_shown` / `whats_new_dismissed`
       (version, how: x / got_it / back), `night_vision_toggled` (on, source), `more_targets_opened`
       (categories), `launch_opened` (rocket, mission, visibility, miles, size), `map_open_in_maps`,
-      `map_load_failed`, `forecast_share_failed`. `category` (prime / planets / deep / meteors /
+      `map_load_failed`, `forecast_share_failed`, `forecast_share_cancelled`. `category` (prime / planets / deep / meteors /
       satellites / aurora / launches) added to `target_added` and `alert_set`. Already there:
       `$pageview` per screen (so Tonight / Map / Interests tab visits are counted by path),
       `map_point_selected`, `map_spot_saved`, `forecast_shared`, `alert_opened`, `idea_submitted`.

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import type { DayForecast, Location } from '../../data/mockForecast';
@@ -10,6 +10,10 @@ import { track } from '../../services/analytics';
 
 // "Share tonight's forecast": renders a branded card off-screen, snapshots it
 // to a PNG and opens the iOS share sheet (Messages, Instagram, AirDrop...).
+// A short line with the App Store link goes along with the image, since a
+// link can be tapped and words on a picture cannot.
+
+const APP_STORE_URL = 'https://apps.apple.com/app/id6788958981';
 
 const CARD_W = 360;
 const CARD_H = 450;
@@ -60,7 +64,10 @@ export function ShareCard({ loc, day, verdict }: { loc: Location; day: DayForeca
 
       <View style={styles.footer}>
         <AppWordmark height={22} />
-        <Text style={styles.footerText}>Stargazing forecast</Text>
+        <View style={styles.footerRight}>
+          <Text style={styles.footerText}>Stargazing forecast app</Text>
+          <Text style={styles.footerText}>Free on the App Store</Text>
+        </View>
       </View>
     </LinearGradient>
   );
@@ -80,13 +87,17 @@ export function ShareForecast({ loc, day, verdict, color, userId }: {
     if (busy) return;
     setBusy(true);
     try {
-      // Loaded on demand: both are native modules.
+      // Loaded on demand: it is a native module.
       const { captureRef } = require('react-native-view-shot') as typeof import('react-native-view-shot');
-      const Sharing = require('expo-sharing') as typeof import('expo-sharing');
       const uri = await captureRef(cardRef, { format: 'png', quality: 1, result: 'tmpfile', width: CARD_W * 3, height: CARD_H * 3 });
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: `ClearNight forecast for ${loc.name}` });
-        track('forecast_shared', userId, { verdict: day.verdict, score: day.score });
+      const night = day.day === 'Tonight' ? 'Tonight' : day.day;
+      const message = `${night} at ${loc.name}: ${day.score}, ${verdict.label}. From ClearNight, the stargazing forecast app: ${APP_STORE_URL}`;
+      const result = await Share.share({ url: uri, message });
+      // iOS says whether the sheet was completed or cancelled, and where it went.
+      if (result.action === Share.sharedAction) {
+        track('forecast_shared', userId, { verdict: day.verdict, score: day.score, to: result.activityType ?? null });
+      } else {
+        track('forecast_share_cancelled', userId, { verdict: day.verdict, score: day.score });
       }
     } catch (e) {
       // Sharing is a nice-to-have: if the snapshot or sheet fails, only report it.
@@ -138,5 +149,6 @@ const styles = StyleSheet.create({
   statValue: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 18, fontWeight: '600', color: '#fff' },
   statLabel: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 9.5, letterSpacing: 0.9, color: 'rgba(255,255,255,0.55)' },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  footerText: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 12, color: 'rgba(255,255,255,0.5)' },
+  footerRight: { alignItems: 'flex-end', gap: 1 },
+  footerText: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 11, color: 'rgba(255,255,255,0.55)' },
 });
