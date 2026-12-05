@@ -59,6 +59,14 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   - Interests = full page with the same six-tile grid as onboarding; taps save instantly.
   - Drafts reviewed: two-drawer version (dropped), 3-tab version (Mike: no), SE 375x667 check:
     four tabs + toggle fit with no truncation.
+  - **Tab bar style (Mike, Dec 4, 7:05 PM): option C, custom tab bar (not Apple's native Liquid
+    Glass bar, which draws its own full-item highlight).** Selected tab = accent icon + a short
+    pill behind the icon only (44x26), label below in accent, medium weight; others dimmed. Night
+    vision mode: whole bar turns red; the round night vision button fills solid when on.
+  - **Interest tiles: selected state = corner check badge (option A)** if needed; text keeps full
+    width. (Mike's "crowding" comment was about the tab bar, not the tiles; tiles unchanged.)
+  - Existing users: aurora + satellites-and-launches default ON (recommendation; Mike did not
+    object); changeable in the Interests tab, so no Settings > Interests row is needed.
 - [ ] Stable target keys  - [ ] Meteor showers (peak, Moon, countdown)  - [ ] Satellites (ISS)
   - [ ] Aurora  - [ ] Rocket launches  - [ ] Onboarding 2x3 grid  - [ ] Tab bar + Tonight + Interests tabs
 - [ ] Dark sky map (license check first)
