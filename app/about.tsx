@@ -1,4 +1,5 @@
 import React from 'react';
+import Constants from 'expo-constants';
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -31,7 +32,7 @@ export default function AboutScreen() {
             <AppLogo size={56} animate={false} />
           </View>
           <AppWordmark height={32} />
-          <Text style={styles.heroVersion}>Version 1.0.0</Text>
+          <Text style={styles.heroVersion}>Version {Constants.expoConfig?.version ?? ''}</Text>
         </View>
 
         <Text style={styles.tagline}>

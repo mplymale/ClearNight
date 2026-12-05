@@ -17,7 +17,7 @@ export type InterestKey = keyof Interests;
 
 const DEFAULT_INTERESTS: Interests = { milky: false, deep: false, planets: false, meteors: false, aurora: false, space: false };
 
-// Interests saved before 1.0.7 have no aurora/space keys. Those users never
+// Interests saved before 1.1.0 have no aurora/space keys. Those users never
 // got to choose them, so they start ON (changeable in the Interests tab).
 function withNewKeys(saved: Partial<Interests>): Interests {
   return {

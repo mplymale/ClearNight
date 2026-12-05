@@ -86,7 +86,7 @@ export interface Location {
   prime: PrimeTarget;
   objects: SkyObject[];
   // Visible space station passes for the forecast nights (absent until the
-  // first refresh on 1.0.7+, or when orbital data couldn't be fetched).
+  // first refresh on 1.1.0+, or when orbital data couldn't be fetched).
   satellites?: StationPasses[];
   // Aurora outlook for the nights NOAA's Kp forecast covers (~3).
   aurora?: AuroraOutlook;

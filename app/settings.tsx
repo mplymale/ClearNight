@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Constants from 'expo-constants';
 import {
   Alert,
   Animated,
@@ -857,7 +858,7 @@ export default function SettingsScreen() {
             )}
             <Row
               name="About ClearNight"
-              sub="Version 1.0"
+              sub={`Version ${Constants.expoConfig?.version ?? ''}`}
               right={<Text style={[styles.rowChev, { color: textDim }]}>›</Text>}
               onPress={() => router.push('/about')}
               divider={rowDivider}

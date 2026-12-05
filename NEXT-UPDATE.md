@@ -26,8 +26,10 @@ deploy. Work top to bottom. Nothing has been archived or uploaded to Apple.
       view it on the test phone.
 
 **B. Mike: decisions needed (Claude has a recommendation for each)**
-1. Version number: 1.1.0 (recommended: four tabs, a map and new targets is more than a patch)
-   or 1.0.7. Build number 37 either way.
+1. ~~Version number~~ **DECIDED (Mike, Dec 4, 10:56 PM: "yes 1.1"): 1.1.0, build 37. Set
+   Dec 4, 11 PM** in app.json (committed), ios Info.plist + Xcode project (local, not in git),
+   the What's new key / version (so the What's new screen shows once more on Mike's phone),
+   and Settings / About now read the real version instead of a typed-in "Version 1.0".
 2. Ten "dark sky places" that measure Bortle 6-8 (city club sites, e.g. Houge Park): remove
    from the list (recommended), or keep and relabel as club sites.
 3. Home screen widget: go or no-go for THIS release. Recommendation: no-go, ship it in the
@@ -38,8 +40,8 @@ deploy. Work top to bottom. Nothing has been archived or uploaded to Apple.
    where you are, not on the spot you were viewing.
 
 **C. Claude: once B is answered**
-- [ ] Set the version (app.json, ios Info.plist / project, What's new key and version, which
-      are 1.0.7 today). Check Settings > About: Mike's screenshot shows "Version 1.0".
+- [x] Version set to 1.1.0 (37) everywhere, Dec 4, 11 PM. Mike: confirm Settings > About shows
+      "Version 1.1.0" after the next Xcode Run.
 - [ ] Apply the dark-sky-places decision. Build the widget only if it is a go.
 - [ ] Fix whatever the walkthrough in A turns up; type-check + iOS bundle + web render each time.
 - [ ] Clean up: remove the temporary `_to_delete/cn-web.tgz` and `~/cnweb` test copy; delete the

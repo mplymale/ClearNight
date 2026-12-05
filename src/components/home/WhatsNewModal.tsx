@@ -13,8 +13,8 @@ import { MapTabIcon, NightVisionIcon, TonightTabIcon, InterestsTabIcon } from '.
 // intro animation to people who had the app before. New installs finish
 // onboarding instead, which marks it seen (markWhatsNewSeen).
 
-export const WHATS_NEW_KEY = 'cn.whatsNew.seen.1.0.7';
-const WHATS_NEW_VERSION = '1.0.7';
+export const WHATS_NEW_KEY = 'cn.whatsNew.seen.1.1.0';
+const WHATS_NEW_VERSION = '1.1.0';
 
 export function markWhatsNewSeen() {
   AsyncStorage.setItem(WHATS_NEW_KEY, '1').catch(() => {});
