@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 5:55 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Next: Mike runs it on an iPad or the iPad simulator (step 8a), then archives and uploads (step 8). **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 6:13 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). Next: iPad screenshots (8b), then Mike archives and uploads (step 8). **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -111,7 +111,7 @@ Meanwhile App Store Connect Analytics already has a Device filter (iPhone, iPad,
 downloads and usage, but no models.
 
 Release (Mike uploads; Claude does not):
-8a. [ ] **iPad check (new, Dec 5).** In Xcode pick an iPad simulator (or a real iPad) and Run.
+8a. [x] **iPad check (new, Dec 5).** **Mike, Dec 5, 6:12 PM: "ok it works find on ipad".** Not told to Claude: which screens he looked at (share pop-up, paywall, ad banner, widget, rotation) or whether the iPhone was re-run afterwards; both asked. Original list: In Xcode pick an iPad simulator (or a real iPad) and Run.
        Look at, in portrait and landscape: launch screen; Forecast (swipe spots, rotate while
        on the second spot); Tonight; Map; Interests; Settings; Set Alert; a target detail; the
        factor sheet (tap Cloud); Add a Spot and My Spots sheets; Share (on iPad the share
