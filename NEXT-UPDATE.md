@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 6:20 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). Next: iPad screenshots (8b), then Mike archives and uploads (step 8). **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 6:58 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made (8b; rendered from the app's code, not captured on an iPad). Next: Mike archives and uploads (step 8). **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -124,8 +124,37 @@ Release (Mike uploads; Claude does not):
       of extra space left over from the old drawer; removed, so bottom = top (14 pt), also on
       nights with no best window. Type-check clean. Needs a new Run to see it.
     - Mike, 6:19 PM, about the iPhone after the iPad change: "everything else looks good".
-8b. [ ] iPad screenshots for the App Store (App Store Connect asks for 13-inch iPad
-       screenshots once the build supports iPad), same five screens as the iPhone set.
+8b. [x] iPad screenshots for the App Store. **Made Dec 5, 6:58 PM (Mike, 6:23 PM: "get the
+       screens shots for me and also build them in figma. use the exact same ones as we use
+       for the iphone").** Six slides, 2064 x 2752 (iPad 13-inch), the same six screens and
+       headlines as the iPhone set in `Appstore_screenshots/framed/` (home, locations, target,
+       conditions, alert, spots).
+       - Files on the Mac: `Appstore_screenshots/ipad/framed/iPad13_01...06.png` (ready to
+         upload, no transparency) and `Appstore_screenshots/ipad/raw/` (the bare screens).
+       - Figma: "ClearNight App Store screenshots (iPad 13-inch)", in Mike's drafts,
+         https://www.figma.com/design/Rkj4StSudNWKS0KGcHoUgi . Each slide is a frame with
+         editable label, headline and subline, a device frame, and the screen as an image
+         fill; each frame has a PNG export setting.
+       - HOW THE SCREENS WERE MADE, to be clear: NOT captured on an iPad. They are the app's
+         own code drawn in a browser at exactly iPad 13-inch size (the Simulator was not
+         running and Claude cannot run the native app). Real forecasts fetched tonight for six
+         spots (Deerlick, Death Valley, Tierra del Sol, Black Canyon, Grand Canyon, Acworth);
+         nothing invented. Differences from a real iPad: no status bar (clock, battery), and
+         small font or blur differences are possible. To swap in real captures: take the same
+         six on the iPad, send them, and they drop into the Figma screen layers.
+       - Figma's Space Grotesk has no SemiBold weight, so the headline is Bold (the iPhone
+         set looks SemiBold). Slightly heavier; Mike to judge.
+       - The iPhone set itself is from July and shows the old layout (the "Tonight's sky"
+         drawer, no tab bar). It needs redoing for 1.1.0 too; not done.
+       - Found and FIXED while making them (both iPad-only, both committed): the star on the
+         light pollution scale was pulled wide; on target detail the altitude chart stayed
+         phone-sized and the stat tiles left a gap on the right. Phone layout unchanged
+         (checked at 393 wide). Needs a new Run.
+       - Side effect to know: one test run let the app sign in to Supabase, which created
+         ONE extra anonymous profile row (no spots or alerts). Later runs used a fake
+         sign-in. Not removed; say the word and Claude deletes it.
+       - Slides 3, 5 and 6 show a lot of empty dark space under the content: that is the
+         stretched layout on short screens, shown as it is.
 8. [ ] Archive in Xcode with test ads off, upload to TestFlight.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
