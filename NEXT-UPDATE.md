@@ -128,6 +128,11 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
       Checked by running the web build and capturing the events each tap sends.
       **To do after the first TestFlight data:** build the PostHog dashboard (tab visits by path,
       targets viewed and alerts set by category, interests on/off, share, map use, What's new).
+- **First device build (Dec 4, 10:10 PM):** `pod install` done by Mike (102 pods), app runs on his
+  phone, What's new shows. Fix from his first look (be87236): the meteor icon was the ☄ text
+  character, which iOS draws as a color emoji; now a drawn `MeteorIcon` (What's new + the
+  Meteors interest tile in onboarding and the Interests tab). Rule: no emoji-capable characters
+  as icons. Device walkthrough of the other features still in progress.
 - [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
       the share card (Mike agreed to this order: "and yes to the rest too").
 
