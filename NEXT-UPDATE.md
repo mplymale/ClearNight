@@ -67,7 +67,13 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
     width. (Mike's "crowding" comment was about the tab bar, not the tiles; tiles unchanged.)
   - Existing users: aurora + satellites-and-launches default ON (recommendation; Mike did not
     object); changeable in the Interests tab, so no Settings > Interests row is needed.
-- [ ] Stable target keys  - [ ] Meteor showers (peak, Moon, countdown)  - [ ] Satellites (ISS)
+- [x] Stable target keys (a2ccafa): name-slug keys + one-time migration (16 unit tests pass).
+      **Release blocker: deploy the updated `send-alerts` function before this version ships**
+      (backward compatible with 1.0.6 users, so it can go out any time before).
+- **"What's new" modal (Mike, Dec 4, 7:07 PM):** on first launch of the new version only, after the
+  intro animation, a modal over the page introducing everything new, with an explicit close
+  button; seen once. Build last (content = the finished features); show Mike a draft first.
+- [ ] Meteor showers (peak, Moon, countdown)  - [ ] Satellites (ISS)
   - [ ] Aurora  - [ ] Rocket launches  - [ ] Onboarding 2x3 grid  - [ ] Tab bar + Tonight + Interests tabs
 - [ ] Dark sky map (license check first)
 - [ ] Share card, home screen widget: need a new native library / native target, which needs
