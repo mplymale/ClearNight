@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 1:10 PM: version 1.1.0 (37). Everything on the list is built. Launch alerts are live on the server. Nothing has been compiled in Xcode since the widget went in, and nothing is uploaded to Apple. **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 1:45 PM: version 1.1.0 (37). Everything on the list is built, it compiles and runs on Mike's phone, and the widget works there. Launch alerts are live on the server. Nothing is uploaded to Apple. **Start with "Where we are" just below.**_
 
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
@@ -9,8 +9,11 @@ Mike asked for this walk-through at 12:58 PM. Detail for every line is further d
 **Left before 1.1.0 can be submitted**
 
 Mike, on the Mac and phone:
-1. [ ] Xcode: reload the project and Run on the phone. This is the first compile since the
-       widget was added, so it is the biggest unknown. Screenshot any red error for Claude.
+1. [x] Xcode: reload the project and Run on the phone. **Done Dec 5, 1:35 PM: it built and
+       launched first try, widget code included.** The red lines Mike sent were run-time log
+       chatter from iOS, not build errors. One is worth knowing: Apple's "UIScene life cycle is
+       now required with the latest SDKs" notice, which is the same April 2027 deadline as the
+       Expo upgrade in "After 1.1.0 is live"; it does not block this release.
 2. [ ] Walk through on the phone (full checklist in section A below, plus these new ones):
    - Tonight: the "Alert me..." links under Aurora, Satellites and Rocket Launches; set each.
    - Launch alerts end to end: add a temporary spot near Cape Canaveral (for example
@@ -19,7 +22,11 @@ Mike, on the Mac and phone:
      ever reach Mike's phone. Tell Claude when it is on.
    - Settings: shows "Version 1.1.0"; saved alerts show their spot; Push notifications off and
      on (steps under "Push notifications switch" below); one alert's own switch.
-   - Widget: add small and medium, Edit Widget to pick a spot, tap it.
+   - [x] Widget: **"widget is working well" (Mike, 1:41 PM).** Not individually confirmed:
+     Edit Widget spot picker, tap opens that spot, background per verdict.
+   - What's new did not show again on Mike's phone: correct, he dismissed it for 1.1.0 already.
+     Its text has changed since (widget item, launch alerts); real users see it once on
+     updating. Claude can make it show once more for Mike to proofread if he wants.
    - Free user view: the alert links on Tonight open the paywall.
 
 Claude:
@@ -145,7 +152,7 @@ Copy then paste.
   numbering off by one), so in December it offered the Leonids (Nov 17) instead of the next
   real shower.
 
-**WIDGET BUILT, NOT YET COMPILED (Dec 5, ~11 AM).** Mike signed off (10:38 AM): small and
+**WIDGET BUILT (Dec 5, ~11 AM); COMPILED AND WORKING ON MIKE'S PHONE (1:41 PM).** Mike signed off (10:38 AM): small and
 medium content as mocked up; background follows the verdict like the app.
 - Swift: `plugins/ios-templates/widget/ClearNightWidget.swift` (one self-contained file:
   reads the Siri App Group snapshot, spot picker via Edit Widget, small + medium views, sky
@@ -272,7 +279,7 @@ SERVER does the checking and sends the alert (iOS will not let an app wake itsel
 - [x] Version set to 1.1.0 (37) everywhere, Dec 4, 11 PM. Mike: confirm Settings > About shows
       "Version 1.1.0" after the next Xcode Run.
 - [x] Dark-sky-places decision applied (Dec 5).
-- [x] Home screen widget built + What's new line (Dec 5). Not compiled yet: Mike's Xcode run.
+- [x] Home screen widget built + What's new line (Dec 5). Compiles and works on device (1:41 PM).
 - [ ] Fix whatever the walkthrough in A turns up; type-check + iOS bundle + web render each time.
 - [ ] Clean up: remove the temporary `_to_delete/cn-web.tgz` and `~/cnweb` test copy; delete the
       test alert rows the web test account created in Supabase; decide on the uncommitted
