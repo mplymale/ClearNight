@@ -2,6 +2,8 @@
 
 _Last updated Dec 5, 2026, 5:50 PM: version 1.1.0 (37). Built, runs on Mike's phone, and Mike reports everything he tried works. Launch alerts are live and proven on his phone. Added since that build: device details in analytics (needs a new archive). iPad: Mike chose the stretched layout; not switched on yet. Nothing is uploaded to Apple as far as Claude knows. Next: Mike confirms iPad goes in 1.1.0, then archives and uploads to TestFlight (step 8). **Start with "Where we are" just below.**_
 
+_Copy in the Claude project ("ClearNight next release plan"): last synced at commit 4c0fe2a. On Dec 5, 5:55 PM the sync was refused because this file has grown past what Claude can load in one read there. This file on the Mac is the current one. Fix proposed to Mike: move the finished history (sections 0 to 4) into a second file so both parts sync again._
+
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
 Mike asked for this walk-through at 12:58 PM. Detail for every line is further down.
