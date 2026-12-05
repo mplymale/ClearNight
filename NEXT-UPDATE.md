@@ -168,6 +168,11 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   to another spot it kept the previous spot's height and clipped the cards. Now each page's
   height is recorded separately and the pager uses the shown page's height. Needs Mike's check
   on device (the web copy can't reproduce spots of different heights).
+- **Add a Spot: link to the map (Mike, Dec 4, 10:42 PM), done.** New row under "Current
+  location": **Choose on the map** ("See light pollution · tap any place to save it"). It closes
+  the Add a Spot and My Spots sheets and opens the Map tab, where tapping a place offers Save as
+  spot. Event `add_spot_open_map`. Checked in the web build; the sheet-closing animation needs a
+  look on device.
 - [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
       the share card (Mike agreed to this order: "and yes to the rest too").
 

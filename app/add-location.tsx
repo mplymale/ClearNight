@@ -20,6 +20,7 @@ import { useAuth } from '../src/context/AuthContext';
 import { track } from '../src/services/analytics';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../src/context/NightVisionContext';
 import { CheckIcon } from '../src/components/common/CheckIcon';
+import { MapTabIcon } from '../src/components/nav/TabIcons';
 import { StarIcon } from '../src/components/common/StarIcon';
 import { mkLocFromPlace } from '../src/data/mockForecast';
 import { haversineMiles, formatMiles } from '../src/services/geo';
@@ -291,6 +292,13 @@ export default function AddLocationScreen() {
     router.back();
   }
 
+  // Close this sheet (and My Spots under it) and land on the Map tab.
+  const openMap = () => {
+    track('add_spot_open_map', user?.id ?? null, {});
+    if (router.canDismiss()) router.dismissAll();
+    router.navigate('/map');
+  };
+
   return (
     <View style={[styles.container, { paddingTop: insets.top, backgroundColor: containerBg }]}>
       {/* Nav */}
@@ -355,6 +363,24 @@ export default function AddLocationScreen() {
             {!gpsLoading && <Text style={[styles.gpsChev, { color: nvAccent }]}>›</Text>}
           </TouchableOpacity>
         )}
+
+        {/* Another way in: browse the light pollution map and tap a place. */}
+        <TouchableOpacity
+          style={[styles.gpsRow, { backgroundColor: cardBg, borderColor: cardBorder, marginTop: -14 }]}
+          onPress={openMap}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Choose on the map"
+        >
+          <View style={[styles.gpsIconWrap, nightVision && { backgroundColor: 'rgba(224,120,48,0.12)' }]}>
+            <MapTabIcon size={20} color={nvAccent} />
+          </View>
+          <View style={styles.gpsMain}>
+            <Text style={[styles.gpsTitle, { color: textPrimary }]}>Choose on the map</Text>
+            <Text style={[styles.gpsSub, { color: textDim }]}>See light pollution · tap any place to save it</Text>
+          </View>
+          <Text style={[styles.gpsChev, { color: nvAccent }]}>›</Text>
+        </TouchableOpacity>
 
         {/* Free tier: upgrade banner for multiple spots */}
         {isFree && hasLocation && (
