@@ -8,6 +8,7 @@ import { formatClockShort, formatHourWord, formatWindowLabel, formatDuration } f
 import { computeTonightsSky } from './skyObjects';
 import { STATIONS, StationPasses, bestPass, findPasses, isPassClear, stationToSkyObject } from './satellites';
 import { getStationTles } from './stationTles';
+import { AuroraOutlook, auroraToSkyObject, buildAuroraOutlook, getKpForecast } from './aurora';
 
 const SEEING_WORD: Record<number, string> = { 5: 'Excellent', 4: 'Good', 3: 'Fair', 2: 'Poor', 1: 'Bad' };
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -21,6 +22,7 @@ export interface RealForecastResult {
   prime: PrimeTarget;
   objects: SkyObject[];
   satellites: StationPasses[];
+  aurora?: AuroraOutlook;
 }
 
 export async function buildRealForecast(lat: number, lon: number, bortle: number): Promise<RealForecastResult> {
@@ -148,10 +150,18 @@ export async function buildRealForecast(lat: number, lon: number, bortle: number
     if (tonightPass) stationObjects.push(stationToSkyObject(station, tonightPass));
   }
 
+  const kp = await getKpForecast().catch(() => []);
+  const aurora = buildAuroraOutlook(lat, lon, days, kp) ?? undefined;
+  const auroraTonight = aurora?.nights.find((n) => n.night === 0);
+  const auroraObjects: SkyObject[] = auroraTonight && auroraTonight.chance !== 'unlikely'
+    ? [auroraToSkyObject(aurora!, auroraTonight, days[0])]
+    : [];
+
   return {
     days, dusk: tonightDusk, dawn: tonightDawn, prime: sky.prime,
-    objects: [...sky.objects, ...stationObjects],
+    objects: [...sky.objects, ...auroraObjects, ...stationObjects],
     satellites,
+    aurora,
   };
 }
 

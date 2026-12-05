@@ -1,4 +1,5 @@
 import type { StationPasses } from '../services/satellites';
+import type { AuroraOutlook } from '../services/aurora';
 import { VerdictKey, verdictFromScore } from '../constants/verdicts';
 
 export interface NightWindow {
@@ -86,6 +87,8 @@ export interface Location {
   // Visible space station passes for the forecast nights (absent until the
   // first refresh on 1.0.7+, or when orbital data couldn't be fetched).
   satellites?: StationPasses[];
+  // Aurora outlook for the nights NOAA's Kp forecast covers (~3).
+  aurora?: AuroraOutlook;
 }
 
 const SEEING_WORD: Record<number, string> = { 5: 'Excellent', 4: 'Good', 3: 'Fair', 2: 'Poor', 1: 'Bad' };

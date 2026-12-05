@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { targetKey } from '../src/services/targetKeys';
 import { meteorInfo, peakPhrase } from '../src/services/meteorShowers';
 import { bestPass, brightnessWord, compass, isPassClear, passWindowLabel } from '../src/services/satellites';
+import { formatKp } from '../src/services/aurora';
 import {
   ScrollView,
   StyleSheet,
@@ -289,6 +290,8 @@ export default function ObjectDetailScreen() {
     ? (loc.satellites?.find((s) => s.name === obj.name)?.passes ?? [])
     : null;
   const stationTonight = stationPasses ? bestPass(stationPasses.filter((p) => p.night === 0 && isPassClear(p))) : undefined;
+  const aurora = !isPrime && (obj as typeof loc.objects[0]).category === 'aurora' ? loc.aurora : undefined;
+  const auroraTonight = aurora?.nights.find((n) => n.night === 0);
   const dirLabel = isPrime ? (obj as typeof loc.prime).dir : (obj as typeof loc.objects[0]).dirLabel;
   const dirDeg = isPrime ? (obj as typeof loc.prime).dirDeg : (obj as typeof loc.objects[0]).dirDeg;
   const qualityWord = isPrime ? v.label : (obj as typeof loc.objects[0]).quality;
@@ -348,7 +351,14 @@ export default function ObjectDetailScreen() {
           const objDec = isPrime ? (obj as typeof loc.prime).decDeg : (obj as typeof loc.objects[0]).decDeg;
 
           let displayWindow: string;
-          if (stationPasses) {
+          if (aurora) {
+            const n = aurora.nights.find((x) => x.night === selectedDayIdx);
+            displayWindow = !n
+              ? 'No forecast yet'
+              : n.chance === 'unlikely'
+              ? `Unlikely · Kp ${formatKp(n.maxKp)}`
+              : `${n.chance === 'likely' ? 'Likely' : 'Possible'} · Kp ${formatKp(n.maxKp)}`;
+          } else if (stationPasses) {
             const nightPass = bestPass(stationPasses.filter((p) => p.night === selectedDayIdx && isPassClear(p)));
             displayWindow = nightPass ? fmt(passWindowLabel(nightPass)) : 'No visible pass';
           } else if (selectedDayIdx === 0) {
@@ -375,7 +385,12 @@ export default function ObjectDetailScreen() {
           {([
             { label: 'PEAK ALTITUDE', value: `${peakAlt}°`, sub: `at ${fmt(peakTime)}` },
             { label: 'TRANSIT', value: fmt(transit.split(' ')[0]), sub: transit.split(' ').slice(1).join(' ') },
-            ...(stationTonight
+            ...(aurora && auroraTonight
+              ? [
+                  { label: 'KP TONIGHT', value: formatKp(auroraTonight.maxKp), sub: aurora.kpPossible > 9 ? 'Needs an extreme storm here' : `Needs Kp ${formatKp(aurora.kpPossible)} here` },
+                  { label: 'LOOK', value: aurora.hemisphere === 'north' ? 'North' : 'South', sub: auroraTonight.chance === 'likely' ? 'Can reach high in the sky' : 'Low on the horizon; a phone camera helps' },
+                ]
+              : stationTonight
               ? [
                   { label: 'BRIGHTNESS', value: `${stationTonight.mag > 0 ? '+' : ''}${stationTonight.mag}`, sub: brightnessWord(stationTonight.mag) },
                   { label: 'PATH', value: `${compass(stationTonight.startAz)} → ${compass(stationTonight.endAz)}`, sub: `About ${Math.max(1, Math.round((stationTonight.endMs - stationTonight.startMs) / 60000))} min overhead` },

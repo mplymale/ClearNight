@@ -44,8 +44,12 @@ export default function SetAlertScreen() {
   const loc = locations[Number(locIndex) ?? 0];
   const isLocation = type === 'location';
   const isPrime = type === 'prime';
-  const obj = isLocation ? null : isPrime ? loc.prime : loc.objects[Number(objIndex)];
-  const windowLabel = isLocation ? null : isPrime ? loc.prime.visible : (obj as typeof loc.objects[0]).window;
+  // Prefer the name (list positions change nightly). Targets that come and
+  // go (aurora, space stations) can be alerted on nights they aren't up, so
+  // fall back to the name alone.
+  const objByName = objectName ? loc.objects.find((o) => o.name === objectName) : undefined;
+  const obj = isLocation ? null : isPrime ? loc.prime
+    : (objByName ?? loc.objects[Number(objIndex)] ?? (objectName ? { name: objectName } : undefined));
 
   const alertKey = isLocation
     ? `alert-loc-${locIndex}`

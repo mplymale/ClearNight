@@ -2,6 +2,7 @@ import React from 'react';
 import { targetKey } from '../src/services/targetKeys';
 import { meteorInfo, meteorSummary } from '../src/services/meteorShowers';
 import { bestPass, brightnessWord, clock, isPassClear, passSummary } from '../src/services/satellites';
+import { auroraQuietLine, auroraSummary } from '../src/services/aurora';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -89,10 +90,12 @@ export default function TonightsSkyScreen() {
     deep: 'Deep Sky',
     planets: 'Planets',
     meteors: 'Meteor Showers',
+    aurora: 'Aurora',
     satellites: 'Satellites & Launches',
   };
 
-  const categoryOrder = ['milkyway', 'deep', 'planets', 'meteors', 'satellites'];
+  const categoryOrder = ['milkyway', 'deep', 'planets', 'meteors', 'aurora', 'satellites'];
+  const auroraTonight = loc.aurora?.nights.find((n) => n.night === 0);
 
   // Next clear, visible station pass after tonight, for the section's
   // "next up" line when nothing passes over tonight.
@@ -167,6 +170,10 @@ export default function TonightsSkyScreen() {
           const items = grouped[cat];
           const isMeteors = cat === 'meteors';
 
+          // Aurora: the section is there whenever there's a Kp forecast, so a
+          // quiet night still says what it would take from this spot.
+          if (cat === 'aurora' && !items?.length && !loc.aurora) return null;
+
           if (cat === 'satellites') {
             const stationLabel = nextStationPass
               ? `Next: ${nextStationPass.name} ${loc.days[nextStationPass.p.night]?.day ?? ''} at ${fmt(clock(nextStationPass.p.startMs))}, ${nextStationPass.p.maxAlt}° high, ${brightnessWord(nextStationPass.p.mag).toLowerCase()}`
@@ -174,7 +181,7 @@ export default function TonightsSkyScreen() {
             if (!items?.length && !stationLabel) return null;
           }
 
-          if (!items?.length && !isMeteors && cat !== 'deep' && cat !== 'planets' && cat !== 'satellites') return null;
+          if (!items?.length && !isMeteors && cat !== 'deep' && cat !== 'planets' && cat !== 'satellites' && cat !== 'aurora') return null;
 
           const ZERO_STATE_COPY: Record<string, string> = {
             deep: 'No deep-sky objects clear of the horizon tonight.',
@@ -185,7 +192,19 @@ export default function TonightsSkyScreen() {
             <View key={cat} style={styles.section}>
               <Text style={[styles.sectionHeader, { color: textFaint }]}>{CATEGORY_LABELS[cat] ?? cat}</Text>
 
-              {(!items?.length && cat === 'satellites') ? (
+              {(!items?.length && cat === 'aurora' && loc.aurora) ? (
+                <View style={[styles.zeroStateCard, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+                  <Text style={[styles.zeroStateTitle, { color: textDim }]}>Aurora is quiet tonight</Text>
+                  <Text style={[styles.zeroStateSub, { color: textFaint }]}>{auroraQuietLine(loc.aurora, auroraTonight)}</Text>
+                  <TouchableOpacity
+                    onPress={() => router.push({ pathname: '/set-alert', params: { locIndex: String(idx), type: 'object', objectName: 'Aurora' } })}
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text style={[styles.zeroStateLink, { color: accent }]}>Alert me when it's possible here</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (!items?.length && cat === 'satellites') ? (
                 <View style={[styles.zeroStateCard, { backgroundColor: cardBg, borderColor: cardBorder }]}>
                   <Text style={[styles.zeroStateTitle, { color: textDim }]}>No bright station passes tonight</Text>
                   <Text style={[styles.zeroStateSub, { color: textFaint }]}>
@@ -193,6 +212,13 @@ export default function TonightsSkyScreen() {
                       ? `Next: ${nextStationPass.name} ${loc.days[nextStationPass.p.night]?.day ?? ''} at ${fmt(clock(nextStationPass.p.startMs))}, ${nextStationPass.p.maxAlt}° high, ${brightnessWord(nextStationPass.p.mag).toLowerCase()}`
                       : 'No visible space station passes in the next 6 nights.'}
                   </Text>
+                  <TouchableOpacity
+                    onPress={() => router.push({ pathname: '/set-alert', params: { locIndex: String(idx), type: 'object', objectName: 'ISS' } })}
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text style={[styles.zeroStateLink, { color: accent }]}>Alert me before the ISS passes</Text>
+                  </TouchableOpacity>
                 </View>
               ) : (!items?.length && (isMeteors || cat === 'deep' || cat === 'planets')) ? (() => {
                 const next = nextMeteorShower();
@@ -232,6 +258,8 @@ export default function TonightsSkyScreen() {
                 const stationPass = bestPass(stationPasses);
                 const subLine = shower
                   ? meteorSummary(shower)
+                  : obj.category === 'aurora' && loc.aurora && auroraTonight
+                  ? auroraSummary(loc.aurora, auroraTonight, tonight.cloud)
                   : stationPass
                   ? passSummary(stationPass) + (stationPasses.length > 1 ? ` · +${stationPasses.length - 1} more tonight` : '')
                   : [obj.type, obj.con].filter(Boolean).join(' · ');
@@ -422,6 +450,11 @@ const styles = StyleSheet.create({
   zeroStateTitle: {
     fontFamily: 'HankenGrotesk_500Medium',
     fontSize: 14,
+  },
+  zeroStateLink: {
+    fontFamily: 'HankenGrotesk_500Medium',
+    fontSize: 13,
+    marginTop: 10,
   },
   zeroStateSub: {
     fontFamily: 'HankenGrotesk_400Regular',

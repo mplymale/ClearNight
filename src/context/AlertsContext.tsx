@@ -8,6 +8,7 @@ import { useLocations } from './LocationsContext';
 import { isLegacyRef, parseTargetKey, resolveObjectIndex, targetKey } from '../services/targetKeys';
 import { isNearPeak, meteorInfo, showerAlertNights } from '../services/meteorShowers';
 import { brightnessWord, clock, compass, isPassClear, isStationName } from '../services/satellites';
+import { formatKp } from '../services/aurora';
 
 // Space station passes are a few minutes long, so the alert comes this far
 // ahead of the pass, not at the start of a night-long window.
@@ -85,7 +86,10 @@ async function syncAlertsToSupabase(alerts: Record<string, AlertRecord>) {
     // the others. Recomputed on every sync, so it never goes stale.
     // Station passes are only known a few days ahead and are minutes long, so
     // the server can't time them: an empty list turns its backup push off.
-    const nights = data.alertType !== 'target' ? null : isStationName(data.label) ? [] : showerAlertNights(data.label);
+    // Aurora depends on a forecast only the phone has; same treatment.
+    const nights = data.alertType !== 'target' ? null
+      : isStationName(data.label) || data.label === 'Aurora' ? []
+      : showerAlertNights(data.label);
     return {
       user_id: userId,
       key,
@@ -356,6 +360,46 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
             ? `Tomorrow night is looking ${verdict} — score ${loc.days[i].score}. Plan your session.`
             : `Score ${loc.days[i].score} tonight at ${loc.name}. Time to head out.`;
           navData = { kind: 'location', locationName: loc.name };
+        } else if (targetMatch && targetMatch[2] === 'object' && rec.label === 'Aurora') {
+          // Aurora: only nights NOAA's Kp forecast covers, and only when
+          // it's at least possible from this spot. Fires at dark (dusk).
+          const n = loc.aurora?.nights.find((x) => x.night === i);
+          if (!loc.aurora || !n || n.chance === 'unlikely') continue;
+          const duskMs = loc.days[i].duskMs;
+          const dawnMs = loc.days[i].dawnMs;
+          const rightNow = Date.now();
+          if (timing === 'dayBefore') {
+            fireDate = new Date(dayBase.getTime() - 86400000);
+            fireDate.setHours(18, 0, 0, 0);
+          } else if (duskMs && duskMs <= rightNow && (!dawnMs || rightNow < dawnMs)) {
+            const existing = existingByDay.get(i);
+            if (existing) {
+              fireDate = new Date(existing.fireDateMs);
+            } else if (alreadyFiredToday) {
+              fireDate = new Date(0);
+            } else {
+              fireDate = new Date(rightNow + 2000);
+              firedTodayRef.current[key] = todayStr;
+              dateUpdates[key] = todayStr;
+            }
+          } else {
+            fireDate = duskMs ? new Date(duskMs) : new Date(dayBase.getTime());
+            if (!duskMs) fireDate.setHours(18, 0, 0, 0);
+          }
+          const where = loc.aurora.hemisphere === 'north' ? 'north' : 'south';
+          const word = n.chance === 'likely' ? 'likely' : 'possible';
+          title = timing === 'dayBefore'
+            ? `Aurora ${word} tomorrow night at ${loc.name}`
+            : `Aurora ${word} tonight at ${loc.name}`;
+          body = `Kp ${formatKp(n.maxKp)} forecast. ${n.chance === 'likely' ? `Look ${where} after dark.` : `Look low in the ${where}; a phone camera often sees it first.`} Clouds ${loc.days[i].cloud}%.`;
+          const auroraIdx = resolveObjectIndex(loc, targetMatch[3]);
+          navData = {
+            kind: 'target',
+            locationName: loc.name,
+            targetType: 'object',
+            objIndex: auroraIdx >= 0 ? auroraIdx : undefined,
+            objectName: rec.label,
+          };
         } else if (targetMatch && targetMatch[2] === 'object' && isStationName(rec.label)) {
           // Each night has its own passes (or none), so this doesn't use
           // tonight's target row the way fixed-sky targets do below.
