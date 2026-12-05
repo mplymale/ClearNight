@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { track } from '../../services/analytics';
 import { VERDICTS } from '../../constants/verdicts';
 import { useLocations } from '../../context/LocationsContext';
+import { useAlerts } from '../../context/AlertsContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { usePreferences, applyTimeFormat } from '../../context/PreferencesContext';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../../context/NightVisionContext';
@@ -66,6 +67,16 @@ const SECTION_INTEREST: Record<string, InterestKey> = {
 export function TargetSections({ idx, followed, showSubtitle = true }: { idx: number; followed?: Interests | null; showSubtitle?: boolean }) {
   const { locations } = useLocations();
   const { favorites, toggleFavorite } = useFavorites();
+  const { hasAlert } = useAlerts();
+  // Wording for the "alert me" link under the Aurora and Satellites groups,
+  // which also says when one is already set.
+  const alertLinkLabel = (name: string) => {
+    const set = hasAlert(`alert-${targetKey(idx, 'object', { name })}`);
+    if (name === 'Aurora') return set ? 'Alert set for aurora here' : "Alert me when it's possible here";
+    return set ? `Alert set for ${name} passes` : `Alert me before the ${name} passes`;
+  };
+  const openAlert = (name: string) =>
+    router.push({ pathname: '/set-alert', params: { locIndex: String(idx), type: 'object', objectName: name } });
   const { use24h } = usePreferences();
   const { nightVision } = useNightVision();
   const { status } = useSubscription();
@@ -158,11 +169,11 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
                     <Text style={[styles.zeroStateTitle, { color: textDim }]}>Aurora is quiet tonight</Text>
                     <Text style={[styles.zeroStateSub, { color: textFaint }]}>{auroraQuietLine(loc.aurora, auroraTonight)}</Text>
                     <TouchableOpacity
-                      onPress={() => router.push({ pathname: '/set-alert', params: { locIndex: String(idx), type: 'object', objectName: 'Aurora' } })}
+                      onPress={() => openAlert('Aurora')}
                       activeOpacity={0.7}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <Text style={[styles.zeroStateLink, { color: accent }]}>Alert me when it's possible here</Text>
+                      <Text style={[styles.zeroStateLink, { color: accent }]}>{alertLinkLabel('Aurora')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (!items?.length && cat === 'satellites' && !loc.satellites) ? null
@@ -176,11 +187,11 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
                         : 'No visible space station passes in the next 6 nights.'}
                     </Text>
                     <TouchableOpacity
-                      onPress={() => router.push({ pathname: '/set-alert', params: { locIndex: String(idx), type: 'object', objectName: 'ISS' } })}
+                      onPress={() => openAlert('ISS')}
                       activeOpacity={0.7}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <Text style={[styles.zeroStateLink, { color: accent }]}>Alert me before the ISS passes</Text>
+                      <Text style={[styles.zeroStateLink, { color: accent }]}>{alertLinkLabel('ISS')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (!items?.length && (isMeteors || cat === 'deep' || cat === 'planets')) ? (() => {
@@ -258,6 +269,24 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
                     </TouchableOpacity>
                   );
                 })}
+                {/* When the aurora or a station IS up tonight there is a row
+                    instead of the quiet card, so the alert link goes under the
+                    rows: the way to set an alert is always in sight (Mike, Dec 5). */}
+                {(cat === 'satellites' || cat === 'aurora') && !!items?.length && (
+                  <View style={styles.alertLinks}>
+                    {Array.from(new Set(items.map((o) => o.name))).map((name) => (
+                      <TouchableOpacity
+                        key={name}
+                        onPress={() => openAlert(name)}
+                        activeOpacity={0.7}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityRole="button"
+                      >
+                        <Text style={[styles.alertLink, { color: accent }]}>{alertLinkLabel(name)}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
                 {cat === 'satellites' && !!loc.launches?.length && (
                   <View style={{ marginTop: (items?.length || loc.satellites) ? (items?.length ? 20 : 28) : 0 }}>
                   <Text style={[styles.sectionHeader, { color: textFaint }]}>Rocket Launches</Text>
@@ -516,6 +545,8 @@ const styles = StyleSheet.create({
     fontFamily: 'HankenGrotesk_500Medium',
     fontSize: 14,
   },
+  alertLinks: { paddingHorizontal: 4, paddingTop: 4, gap: 10 },
+  alertLink: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 13 },
   zeroStateLink: {
     fontFamily: 'HankenGrotesk_500Medium',
     fontSize: 13,

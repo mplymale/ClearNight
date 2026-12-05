@@ -273,10 +273,17 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
 
       const { threshold, nightsMode, pickedDays, timing } = rec.preference;
 
+      const ownCriteria = !!targetMatch && targetMatch[2] === 'object'
+        && (rec.label === 'Aurora' || isStationName(rec.label));
       const qualifyingDays = loc.days
         .map((d, i) => ({ d, i }))
         .filter(({ d, i }) => {
-          if (d.score < threshold) return false;
+          // The night score (moon, darkness, haze) is the wrong test for a
+          // station pass or the aurora: those have their own checks below
+          // (a clear enough pass; a possible aurora). Gating them on the
+          // score too meant a clear ISS pass on a bright-moon night never
+          // alerted.
+          if (!ownCriteria && d.score < threshold) return false;
           if (nightsMode === 'pick') return pickedDays?.includes(i) ?? false;
           if (nightsMode === 'weekends') {
             const dow = new Date(today.getTime() + i * 86400000).getDay();

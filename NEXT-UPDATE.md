@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 10:30 AM: version 1.1.0 (37); everything except the widget is built and running on Mike's phone; Mike's Dec 5 decisions applied; widget is a GO and is next. **Start with "Next steps" just below.**_
+_Last updated Dec 5, 2026, 11:12 AM: version 1.1.0 (37); everything is built; the widget is built but NOT yet compiled in Xcode (Mike runs it next); launch alerts moved to the release after this one. **Start with "Next steps" just below.**_
 
 ## NEXT STEPS (written Dec 4, 10:55 PM, for Saturday Dec 5)
 
@@ -105,6 +105,24 @@ medium content as mocked up; background follows the verdict like the app.
 - **Next: Mike runs it from Xcode.** Possible one-time prompts: signing for the new widget
   bundle id / App Group. Send Claude a screenshot of any red error. To back out: restore the
   `.before-widget` project file and remove the What's new item.
+
+**Alerts for satellites and launches (Mike, Dec 5, 11:03 AM).**
+- **Decision: launch alerts = option 2, a server-side alert, in the release AFTER 1.1.0.** In
+  1.1.0 rocket launches are display only (no alert link, by design). Reason: launches get
+  scheduled and rescheduled after the phone last synced, so only the server can time them.
+- **Satellite / aurora alert link, done (11:10 AM).** Mike: "how does someone set an alert for
+  satellites ... without a link? I see the link for auroras". The link only showed on the quiet
+  "no pass tonight" card. Now, on Tonight, a link sits under the rows whenever a station or the
+  aurora IS showing: "Alert me before the ISS passes" / "Alert me when it's possible here". Once
+  set it reads "Alert set for ISS passes" / "Alert set for aurora here" (tap to change it).
+- **Bug found and fixed while doing this:** ISS and aurora alerts were also gated on the night
+  score (default "Good nights", 70+), so a clear ISS pass on a bright-moon night never alerted.
+  They now use only their own test (pass with clouds 60% or less; aurora possible or likely).
+  The Set Alert screen for them no longer shows the score picker; it says in a sentence when the
+  alert arrives, and the timing choice reads "10 min before" (ISS) or "At dark" (aurora).
+- [ ] Mike on device: Tonight > Satellites > tap the link > Set alert > link reads "Alert set".
+- [ ] Open question for Mike: show a small "Launch alerts are coming in a later update" note
+      under Rocket Launches in 1.1.0? (Claude leans no: do not promise dates in the UI.)
 
 **C. Claude: once B is answered**
 - [x] Version set to 1.1.0 (37) everywhere, Dec 4, 11 PM. Mike: confirm Settings > About shows

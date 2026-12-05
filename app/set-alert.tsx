@@ -65,6 +65,12 @@ function SetAlertContent() {
     : `alert-${targetKey(locIndex, isPrime ? 'prime' : 'object', isPrime ? null : obj)}`;
   const alertLabel = isLocation ? loc.name : (objectName ?? obj?.name ?? '');
   const existing = getAlert(alertKey)?.preference;
+  // Station passes and the aurora alert on their own conditions, not on the
+  // night score, so the score picker is hidden and the wording says when
+  // the alert really arrives.
+  const isAurora = !isLocation && !isPrime && alertLabel === 'Aurora';
+  const isStation = !isLocation && !isPrime && isStationName(alertLabel);
+  const ownCriteria = isAurora || isStation;
 
   const [threshold, setThreshold] = useState(existing?.threshold ?? 70);
   const [nightsMode, setNightsMode] = useState<AlertPreference['nightsMode']>(existing?.nightsMode ?? 'any');
@@ -129,7 +135,14 @@ function SetAlertContent() {
         <Text style={[styles.eyebrow, { color: nvAccent }]}>
           {isLocation ? 'LOCATION ALERT' : 'NOTIFY ME ABOUT'}
         </Text>
-        <Text style={[styles.objectName, { color: textPrimary }, !isLocation && { marginBottom: 24 }]}>{alertLabel}</Text>
+        <Text style={[styles.objectName, { color: textPrimary }, !isLocation && !ownCriteria && { marginBottom: 24 }]}>{alertLabel}</Text>
+        {ownCriteria && (
+          <Text style={[styles.locationSub, { color: textDim, marginBottom: 28 }]}>
+            {isStation
+              ? `You get a notification 10 minutes before the ${alertLabel} passes over ${loc.name}, on nights when the sky is clear enough to see it.`
+              : `You get a notification at dark on nights when the aurora may be visible from ${loc.name}.`}
+          </Text>
+        )}
         {isLocation && (
           <Text style={[styles.locationSub, { color: textDim }]}>
             Get notified when the skies are clear enough to observe here.
@@ -137,12 +150,14 @@ function SetAlertContent() {
         )}
 
         {/* Threshold picker */}
+        {!ownCriteria && (
         <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
           <Text style={[styles.cardLabel, { color: textPrimary }]}>Alert me on</Text>
           <View style={{ marginTop: 14 }}>
             <ThreshPreset value={threshold} onChange={setThreshold} accent={nvAccent} />
           </View>
         </View>
+        )}
 
         {/* Which nights */}
         <Text style={[styles.sectionLabel, { color: textFaint }]}>WHICH NIGHTS</Text>
@@ -156,7 +171,7 @@ function SetAlertContent() {
                 activeOpacity={0.8}
                 onPress={() => setNightsMode(opt.key)}
               >
-                <Text style={[styles.pillText, { color: textDim }, selected && { color: nvAccent }]}>{opt.label}</Text>
+                <Text style={[styles.pillText, { color: textDim }, selected && { color: nvAccent }]}>{opt.key === 'any' && ownCriteria ? 'Any night' : opt.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -194,7 +209,9 @@ function SetAlertContent() {
                 activeOpacity={0.8}
                 onPress={() => setTiming(opt.key)}
               >
-                <Text style={[styles.segBtnText, { color: textDim }, selected && { color: '#04130f' }]}>{opt.label}</Text>
+                <Text style={[styles.segBtnText, { color: textDim }, selected && { color: '#04130f' }]}>
+                  {opt.key === 'evening' && isStation ? '10 min before' : opt.key === 'evening' && isAurora ? 'At dark' : opt.label}
+                </Text>
               </TouchableOpacity>
             );
           })}
