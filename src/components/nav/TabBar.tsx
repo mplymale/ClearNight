@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 8,
+    paddingTop: 13,
     paddingHorizontal: 6,
   },
   tab: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 2 },

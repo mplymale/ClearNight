@@ -1,7 +1,7 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useInterests, InterestKey } from '../../src/context/InterestsContext';
+import { useInterests, InterestKey, Interests } from '../../src/context/InterestsContext';
 import { useAuth } from '../../src/context/AuthContext';
 import { track } from '../../src/services/analytics';
 import { useNightVision, NV_ACCENT, NV_ACCENT_SOFT, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../../src/context/NightVisionContext';
@@ -9,16 +9,39 @@ import { InterestGrid } from '../../src/components/interests/InterestTile';
 import { StarField } from '../../src/components/home/StarField';
 
 // Interests tab: the same picker as onboarding ("What do you chase?").
-// Taps save right away.
+// Taps change a draft; nothing is saved until Save is pressed. The button is
+// disabled until something differs from what's saved (Mike, Dec 4).
 export default function InterestsScreen() {
   const insets = useSafeAreaInsets();
-  const { interests, toggleInterest } = useInterests();
+  const { interests, setInterests } = useInterests();
   const { user } = useAuth();
+  const [draft, setDraft] = useState<Interests>(interests);
+  const [justSaved, setJustSaved] = useState(false);
+  const keys = Object.keys(interests) as InterestKey[];
+  const changed = keys.filter((k) => !!draft[k] !== !!interests[k]);
+  const dirty = changed.length > 0;
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+
+  // Saved interests load a moment after launch: follow them until the
+  // person starts editing.
+  useEffect(() => {
+    if (!dirtyRef.current) setDraft(interests);
+  }, [interests]);
+
   const onToggle = (k: InterestKey) => {
-    track('interest_toggled', user?.id ?? null, { interest: k, on: !interests[k], source: 'interests_tab' });
-    toggleInterest(k);
+    setJustSaved(false);
+    setDraft((d) => ({ ...d, [k]: !d[k] }));
+  };
+  const save = () => {
+    if (!dirty) return;
+    const on = keys.filter((k) => draft[k]);
+    track('interests_set', user?.id ?? null, { source: 'interests_tab', interests: on, count: on.length, changed });
+    setInterests(draft);
+    setJustSaved(true);
   };
   const { nightVision } = useNightVision();
+  const accent = nightVision ? NV_ACCENT : '#7ef0d2';
   const textPrimary = nightVision ? NV_TEXT : '#fff';
   const textDim = nightVision ? NV_TEXT_DIM : 'rgba(255,255,255,0.65)';
   const textFaint = nightVision ? NV_TEXT_FAINT : 'rgba(255,255,255,0.4)';
@@ -32,12 +55,22 @@ export default function InterestsScreen() {
           Pick a few. They show first on Tonight, and on your home screen when they're up.
         </Text>
         <InterestGrid
-          selected={interests}
+          selected={draft}
           onToggle={onToggle}
           accent={nightVision ? NV_ACCENT : undefined}
           accentSoft={nightVision ? NV_ACCENT_SOFT : undefined}
         />
-        <Text style={[styles.note, { color: textFaint }]}>Changes save as you tap.</Text>
+        <TouchableOpacity
+          style={[styles.saveBtn, { backgroundColor: accent, opacity: dirty ? 1 : 0.35 }]}
+          onPress={save}
+          disabled={!dirty}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !dirty }}
+        >
+          <Text style={styles.saveText}>{dirty ? 'Save changes' : justSaved ? 'Saved' : 'Save'}</Text>
+        </TouchableOpacity>
+        {dirty && <Text style={[styles.note, { color: textFaint }]}>You have changes that aren't saved yet.</Text>}
       </ScrollView>
     </View>
   );
@@ -48,5 +81,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 26, paddingBottom: 32 },
   title: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 30, lineHeight: 34, fontWeight: '600', letterSpacing: -0.6, marginBottom: 10 },
   body: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 15.5, lineHeight: 24, maxWidth: 320, marginBottom: 24 },
-  note: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 12.5, marginTop: 16 },
+  note: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 12.5, marginTop: 12, textAlign: 'center' },
+  saveBtn: { height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginTop: 22 },
+  saveText: { fontFamily: 'HankenGrotesk_600SemiBold', fontSize: 16, fontWeight: '600', color: '#04130f' },
 });

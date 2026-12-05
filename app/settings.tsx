@@ -799,6 +799,13 @@ export default function SettingsScreen() {
               nameColor={textPrimary}
             />
             <Row
+              name="Share an idea"
+              right={<Text style={[styles.rowChev, { color: textDim }]}>›</Text>}
+              onPress={() => router.push('/idea')}
+              divider={rowDivider}
+              nameColor={textPrimary}
+            />
+            <Row
               name="Send Feedback"
               right={<Text style={[styles.rowChev, { color: textDim }]}>›</Text>}
               onPress={() => router.push('/feedback')}

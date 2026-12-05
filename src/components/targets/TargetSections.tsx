@@ -252,6 +252,7 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
                   );
                 })}
                 {cat === 'satellites' && !!loc.launches?.length && (
+                  <View style={{ marginTop: 12 }}>
                   <LaunchesBlock
                     launches={loc.launches}
                     fmt={fmt}
@@ -261,6 +262,7 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
                       maybe: (nightVision ? QUALITY_COLOR_NV : QUALITY_COLOR).Mediocre,
                     }}
                   />
+                  </View>
                 )}
               </View>
             );

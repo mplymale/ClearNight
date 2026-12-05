@@ -5,8 +5,8 @@ import { supabase } from '../../lib/supabase';
 import { track } from '../../services/analytics';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_TEXT, NV_TEXT_DIM } from '../../context/NightVisionContext';
 
-// "Got an idea for ClearNight?" — an open text box at the top of the Feedback
-// screen (Settings > Feedback). Not on the home screen, so it never
+// "Got an idea for ClearNight?" — an open text box on its own screen
+// (Settings > Share an idea). Not on the home screen, so it never
 // interrupts (Mike, Dec 4). Ideas go to the `feature_ideas` table, private to
 // the developer; people can send as many as they like.
 const MAX_LEN = 1000;

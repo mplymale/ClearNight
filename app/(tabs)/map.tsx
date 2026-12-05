@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import * as Location from 'expo-location';
+import Svg, { Path } from 'react-native-svg';
 import { WebView } from 'react-native-webview';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -46,14 +48,20 @@ function buildHtml(features: object, center: [number, number], zoom: number): st
   return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="${MAPLIBRE}/maplibre-gl.css">
 <style>html,body,#map{margin:0;height:100%;background:#080b12}.maplibregl-ctrl-attrib{font-size:10px}</style>
+<script>
+var ready=false;
+function post(m){if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(m));}
+// Only a failure to start counts (library or style didn't load). Once the map
+// is up, a missing tile here and there is normal and must not look like one.
+window.onerror=function(m){if(!ready)post({type:'error',message:String(m)});};
+</script>
 <script src="${MAPLIBRE}/maplibre-gl.js"></script></head><body><div id="map"></div><script>
 var data=${JSON.stringify(features)};
 var colors=${JSON.stringify(BORTLE_COLORS)};
-function post(m){if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(m));}
 var map=new maplibregl.Map({container:'map',style:'${STYLE}',center:[${center[0]},${center[1]}],zoom:${zoom},attributionControl:false});
 // Credit top-right: the bottom is where the place card opens.
 map.addControl(new maplibregl.AttributionControl({compact:true}),'top-right');
-map.on('error',function(e){post({type:'error',message:String(e&&e.error&&e.error.message||e)});});
+map.on('error',function(e){if(ready||(e&&(e.sourceId||e.tile)))return;post({type:'error',message:String(e&&e.error&&e.error.message||e)});});
 map.on('load',function(){
   var glow=${JSON.stringify(SKYGLOW_TILES)};
   if(glow){
@@ -77,8 +85,18 @@ map.on('load',function(){
   map.addLayer({id:'pin',type:'circle',source:'pin',paint:{'circle-radius':7,'circle-color':'#ffffff','circle-stroke-color':'#080b12','circle-stroke-width':2}});
   // Start the credit collapsed to its (i) button so it doesn't cover the legend.
   var at=document.querySelector('.maplibregl-ctrl-attrib');if(at){at.classList.remove('maplibregl-compact-show');at.removeAttribute('open');}
+  // "You are here" dot, filled in by the locate button.
+  map.addSource('me',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'me-halo',type:'circle',source:'me',paint:{'circle-radius':16,'circle-color':'#4da3ff','circle-opacity':0.22}});
+  map.addLayer({id:'me',type:'circle',source:'me',paint:{'circle-radius':6.5,'circle-color':'#4da3ff','circle-stroke-color':'#ffffff','circle-stroke-width':2}});
+  ready=true;
   post({type:'ready'});
 });
+window.showMe=function(lon,lat){
+  if(!ready)return;
+  map.getSource('me').setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{}}]});
+  map.flyTo({center:[lon,lat],zoom:Math.max(map.getZoom(),8),duration:900});
+};
 map.on('click',function(e){
   var hits=map.queryRenderedFeatures([[e.point.x-12,e.point.y-12],[e.point.x+12,e.point.y+12]],{layers:['spots','places']});
   if(hits.length){var p=hits[0].properties;var c=hits[0].geometry.coordinates;
@@ -98,6 +116,42 @@ export default function MapScreen() {
   const { user } = useAuth();
   const [selected, setSelected] = useState<Selected | null>(null);
   const [failed, setFailed] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const webRef = useRef<WebView>(null);
+
+  // No "ready" from the page after a while = it really didn't load.
+  useEffect(() => {
+    if (mapReady) return;
+    const t = setTimeout(() => setFailed(true), 25000);
+    return () => clearTimeout(t);
+  }, [mapReady]);
+
+  const locateMe = async () => {
+    if (locating || !mapReady) return;
+    setLocating(true);
+    try {
+      const { status: perm } = await Location.requestForegroundPermissionsAsync();
+      if (perm !== 'granted') {
+        track('map_locate_me', user?.id ?? null, { result: 'denied' });
+        Alert.alert('Location is off', 'Turn on location for ClearNight in Settings to center the map on where you are.', [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => { Linking.openSettings().catch(() => {}); } },
+        ]);
+        return;
+      }
+      const pos = (await Location.getLastKnownPositionAsync({ maxAge: 120000 }))
+        ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+      const { latitude, longitude } = pos.coords;
+      webRef.current?.injectJavaScript(`window.showMe&&window.showMe(${longitude},${latitude});true;`);
+      track('map_locate_me', user?.id ?? null, { result: 'ok' });
+    } catch {
+      track('map_locate_me', user?.id ?? null, { result: 'failed' });
+      Alert.alert("Couldn't find you", 'Your location isn’t available right now. Try again in a moment.');
+    } finally {
+      setLocating(false);
+    }
+  };
   const isFree = status === 'free';
 
   const active = locations[Math.min(activeLocIndex, Math.max(0, locations.length - 1))];
@@ -135,7 +189,13 @@ export default function MapScreen() {
   const onMessage = (raw: string) => {
     let m: any;
     try { m = JSON.parse(raw); } catch { return; }
-    if (m.type === 'error') { setFailed(true); track('map_load_failed', user?.id ?? null, {}); return; }
+    if (m.type === 'ready') { setMapReady(true); setFailed(false); return; }
+    if (m.type === 'error') {
+      if (mapReady) return;
+      setFailed(true);
+      track('map_load_failed', user?.id ?? null, { message: String(m.message ?? '').slice(0, 120) });
+      return;
+    }
     if (m.type !== 'select') return;
     const lat = Number(m.lat);
     const lon = Number(m.lon);
@@ -177,10 +237,11 @@ export default function MapScreen() {
   return (
     <View style={[styles.container, { backgroundColor: '#080b12' }]}>
       <WebView
+        ref={webRef}
         source={{ html, baseUrl: 'https://clearnight.app/' }}
         originWhitelist={['*']}
         onMessage={(e) => onMessage(e.nativeEvent.data)}
-        onError={() => setFailed(true)}
+        onError={() => { if (!mapReady) setFailed(true); }}
         style={[styles.map, nightVision && styles.mapNv]}
         javaScriptEnabled
         setSupportMultipleWindows={false}
@@ -200,6 +261,22 @@ export default function MapScreen() {
           <Text style={[styles.legendHint, { color: textFaint }]}>Tap a dot or anywhere on the map</Text>
         </View>
       </View>
+
+      {!failed && (
+        <TouchableOpacity
+          style={[styles.locate, { top: insets.top + 104, backgroundColor: cardBg, borderColor: cardBorder }]}
+          onPress={locateMe}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Center the map on my location"
+        >
+          {locating ? <ActivityIndicator size="small" color={accent} /> : (
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+              <Path d="M20.5 3.5 L3.5 10.6 L10.6 13.4 L13.4 20.5 Z" stroke={accent} strokeWidth={1.7} strokeLinejoin="round" />
+            </Svg>
+          )}
+        </TouchableOpacity>
+      )}
 
       {failed && (
         <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder, bottom: 12 }]}>
@@ -264,6 +341,7 @@ const styles = StyleSheet.create({
   rampCell: { width: 14, height: 8, borderRadius: 2 },
   rampLabel: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 11, marginHorizontal: 3 },
   legendHint: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 11.5 },
+  locate: { position: 'absolute', right: 12, width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   card: { position: 'absolute', left: 12, right: 12, borderRadius: 18, borderWidth: 1, padding: 16, gap: 12 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   cardTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 18, fontWeight: '600' },

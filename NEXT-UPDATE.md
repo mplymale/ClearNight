@@ -117,8 +117,8 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
       both are shared (look at Messages and Instagram).
 - [x] Analytics for the new features (Mike, Dec 4, 9:39 PM: "setup analytics for all the new
       functionality also so we can track what people are using"). New PostHog events:
-      `target_viewed` (objectName, category, targetType, locName), `interest_toggled` (interest,
-      on, source), `interests_set` (onboarding picks), `whats_new_shown` / `whats_new_dismissed`
+      `target_viewed` (objectName, category, targetType, locName), `interests_set` (onboarding picks,
+      and Interests tab saves), `whats_new_shown` / `whats_new_dismissed`
       (version, how: x / got_it / back), `night_vision_toggled` (on, source), `more_targets_opened`
       (categories), `launch_opened` (rocket, mission, visibility, miles, size), `map_open_in_maps`,
       `map_load_failed`, `forecast_share_failed`, `forecast_share_cancelled`. `category` (prime / planets / deep / meteors /
@@ -133,6 +133,23 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   character, which iOS draws as a color emoji; now a drawn `MeteorIcon` (What's new + the
   Meteors interest tile in onboarding and the Interests tab). Rule: no emoji-capable characters
   as icons. Device walkthrough of the other features still in progress.
+- **Device feedback round 1 (Mike, Dec 4, 10:15-10:19 PM), all done:**
+  - Map said "Map couldn't load" over a working map. Cause: the sky-glow tile set is sparse
+    (no file where there is nothing to draw), each missing tile raised a map error, and any
+    error was treated as a failed load. Now only a failure to start counts (library or style not
+    loaded, or no "ready" within 25 s); tile errors are ignored. `map_load_failed` carries the
+    message.
+  - Map: round "center on me" button (top right, under the legend). Asks for location if needed,
+    flies there (zoom 8+) and shows a blue dot; if location is off, offers Open Settings. Event
+    `map_locate_me` (ok / denied / failed).
+  - Interests tab: "Changes save as you tap" replaced by an explicit **Save changes** button,
+    disabled until something differs from what is saved; reads "Saved" after saving. Taps edit a
+    draft. Event is now `interests_set` with source `interests_tab` (interests, changed);
+    `interest_toggled` removed.
+  - Idea box moved out of Feedback to its own screen: Settings > Account > **Share an idea**
+    (`app/idea.tsx`), above Send Feedback. Feedback is the Google Form only again.
+  - Tonight: 12 px gap between the station card and the launch card.
+  - Tab bar: 5 px more space above the icons (paddingTop 8 -> 13).
 - [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
       the share card (Mike agreed to this order: "and yes to the rest too").
 

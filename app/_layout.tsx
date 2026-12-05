@@ -140,6 +140,7 @@ export default function RootLayout() {
           <Stack.Screen name="privacy-policy" />
           <Stack.Screen name="terms" />
           <Stack.Screen name="redeem-code" />
+          <Stack.Screen name="idea" />
         </Stack>
       </SubscriptionProvider>
       </InterestsProvider>
