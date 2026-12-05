@@ -45,8 +45,22 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   (`${locIndex}-object-${objIndex}`), and the list is rebuilt nightly, so a saved favorite/alert
   can drift to a different object when meteor showers enter/leave. Satellites would make it
   worse. Fix first: key by stable name, with a one-time migration of saved keys.
+- **Navigation decision (Mike, Dec 4, 7:02 PM): a bottom tab bar with four tabs: Forecast ·
+  Tonight · Map · Interests, plus a separate round night vision toggle at the trailing end**
+  (tabs are places; the toggle sits apart, in the iOS 26 tab bar's separate round slot). The tab
+  bar is already in app/(tabs)/_layout.tsx, just hidden.
+  - Forecast = today's home screen, minus the "Tonight's sky" bottom drawer.
+  - Tonight = full page: hour-by-hour + the whole target list (old drawer + Tonight's Targets
+    merged), followed interests first, the rest folded under "More targets". New sections:
+    Meteor showers (peak/Moon/countdown), Aurora (says "quiet" when inactive), Satellites and
+    launches (ISS passes + "Next launch near you"). Interest chips not needed here now that
+    Interests has its own tab.
+  - Map = the dark sky map.
+  - Interests = full page with the same six-tile grid as onboarding; taps save instantly.
+  - Drafts reviewed: two-drawer version (dropped), 3-tab version (Mike: no), SE 375x667 check:
+    four tabs + toggle fit with no truncation.
 - [ ] Stable target keys  - [ ] Meteor showers (peak, Moon, countdown)  - [ ] Satellites (ISS)
-  - [ ] Aurora  - [ ] Rocket launches  - [ ] Onboarding + Settings interests
+  - [ ] Aurora  - [ ] Rocket launches  - [ ] Onboarding 2x3 grid  - [ ] Tab bar + Tonight + Interests tabs
 - [ ] Dark sky map (license check first)
 - [ ] Share card, home screen widget: need a new native library / native target, which needs
       one CocoaPods install command run on the Mac (Terminal) before archiving.
