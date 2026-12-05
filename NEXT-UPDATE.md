@@ -163,6 +163,11 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   open: the map stays on the active spot and the locate button is the way to ask.
 - **Locate button position (Mike, Dec 4, 10:38 PM), done:** moved up into the legend's row, top
   right, top-aligned with the "Dark sky map" legend (was floating lower on the right).
+- **Forecast cut off when scrolling down (Mike, Dec 4, 10:39 PM), fixed.** Caused by the round 2
+  swipe change: the pager's height was only measured when a page first laid out, so after moving
+  to another spot it kept the previous spot's height and clipped the cards. Now each page's
+  height is recorded separately and the pager uses the shown page's height. Needs Mike's check
+  on device (the web copy can't reproduce spots of different heights).
 - [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
       the share card (Mike agreed to this order: "and yes to the rest too").
 

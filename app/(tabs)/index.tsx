@@ -299,8 +299,13 @@ export default function HomeScreen() {
   // slightly diagonal drags to the vertical scroll view, and only the night
   // arc accepted swipes while the whole block moved, so it felt random.
   const pagerRef = useRef<ScrollView>(null);
-  const [pageHeight, setPageHeight] = useState<number | undefined>(undefined);
+  // Each page's own height. The pager takes the height of the page being
+  // shown, so a short spot leaves no gap and a tall one is never cut off.
+  const [pageHeights, setPageHeights] = useState<Record<number, number>>({});
+  const notePageHeight = (i: number, h: number) =>
+    setPageHeights((prev) => (Math.abs((prev[i] ?? 0) - h) < 0.5 ? prev : { ...prev, [i]: h }));
   const canPage = !isFree && locations.length > 1;
+  const pageHeight = pageHeights[canPage ? safeLocIndex : 0];
   const animateNextPageScroll = useRef(false);
 
   // Keep the pager on the shown spot when it changes from outside a swipe
@@ -478,7 +483,7 @@ export default function HomeScreen() {
             const pageLocIndex = canPage ? i : locIndex;
             return (
               <View key={`${pageLoc.name}-${i}`} style={{ width: SCREEN_W }}>
-                <View onLayout={isShown ? (e) => setPageHeight(e.nativeEvent.layout.height) : undefined}>
+                <View onLayout={(e) => notePageHeight(i, e.nativeEvent.layout.height)}>
                   <NightArc loc={pageLoc} day={pageDay} verdict={pageVerdict} />
 
                   {/* Factor chips — premium only (day-by-day breakdown) */}
