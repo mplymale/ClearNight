@@ -158,8 +158,17 @@ Then, roughly in this order:
   Duo: per Apple the app already runs on it unchanged; filling the inner screen needs a build
   with the iOS 27 SDK and the full-screen layout needs Xcode 27.1, i.e. the new Mac plus the
   Expo upgrade below. Claude's suggestion: Tier 1 as 1.2 on this Mac (it is most of the Duo
-  preparation), Duo-specific polish after the new Mac. To confirm before starting: whether
-  iPad support can be withdrawn later once shipped (Claude believes not).
+  preparation), Duo-specific polish after the new Mac. Confirmed Dec 5 (Apple Q&A QA1623):
+  once a version with iPad support is in the store, later updates cannot drop it.
+  **Mike, 5:34 PM: "I want to make this for the ipad too"; 5:35 PM: "lets do that now".**
+  Claude read "now" as: start now, and iPad goes into 1.1.0 unless Mike says 1.2 (asked to
+  confirm). A TestFlight upload of the current build is fine either way; only "Submit for
+  Review" waits. First look done 5:45 PM: all six main screens opened at iPad size (820x1180
+  and 1180x820) in the web build with NO code changes. Nothing breaks or overlaps; the map
+  looks right as is; everything else simply stretches edge to edge (very wide cards, buttons
+  and rows). Not checkable in the web build: sheets and pop-ups, the keyboard, the ad banner,
+  the paywall, split view, the widget on iPad. Open design question for Mike: centered column
+  with a maximum width, or keep the stretched look.
 - The big one, with a deadline: move off CocoaPods to the new Expo SDK built on EAS, and a
   Mac that can run Xcode 27, before Apple requires it (expected around April 2027; section 1).
 
