@@ -150,6 +150,12 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
     (`app/idea.tsx`), above Send Feedback. Feedback is the Google Form only again.
   - Tonight: 12 px gap between the station card and the launch card.
   - Tab bar: 5 px more space above the icons (paddingTop 8 -> 13).
+- **Device feedback round 2 (Mike, Dec 4, 10:29 PM), done:** swiping between spots made the
+  cards under the night arc disappear and pop back. Cause: by design only the shown spot drew its
+  cards; neighbouring pages drew just the arc, and the cards appeared after the swipe landed. Now
+  every page draws its full content (arc, chips, Moon row, targets), so a swipe slides one whole
+  spot out and the next in. Checked mid-swipe in the web build with two spots. Device check:
+  smoothness with 4+ spots.
 - [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
       the share card (Mike agreed to this order: "and yes to the rest too").
 

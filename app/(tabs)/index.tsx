@@ -449,9 +449,8 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Night arc + cards, one page per spot. Only the shown spot renders
-            its full cards; neighbours show their night arc so a swipe has
-            something to reveal. alignItems flex-start keeps each page at
+        {/* Night arc + cards, one page per spot, each drawn in full.
+            alignItems flex-start keeps each page at
             its natural height so onLayout can size the pager to the shown
             page instead of clipping it. */}
         <ScrollView
@@ -468,27 +467,31 @@ export default function HomeScreen() {
         >
           {(canPage ? locations : [loc]).map((pageLoc, i) => {
             const isShown = !canPage || i === safeLocIndex;
-            const pageDay = pageLoc.days?.[0];
+            // Every page draws its full content, so a swipe slides one whole
+            // spot out and the next whole spot in. (Neighbours used to show
+            // only their night arc, and the cards popped in after landing.)
+            // Neighbours show tonight: landing on a spot resets to tonight.
+            const pageDayIndex = isShown ? dayIndex : 0;
+            const pageDay = isShown ? day : pageLoc.days?.[0];
+            if (!pageDay) return <View key={`${pageLoc.name}-${i}`} style={{ width: SCREEN_W }} />;
+            const pageVerdict = isShown ? verdict : VERDICTS[pageDay.verdict];
+            const pageLocIndex = canPage ? i : locIndex;
             return (
               <View key={`${pageLoc.name}-${i}`} style={{ width: SCREEN_W }}>
-                {isShown ? (
-                  <View onLayout={(e) => setPageHeight(e.nativeEvent.layout.height)}>
-                    <NightArc loc={loc} day={day} verdict={verdict} />
+                <View onLayout={isShown ? (e) => setPageHeight(e.nativeEvent.layout.height) : undefined}>
+                  <NightArc loc={pageLoc} day={pageDay} verdict={pageVerdict} />
 
-                    {/* Factor chips — premium only (day-by-day breakdown) */}
-                    {!isFree && (
-                      <>
-                        <FactorChips day={day} locIndex={locIndex} dayIndex={dayIndex} />
-                        <MoonHumidityRow day={day} locIndex={locIndex} dayIndex={dayIndex} />
-                      </>
-                    )}
+                  {/* Factor chips — premium only (day-by-day breakdown) */}
+                  {!isFree && (
+                    <>
+                      <FactorChips day={pageDay} locIndex={pageLocIndex} dayIndex={pageDayIndex} />
+                      <MoonHumidityRow day={pageDay} locIndex={pageLocIndex} dayIndex={pageDayIndex} />
+                    </>
+                  )}
 
-                    {/* Prime target card — always visible, even on free */}
-                    <FeaturedTargets loc={loc} day={day} verdict={verdict} locIndex={locIndex} freeMode={isFree} />
-                  </View>
-                ) : pageDay ? (
-                  <NightArc loc={pageLoc} day={pageDay} verdict={VERDICTS[pageDay.verdict]} />
-                ) : null}
+                  {/* Prime target card — always visible, even on free */}
+                  <FeaturedTargets loc={pageLoc} day={pageDay} verdict={pageVerdict} locIndex={pageLocIndex} freeMode={isFree} />
+                </View>
               </View>
             );
           })}
