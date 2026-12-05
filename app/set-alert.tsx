@@ -11,6 +11,7 @@ import { isStationName } from '../src/services/satellites';
 import { LAUNCH_ALERT_LABEL } from '../src/services/launches';
 import { targetKey } from '../src/services/targetKeys';
 import { ScreenGuard } from '../src/components/common/ScreenGuard';
+import { usePreferences } from '../src/context/PreferencesContext';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../src/context/NightVisionContext';
 
 const NIGHTS_OPTIONS: { key: AlertPreference['nightsMode']; label: string }[] = [
@@ -50,6 +51,7 @@ function SetAlertContent() {
   const textFaint = nightVision ? NV_TEXT_FAINT : 'rgba(255,255,255,0.4)';
   const { saveAlertPreference, getAlert, clearAlert } = useAlerts();
   const { user } = useAuth();
+  const { pushEnabled } = usePreferences();
 
   const loc = locations[Number(locIndex) ?? 0];
   const isLocation = type === 'location';
@@ -243,6 +245,12 @@ function SetAlertContent() {
         </View>
 
         </>)}
+
+        {!pushEnabled && (
+          <Text style={[styles.locationSub, { color: textPrimary, marginTop: 4, marginBottom: 16 }]}>
+            Push notifications are off in Settings, so no alerts will arrive until you turn them back on.
+          </Text>
+        )}
 
         {isLaunch && existing ? (
           <TouchableOpacity

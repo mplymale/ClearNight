@@ -102,6 +102,15 @@ interface ScheduleParams {
 
 // Returns the scheduled notification id, or null if the fire time has
 // already passed or falls inside quiet hours.
+/** Cancels every notification this app has queued on the phone (they are all alerts). */
+export async function cancelAllLocalAlerts(): Promise<void> {
+  try {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+  } catch {
+    // Nothing queued, or notifications unavailable (web): nothing to cancel.
+  }
+}
+
 export async function scheduleLocalAlert({ title, body, fireDate, quietStart, quietEnd, navData }: ScheduleParams): Promise<string | null> {
   if (fireDate.getTime() <= Date.now()) return null;
 

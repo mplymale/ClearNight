@@ -690,7 +690,7 @@ export default function SettingsScreen() {
               <Card border={cardBorder} bg={cardBg}>
                 <Row
                   name="Push notifications"
-                  sub="Get nudged on nights that qualify"
+                  sub={pushEnabled ? 'Get nudged on nights that qualify' : 'Off: no alerts are sent. Your saved alerts are kept.'}
                   right={<Toggle value={pushEnabled} onToggle={() => setPushEnabled(!pushEnabled)} accent={ACCENT} />}
                   divider={rowDivider}
                   nameColor={textPrimary} subColor={textDim}

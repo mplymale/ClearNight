@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AlertNavData, cancelLocalAlert, ensureNotificationPermission, parseWindowEndDate, parseWindowStartDate, scheduleLocalAlert } from '../services/alertScheduling';
+import { AlertNavData, cancelAllLocalAlerts, cancelLocalAlert, ensureNotificationPermission, parseWindowEndDate, parseWindowStartDate, scheduleLocalAlert } from '../services/alertScheduling';
 import { reclaimPushTokenIfPermitted, registerPushToken } from '../services/pushTokens';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
@@ -80,7 +80,7 @@ async function getUserId(): Promise<string | null> {
 
 // What the server needs to word and time a launch alert the way this phone
 // would: its time zone, 12/24-hour clock and quiet hours.
-interface PhoneSettings { use24h: boolean; quietStart: number; quietEnd: number }
+interface PhoneSettings { use24h: boolean; quietStart: number; quietEnd: number; pushEnabled: boolean }
 
 function phoneTimeZone(): string | undefined {
   try {
@@ -106,11 +106,16 @@ async function syncAlertsToSupabase(alerts: Record<string, AlertRecord>, phone: 
     const nights = data.alertType !== 'target' ? null
       : isStationName(data.label) || data.label === 'Aurora' || isLaunch ? []
       : showerAlertNights(data.label);
-    const extra = isLaunch ? { tz: phoneTimeZone(), ...phone } : null;
+    const { pushEnabled, ...clock } = phone;
+    const extra = isLaunch ? { tz: phoneTimeZone(), ...clock } : null;
+    const synced = nights ? { ...data, nights, ...extra } : data;
     return {
       user_id: userId,
       key,
-      data: nights ? { ...data, nights, ...extra } : data,
+      // Settings > Push notifications off: the servers skip an alert that is
+      // not enabled, so it is stored as switched off, with what the person's
+      // own switch said kept alongside (read back in loadAlertsFromSupabase).
+      data: pushEnabled ? synced : { ...synced, enabled: false, fires: [], pushOff: true, enabledWhenOn: data.enabled },
     };
   });
   if (rows.length === 0) return;
@@ -131,14 +136,23 @@ async function loadAlertsFromSupabase(): Promise<Record<string, AlertRecord>> {
     .select('key, data')
     .eq('user_id', userId);
   if (!data) return {};
-  return Object.fromEntries(data.map(row => [row.key, row.data as AlertRecord]));
+  return Object.fromEntries(data.map(row => {
+    // Undo the push-off marking from syncAlertsToSupabase: on this phone the
+    // alert keeps the person's own on/off choice.
+    const { pushOff, enabledWhenOn, ...rec } = row.data as AlertRecord & { pushOff?: boolean; enabledWhenOn?: boolean };
+    return [row.key, pushOff ? { ...rec, enabled: enabledWhenOn ?? true } : rec];
+  }));
 }
 
 export function AlertsProvider({ children }: { children: React.ReactNode }) {
   const [alerts, setAlerts] = useState<Record<string, AlertRecord>>({});
   const [hydrated, setHydrated] = useState(false);
   const { locations } = useLocations();
-  const { quietStart, quietEnd, use24h } = usePreferences();
+  const { quietStart, quietEnd, use24h, pushEnabled } = usePreferences();
+  // Read through a ref inside evaluateAndSchedule, which can be mid-run when
+  // the switch is flipped.
+  const pushEnabledRef = useRef(pushEnabled);
+  pushEnabledRef.current = pushEnabled;
 
   // evaluateAndSchedule runs once per `locations`/`alerts` change, and each
   // of a user's locations resolves its own forecast independently — so
@@ -220,8 +234,8 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(alerts)).catch(() => {});
-    syncAlertsToSupabase(alerts, { use24h, quietStart, quietEnd }).catch(() => {});
-  }, [alerts, hydrated, use24h, quietStart, quietEnd]);
+    syncAlertsToSupabase(alerts, { use24h, quietStart, quietEnd, pushEnabled }).catch(() => {});
+  }, [alerts, hydrated, use24h, quietStart, quietEnd, pushEnabled]);
 
   const saveAlertPreference = (
     key: string,
@@ -247,6 +261,34 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
   };
 
   const evaluateAndSchedule = async () => {
+    // First, anything that must NOT be scheduled: an alert whose own switch
+    // is off, and every alert when Settings > Push notifications is off.
+    // (Neither used to cancel what was already scheduled, so "off" alerts
+    // kept arriving for up to a week.)
+    const pushOn = pushEnabledRef.current;
+    const silenced = Object.entries(alerts).filter(([, rec]) => (!pushOn || !rec.enabled) && rec.fires.length > 0);
+    if (!pushOn) {
+      // Drop the result of any run still in flight, and sweep everything the
+      // phone has queued, including anything such a run scheduled meanwhile.
+      evalSeqRef.current++;
+      await cancelAllLocalAlerts();
+    } else if (silenced.length > 0) {
+      await Promise.all(silenced.flatMap(([, rec]) => rec.fires.map(f => cancelLocalAlert(f.notificationId))));
+    }
+    if (silenced.length > 0) {
+      setAlerts(prev => {
+        const next = { ...prev };
+        for (const [key] of silenced) {
+          if (next[key] && (!pushEnabledRef.current || !next[key].enabled)) next[key] = { ...next[key], fires: [] };
+        }
+        return next;
+      });
+      // That state change re-runs this function; let that run do any
+      // scheduling instead of overlapping with it.
+      return;
+    }
+    if (!pushOn) return;
+
     // Only touch notification permission if there's actually an enabled
     // alert to schedule — this runs on every locations refresh (including
     // plain app launch), so it must stay silent until the user opts in.
@@ -553,6 +595,7 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
 
       const scheduled: ScheduledFire[] = [];
       for (const { fireDateMs, title, body, navData, dayIndex } of plan) {
+        if (!pushEnabledRef.current) break; // switched off while this run was going
         const notificationId = await scheduleLocalAlert({ title, body, fireDate: new Date(fireDateMs), quietStart, quietEnd, navData });
         if (notificationId) scheduled.push({ notificationId, fireDateMs, title, body, dayIndex });
       }
@@ -617,7 +660,7 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
     if (locations.length > 0) {
       evaluateAndSchedule();
     }
-  }, [locations, alerts, quietStart, quietEnd]);
+  }, [locations, alerts, quietStart, quietEnd, pushEnabled]);
 
   const clearAlert = async (key: string) => {
     const existing = alerts[key];

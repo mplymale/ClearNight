@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 12:30 PM: version 1.1.0 (37); launch alerts are now IN 1.1.0 (Mike, 11:25 AM), built and tested but the server side is NOT switched on yet (needs Mike's OK); the widget is built but not yet compiled in Xcode. **Start with "Next steps" just below.**_
+_Last updated Dec 5, 2026, 12:50 PM: version 1.1.0 (37); launch alerts are now IN 1.1.0 (Mike, 11:25 AM), built and tested but the server side is NOT switched on yet (needs Mike's OK); the widget is built but not yet compiled in Xcode. **Start with "Next steps" just below.**_
 
 ## NEXT STEPS (written Dec 4, 10:55 PM, for Saturday Dec 5)
 
@@ -170,10 +170,28 @@ SERVER does the checking and sends the alert (iOS will not let an app wake itsel
   alerts were identical rows; (2) the "Alert me..." links on Tonight (aurora, ISS, launches) now
   send free users to the paywall, the same rule the target detail screen already had (they
   skipped it, and free users cannot see the Alerts section in Settings to manage one).
-- **BUG FOUND, NOT FIXED, needs Mike's decision:** Settings > Alerts > "Push notifications"
-  switch is saved but nothing reads it: turning it off does not stop any alert (already true
-  in 1.0.6). Proposed: off = no alerts scheduled on the phone and the server skips this
-  person, alerts kept so turning it back on restores them.
+- **"Push notifications" switch did nothing: FIXED (Mike, 12:25 PM: "that needs fixed").** It was
+  saved but no code read it, in the store version too (checked in build 33's code). Now, off =
+  the phone cancels everything it has queued and schedules nothing; the alerts are synced to
+  the server as switched off (with a `pushOff` mark and the person's own on/off kept in
+  `enabledWhenOn`), so `send-alerts` and `launch-alerts` both skip them with NO change to the
+  live server function; saved alerts are kept and come back when it is switched on. Settings
+  says "Off: no alerts are sent. Your saved alerts are kept." and Set Alert warns when it is off.
+- **Second bug found in the same code, FIXED:** switching ONE alert off in Settings stopped
+  new scheduling and the server, but did not cancel what the phone had already queued (up to
+  a week of notifications), and the row kept saying "N alerts scheduled". Now it cancels them.
+- Tested in the web build with seeded alerts (push off / on; one alert off): queued fires are
+  cleared and the synced rows are right. **Cancelling real iPhone notifications can only be
+  checked on device:** [ ] set a location alert that qualifies tonight, confirm Settings shows
+  "1 alert scheduled", switch Push notifications off, confirm nothing arrives and the row says
+  "Watching"; switch it back on, confirm it is scheduled again; repeat with the alert's own
+  switch.
+- Why it was missed (Mike asked): every test pass covered what was built or changed; nobody
+  had checked that each EXISTING switch in Settings does what its label says. [ ] Claude: go
+  through every Settings control and confirm it is wired (units, 24-hour, quiet hours, etc.).
+- Risk noted, not changed: when two scheduling runs overlap, the older run's result is dropped
+  but notifications it already queued are not tracked. Covered by the TestFlight check "alerts
+  arrive exactly once"; look closer if a duplicate ever shows up.
 - [ ] Mike on device after that: turn it on, check Settings shows it, tap a real launch alert.
 - Open questions for Mike: default quiet hours (11 PM-7 AM) block the final alert for pre-dawn
   launches, which are the best ones to watch; leave as is, or let launch alerts through?
