@@ -15,6 +15,7 @@ import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 import { router } from 'expo-router';
 
 import { VERDICTS } from '../../src/constants/verdicts';
+import { WhatsNewModal } from '../../src/components/home/WhatsNewModal';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../../src/context/NightVisionContext';
 import { usePlan } from '../../src/context/PlanContext';
 import { useLocations } from '../../src/context/LocationsContext';
@@ -503,6 +504,8 @@ export default function HomeScreen() {
             target list moved from the old bottom drawer to the Tonight tab. */}
         <View style={{ height: 32 }} />
       </ScrollView>
+
+      <WhatsNewModal ready={hydrated} />
     </View>
   );
 }

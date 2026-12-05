@@ -20,6 +20,7 @@ import { StarField } from '../src/components/home/StarField';
 import { useLocations } from '../src/context/LocationsContext';
 import { InterestKey, useInterests } from '../src/context/InterestsContext';
 import { InterestGrid } from '../src/components/interests/InterestTile';
+import { markWhatsNewSeen } from '../src/components/home/WhatsNewModal';
 import { useSubscription } from '../src/context/SubscriptionContext';
 import { useAuth } from '../src/context/AuthContext';
 import { track } from '../src/services/analytics';
@@ -476,6 +477,8 @@ function StepInterests({ onDone }: { onDone: () => void }) {
       space: !!selected.space,
     });
     setStatus('trial');
+    // New installs just saw everything; no "What's new" for them.
+    markWhatsNewSeen();
     onDone();
   }
 

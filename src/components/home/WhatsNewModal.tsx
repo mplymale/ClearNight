@@ -1,0 +1,114 @@
+import React, { useEffect, useState } from 'react';
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AuroraIcon } from '../common/AuroraIcon';
+import { SatelliteIcon } from '../common/SatelliteIcon';
+import { MapTabIcon, NightVisionIcon, TonightTabIcon, InterestsTabIcon } from '../nav/TabIcons';
+
+// One-time "What's new" sheet for this release, shown over Forecast after the
+// intro animation to people who had the app before. New installs finish
+// onboarding instead, which marks it seen (markWhatsNewSeen).
+
+export const WHATS_NEW_KEY = 'cn.whatsNew.seen.1.0.7';
+
+export function markWhatsNewSeen() {
+  AsyncStorage.setItem(WHATS_NEW_KEY, '1').catch(() => {});
+}
+
+const ACCENT = '#7ef0d2';
+
+type IconComp = (p: { size?: number; color?: string }) => React.ReactElement;
+
+function MeteorGlyph({ size = 22, color = '#fff' }: { size?: number; color?: string }) {
+  return <Text style={{ fontSize: size, lineHeight: size + 2, color }}>☄</Text>;
+}
+
+const ITEMS: { Icon: IconComp; title: string; body: string }[] = [
+  { Icon: TonightTabIcon, title: 'Tonight', body: 'Hour-by-hour and every target in one place, with what you follow first.' },
+  { Icon: MeteorGlyph, title: 'Meteor shower peaks', body: 'Countdown to the peak, how bright the Moon will be, and alerts only near the peak.' },
+  { Icon: SatelliteIcon, title: 'Space stations and launches', body: 'ISS and Tiangong passes with a heads-up 10 minutes before, plus rocket launches near you and whether you can see them.' },
+  { Icon: AuroraIcon, title: 'Aurora', body: 'NOAA’s Kp forecast for your spots, and what it takes to see it from there.' },
+  { Icon: MapTabIcon, title: 'Dark sky map', body: 'Certified dark sky places and a Bortle estimate anywhere you tap. Save a spot in one tap.' },
+  { Icon: InterestsTabIcon, title: 'Interests', body: 'Change what you chase anytime. Aurora and satellites are on for you; turn them off there.' },
+  { Icon: NightVisionIcon, title: 'Night vision, one tap', body: 'The red button in the tab bar keeps your eyes dark-adapted.' },
+];
+
+export function WhatsNewModal({ ready }: { ready: boolean }) {
+  const insets = useSafeAreaInsets();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    AsyncStorage.getItem(WHATS_NEW_KEY)
+      .then((seen) => {
+        // A short pause so it lands after the intro's cross-fade, not during it.
+        if (!seen && !cancelled) setTimeout(() => !cancelled && setVisible(true), 500);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [ready]);
+
+  const close = () => {
+    setVisible(false);
+    markWhatsNewSeen();
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
+      <View style={styles.backdrop}>
+        <View style={[styles.sheet, { marginTop: insets.top + 24, marginBottom: insets.bottom + 24 }]}>
+          <View style={styles.headRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.kicker}>WHAT’S NEW</Text>
+              <Text style={styles.title}>More to look up for</Text>
+            </View>
+            <TouchableOpacity
+              onPress={close}
+              style={styles.closeBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel="Close what's new"
+            >
+              <Text style={styles.closeX}>✕</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={styles.list} contentContainerStyle={{ gap: 16 }} showsVerticalScrollIndicator={false}>
+            {ITEMS.map(({ Icon, title, body }) => (
+              <View key={title} style={styles.item}>
+                <View style={styles.iconWrap}><Icon size={22} color={ACCENT} /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.itemTitle}>{title}</Text>
+                  <Text style={styles.itemBody}>{body}</Text>
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+
+          <TouchableOpacity style={styles.cta} onPress={close} activeOpacity={0.85} accessibilityRole="button">
+            <Text style={styles.ctaText}>Got it</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: 'rgba(2,4,10,0.72)', justifyContent: 'center', paddingHorizontal: 18 },
+  sheet: { backgroundColor: '#0e121c', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', padding: 22, maxHeight: '88%' },
+  headRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 },
+  kicker: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 11, letterSpacing: 1.2, color: ACCENT, marginBottom: 4 },
+  title: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 24, fontWeight: '600', color: '#fff', letterSpacing: -0.4 },
+  closeBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  closeX: { color: 'rgba(255,255,255,0.8)', fontSize: 14 },
+  list: { flexGrow: 0 },
+  item: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  iconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(126,240,210,0.10)', alignItems: 'center', justifyContent: 'center' },
+  itemTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 15, fontWeight: '600', color: '#fff', marginBottom: 2 },
+  itemBody: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.62)' },
+  cta: { marginTop: 20, height: 50, borderRadius: 14, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
+  ctaText: { fontFamily: 'HankenGrotesk_600SemiBold', fontSize: 16, fontWeight: '600', color: '#04130f' },
+});
