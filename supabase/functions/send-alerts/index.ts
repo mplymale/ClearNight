@@ -26,6 +26,20 @@ interface AlertData {
   // up by AlertsContext. If one of these is still in the future, the phone
   // will show it itself and this function must not send a second one.
   fires?: { fireDateMs: number }[];
+  // Set by the app (1.0.7+) for targets that only qualify on some nights,
+  // e.g. a meteor shower's peak night ±1: the local 'YYYY-MM-DD' dates of
+  // the evenings those nights start. Absent = any night (older apps).
+  nights?: string[];
+}
+
+// Local 'YYYY-MM-DD' of the evening the night in question starts, at a
+// location, approximating its time zone from longitude (±1 h is fine
+// here). Before local noon we're still in last night.
+function nightKeyAt(now: Date, longitude: number, daysAhead: number): string {
+  const local = new Date(now.getTime() + (longitude / 15) * 3600000);
+  if (local.getUTCHours() < 12) local.setUTCDate(local.getUTCDate() - 1);
+  local.setUTCDate(local.getUTCDate() + daysAhead);
+  return local.toISOString().slice(0, 10);
 }
 
 type PushData =
@@ -166,8 +180,10 @@ Deno.serve(async (req) => {
         const score = loc.tonight_score;
         if (score < alert.preference.threshold) continue;
 
-        const verdict = scoreToVerdict(score);
         const isEvening = alert.preference.timing === 'evening';
+        if (Array.isArray(alert.nights) && !alert.nights.includes(nightKeyAt(now, loc.longitude, isEvening ? 0 : 1))) continue;
+
+        const verdict = scoreToVerdict(score);
 
         let title: string;
         let body: string;

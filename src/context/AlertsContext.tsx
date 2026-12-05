@@ -6,7 +6,7 @@ import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
 import { useLocations } from './LocationsContext';
 import { isLegacyRef, parseTargetKey, resolveObjectIndex, targetKey } from '../services/targetKeys';
-import { isNearPeak, meteorInfo } from '../services/meteorShowers';
+import { isNearPeak, meteorInfo, showerAlertNights } from '../services/meteorShowers';
 import { usePreferences } from './PreferencesContext';
 
 const STORAGE_KEY = 'clearnight:alerts';
@@ -74,11 +74,17 @@ async function getUserId(): Promise<string | null> {
 async function syncAlertsToSupabase(alerts: Record<string, AlertRecord>) {
   const userId = await getUserId();
   if (!userId) return;
-  const rows = Object.entries(alerts).map(([key, data]) => ({
-    user_id: userId,
-    key,
-    data,
-  }));
+  const rows = Object.entries(alerts).map(([key, data]) => {
+    // Targets that only qualify on some nights (meteor showers: peak ±1)
+    // tell the server which nights, so its backup push doesn't fire on
+    // the others. Recomputed on every sync, so it never goes stale.
+    const nights = data.alertType === 'target' ? showerAlertNights(data.label) : null;
+    return {
+      user_id: userId,
+      key,
+      data: nights ? { ...data, nights } : data,
+    };
+  });
   if (rows.length === 0) return;
   await supabase.from('alerts').upsert(rows, { onConflict: 'user_id,key' });
 }

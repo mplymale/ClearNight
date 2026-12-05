@@ -65,3 +65,33 @@ export function meteorSummary(info: MeteorInfo): string {
 export function isNearPeak(info: MeteorInfo, dayIndex: number): boolean {
   return Math.abs(info.nightsToPeak - dayIndex) <= 1;
 }
+
+function dateKey(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/**
+ * The nights a shower alert may fire (peak night ±1), as local 'YYYY-MM-DD'
+ * dates of the evening each night starts, from last night through about a
+ * year ahead. Synced with the alert so the server's backup push skips every
+ * other night instead of firing on any clear night while the shower is active.
+ * Returns null when the label is not a meteor shower.
+ */
+export function showerAlertNights(label: string, now: Date = new Date()): string[] | null {
+  const shower = METEOR_SHOWERS.find((s) => `${s.name} meteors` === label);
+  if (!shower) return null;
+  const tonight = tonightDate(now);
+  const from = tonight.getTime() - DAY_MS;
+  const until = tonight.getTime() + 400 * DAY_MS;
+  const y = tonight.getFullYear();
+  const nights: string[] = [];
+  for (const yr of [y - 1, y, y + 1, y + 2]) {
+    for (const offset of [-1, 0, 1]) {
+      const d = new Date(yr, shower.peak.month - 1, shower.peak.day + offset);
+      if (d.getTime() >= from && d.getTime() <= until) nights.push(dateKey(d));
+    }
+  }
+  return nights;
+}
