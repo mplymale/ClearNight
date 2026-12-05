@@ -1,6 +1,62 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 4, 2026, ~9:40 PM: whole feature list built and tested; `send-alerts` v11 deployed; share card built; analytics events added; only the widget is left. See section 0._
+_Last updated Dec 4, 2026, 10:55 PM: everything except the widget is built and running on Mike's phone; device feedback rounds 1-2 fixed. **Start with "Next steps" just below.**_
+
+## NEXT STEPS (written Dec 4, 10:55 PM, for Saturday Dec 5)
+
+Mike asked for this list before bed: what is left to finish and test before we get ready to
+deploy. Work top to bottom. Nothing has been archived or uploaded to Apple.
+
+**A. Mike: finish the device walkthrough (Xcode Run on the phone, no `pod install` needed)**
+- [ ] Forecast: after swiping to each of the 6 spots, scroll to the bottom: nothing cut off
+      (fixed 10:39 PM, not yet confirmed). Swipe feel with 6 spots, diagonal drags, day strip,
+      pull to refresh, chevrons.
+- [ ] Map: opens centered on you; locate button (size / position OK?); tap a dot and an empty
+      place; Save as spot; Open in Maps; night vision on the map.
+- [ ] Add a Spot > Choose on the map: both sheets close and the Map tab opens cleanly.
+- [ ] Share this forecast: send to Messages and to Instagram. Does the image arrive, and the
+      text with the App Store link? Footer wording OK?
+- [ ] Tonight: every section reads right; open a meteor shower, the ISS card and Aurora; set an
+      alert on each ("Alert me..." links).
+- [ ] Interests: Save changes button; Tonight and the Forecast cards follow what you saved.
+- [ ] Alerts end to end: set a location alert with a low threshold so it qualifies, confirm one
+      notification arrives and tapping it opens the right screen.
+- [ ] Night vision across all four tabs. Settings > Share an idea (works: "Test idea" arrived
+      10:52 PM). Free tier look (paywall, locked cards, Save as spot gate) if there is a way to
+      view it on the test phone.
+
+**B. Mike: decisions needed (Claude has a recommendation for each)**
+1. Version number: 1.1.0 (recommended: four tabs, a map and new targets is more than a patch)
+   or 1.0.7. Build number 37 either way.
+2. Ten "dark sky places" that measure Bortle 6-8 (city club sites, e.g. Houge Park): remove
+   from the list (recommended), or keep and relabel as club sites.
+3. Home screen widget: go or no-go for THIS release. Recommendation: no-go, ship it in the
+   next one. It is the only item that needs Swift code Claude cannot compile or test, and
+   everything else is already working on the phone.
+4. Email Mike when a new idea arrives? (Offered 10:53 PM, not answered.)
+5. Keep or change: Interests keeps an unsaved draft if you leave the tab; the map opens on
+   where you are, not on the spot you were viewing.
+
+**C. Claude: once B is answered**
+- [ ] Set the version (app.json, ios Info.plist / project, What's new key and version, which
+      are 1.0.7 today). Check Settings > About: Mike's screenshot shows "Version 1.0".
+- [ ] Apply the dark-sky-places decision. Build the widget only if it is a go.
+- [ ] Fix whatever the walkthrough in A turns up; type-check + iOS bundle + web render each time.
+- [ ] Clean up: remove the temporary `_to_delete/cn-web.tgz` and `~/cnweb` test copy; delete the
+      test alert rows the web test account created in Supabase; decide on the uncommitted
+      AGENTS.md edit.
+- [ ] Check the Supabase plan's bandwidth allowance for the map tiles; pull the PostHog
+      country split.
+
+**D. Release (only after A-C are clean)**
+- [ ] Xcode: confirm `ios/.xcode.env.local` has `EXPO_PUBLIC_USE_TEST_ADS=false`, archive,
+      upload to TestFlight (Mike's click; Claude does not upload).
+- [ ] TestFlight build on the phone: repeat A quickly, plus real ads load (do not tap them),
+      purchases / restore, alerts arrive exactly once.
+- [ ] Confirm the new events show up in PostHog (project 682102), then Claude builds the
+      dashboard.
+- [ ] App Store Connect: "What's New" text, new screenshots (Tonight, Map, Interests are the
+      strongest), submit for review. Then merge `release-next` into `main`.
 
 ## Baseline (verified Dec 4, 2026)
 
