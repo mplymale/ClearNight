@@ -23,6 +23,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../src/context/NightVisionContext';
 import { usePreferences, formatQuietHours } from '../src/context/PreferencesContext';
 import { AlertRecord, useAlerts } from '../src/context/AlertsContext';
+import { isStationName } from '../src/services/satellites';
+import { LAUNCH_ALERT_LABEL } from '../src/services/launches';
 import { useLocations } from '../src/context/LocationsContext';
 import { useSubscription } from '../src/context/SubscriptionContext';
 import { CheckIcon } from '../src/components/common/CheckIcon';
@@ -335,13 +337,21 @@ function AlertDetailsSheet({
         <View style={qStyles.handle} />
         <Text style={qStyles.title}>{alert?.label ?? 'Alert'}</Text>
         <Text style={qStyles.sub}>
-          {alert ? `Score ${alert.preference.threshold}+ · ${nightsModeLabel(alert)} · ${alert.preference.timing === 'dayBefore' ? 'Notified the day before' : 'Notified at dusk'}` : ''}
+          {!alert ? ''
+            : alert.label === LAUNCH_ALERT_LABEL ? 'Sent before launches you can see from this spot: a heads-up, then about 45 minutes before liftoff'
+            : isStationName(alert.label) ? `Clear passes · ${nightsModeLabel(alert).replace('qualifying ', '')} · ${alert.preference.timing === 'dayBefore' ? 'Notified the day before' : 'Notified 10 minutes before'}`
+            : alert.label === 'Aurora' ? `When aurora is possible · ${nightsModeLabel(alert).replace('qualifying ', '')} · ${alert.preference.timing === 'dayBefore' ? 'Notified the day before' : 'Notified at dark'}`
+            : `Score ${alert.preference.threshold}+ · ${nightsModeLabel(alert)} · ${alert.preference.timing === 'dayBefore' ? 'Notified the day before' : 'Notified at dusk'}`}
         </Text>
 
         <ScrollView style={dStyles.scroll} showsVerticalScrollIndicator={false}>
           {fires.length === 0 ? (
             <Text style={dStyles.emptyText}>
-              Watching — no nights currently meet this threshold. You'll be notified as soon as one qualifies.
+              {alert?.label === LAUNCH_ALERT_LABEL
+                ? 'We check the launch schedule around the clock. Launch times change often, so these alerts are sent from our server with the latest time, not scheduled on your phone.'
+                : alert && (isStationName(alert.label) || alert.label === 'Aurora')
+                ? "Watching. Nothing in the forecast right now. You'll be notified when there is."
+                : "Watching — no nights currently meet this threshold. You'll be notified as soon as one qualifies."}
             </Text>
           ) : (
             fires.map((f) => (
@@ -712,7 +722,9 @@ export default function SettingsScreen() {
                         </View>
                         <Text style={[styles.savedAlertName, { color: textPrimary }]} numberOfLines={1}>{rec.label}</Text>
                         <Text style={[styles.savedAlertMeta, { color: textDim }]}>
-                          {rec.fires.length > 0
+                          {rec.label === LAUNCH_ALERT_LABEL
+                            ? 'Watching the launch schedule  ›'
+                            : rec.fires.length > 0
                             ? `${rec.fires.length} alert${rec.fires.length !== 1 ? 's' : ''} scheduled  ›`
                             : 'Watching — no qualifying nights yet  ›'}
                         </Text>

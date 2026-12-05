@@ -8,6 +8,14 @@ import { haversineMiles } from './geo';
 // launch time sets whether it shows at all, and ClearNight's own cloud
 // forecast says whether the sky will let you. Estimates, labeled as such.
 
+/**
+ * Label of the per-spot "alert me about launches I can see" alert. Unlike
+ * every other alert it is sent by the server (the launch-alerts function),
+ * because launch times move after the phone last looked. The same string is
+ * in supabase/functions/launch-alerts/logic.ts; keep them equal.
+ */
+export const LAUNCH_ALERT_LABEL = 'Rocket launches';
+
 export type SizeClass = 'heavy' | 'medium' | 'small';
 export type Visibility = 'likely' | 'maybe' | 'no';
 

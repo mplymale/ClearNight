@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 11:12 AM: version 1.1.0 (37); everything is built; the widget is built but NOT yet compiled in Xcode (Mike runs it next); launch alerts moved to the release after this one. **Start with "Next steps" just below.**_
+_Last updated Dec 5, 2026, 11:55 AM: version 1.1.0 (37); launch alerts are now IN 1.1.0 (Mike, 11:25 AM), built and tested but the server side is NOT switched on yet (needs Mike's OK); the widget is built but not yet compiled in Xcode. **Start with "Next steps" just below.**_
 
 ## NEXT STEPS (written Dec 4, 10:55 PM, for Saturday Dec 5)
 
@@ -107,9 +107,8 @@ medium content as mocked up; background follows the verdict like the app.
   `.before-widget` project file and remove the What's new item.
 
 **Alerts for satellites and launches (Mike, Dec 5, 11:03 AM).**
-- **Decision: launch alerts = option 2, a server-side alert, in the release AFTER 1.1.0.** In
-  1.1.0 rocket launches are display only (no alert link, by design). Reason: launches get
-  scheduled and rescheduled after the phone last synced, so only the server can time them.
+- ~~Decision (11:03 AM): launch alerts wait for the release after 1.1.0.~~ **REVERSED by Mike
+  at 11:25 AM: "yes I want it in 1.1.0".** See "Launch alerts" just below.
 - **Satellite / aurora alert link, done (11:10 AM).** Mike: "how does someone set an alert for
   satellites ... without a link? I see the link for auroras". The link only showed on the quiet
   "no pass tonight" card. Now, on Tonight, a link sits under the rows whenever a station or the
@@ -121,8 +120,53 @@ medium content as mocked up; background follows the verdict like the app.
   The Set Alert screen for them no longer shows the score picker; it says in a sentence when the
   alert arrives, and the timing choice reads "10 min before" (ISS) or "At dark" (aurora).
 - [ ] Mike on device: Tonight > Satellites > tap the link > Set alert > link reads "Alert set".
-- [ ] Open question for Mike: show a small "Launch alerts are coming in a later update" note
-      under Rocket Launches in 1.1.0? (Claude leans no: do not promise dates in the UI.)
+
+**LAUNCH ALERTS, in 1.1.0 (Mike, Dec 5, 11:21-11:25 AM). Built; server NOT switched on yet.**
+Mike's plan: a scheduled launch shows in the app; the schedule is re-checked from a server;
+when the weather lines up the person gets an alert; if the launch moves, the alert follows;
+and the app says plainly that launch times move a lot. One correction agreed with Mike: the
+SERVER does the checking and sends the alert (iOS will not let an app wake itself reliably).
+- **How a person turns it on:** Tonight > Rocket Launches > "Alert me about launches I can see
+  from here" (per spot). The screen explains it and has one button; once on, the link reads
+  "Launch alerts are on for this spot" and the screen offers "Turn off launch alerts". It is
+  also listed in Settings > alerts. Under the launches: "Launch times change often. We show
+  the latest schedule we have."
+- **What gets sent, per launch that should be visible from that spot** (same rules as the
+  Tonight screen: distance for that rocket size, dark or twilight, clouds 70% or less at T-0):
+  1. a heads-up 6-18 hours ahead, never overnight (8 AM-9 PM local): the morning of an evening
+     launch, the afternoon or evening before a dawn one;
+  2. an alert 25-60 minutes before liftoff.
+  Only for launches marked confirmed ("Go") by Launch Library; the final alert also needs a
+  time known to the minute. A launch that moves gets a new alert for the new time; one that
+  has not moved is never alerted twice. Nothing during the person's quiet hours (default
+  11 PM-7 AM), and the heads-up says so when the final alert would fall inside them.
+  Wording example: "Falcon 9 launches in about 45 min / Likely visible from <spot>. Look W at
+  6:01 AM. Clouds 10%. Launch times can change at the last minute."
+- **Server (new, separate, so the live `send-alerts` function is untouched):**
+  `supabase/functions/launch-alerts/` (`index.ts` + `logic.ts`) and migration
+  `20261205120000_launch_alerts.sql` (tables `launch_cache`, `launch_alert_sends`; service
+  role only). Runs every 15 minutes; reads Launch Library at most every 10 minutes (4 calls an
+  hour, limit 15); fetches a cloud forecast only for spots that pass every other test. Will
+  not send a final alert on a schedule older than 45 minutes. `{"dryRun": true}` sends
+  nothing and logs what it would send. The reply carries counts only.
+- **App:** the alert is saved like any target alert (key `alert-<spot>-object-Rocket_launches`)
+  with an empty `nights` list so `send-alerts` v11 ignores it, plus the phone's time zone,
+  12/24-hour setting and quiet hours for the server. Never scheduled on the phone. Tapping the
+  notification opens Tonight on that spot. Settings wording fixed for launch, ISS and aurora
+  alerts (it used to say "Score 70+"). What's new mentions the alerts. Events: `alert_set`
+  (category launches), `alert_removed`.
+- **Tested (Dec 5):** the rules run against the live launch schedule with simulated users (Los
+  Angeles, next to Vandenberg, Kourou, Atlanta, cloudy, quiet hours on/off, no time zone) and
+  16 timing / slip cases; strict type-check of the function; app type-check, iOS bundle, and a
+  web tap-through (turn on, the synced data, turn off).
+- **NOT DONE, needs Mike's OK (changes the live backend):** (1) create the two tables,
+  (2) deploy `launch-alerts`, (3) dry run against real data, (4) schedule it every 15 minutes.
+  Until then turning the alert on in the app does nothing.
+- [ ] Mike on device after that: turn it on, check Settings shows it, tap a real launch alert.
+- Open questions for Mike: default quiet hours (11 PM-7 AM) block the final alert for pre-dawn
+  launches, which are the best ones to watch; leave as is, or let launch alerts through?
+  Pre-existing, noticed while building: the app's weather comes from Open-Meteo's free service;
+  check its terms for a paid app with ads before this grows (not verified yet).
 
 **C. Claude: once B is answered**
 - [x] Version set to 1.1.0 (37) everywhere, Dec 4, 11 PM. Mike: confirm Settings > About shows

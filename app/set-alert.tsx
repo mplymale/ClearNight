@@ -8,6 +8,7 @@ import { useAlerts, AlertPreference } from '../src/context/AlertsContext';
 import { useAuth } from '../src/context/AuthContext';
 import { track } from '../src/services/analytics';
 import { isStationName } from '../src/services/satellites';
+import { LAUNCH_ALERT_LABEL } from '../src/services/launches';
 import { targetKey } from '../src/services/targetKeys';
 import { ScreenGuard } from '../src/components/common/ScreenGuard';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../src/context/NightVisionContext';
@@ -47,7 +48,7 @@ function SetAlertContent() {
   const textPrimary = nightVision ? NV_TEXT : '#fff';
   const textDim = nightVision ? NV_TEXT_DIM : 'rgba(255,255,255,0.65)';
   const textFaint = nightVision ? NV_TEXT_FAINT : 'rgba(255,255,255,0.4)';
-  const { saveAlertPreference, getAlert } = useAlerts();
+  const { saveAlertPreference, getAlert, clearAlert } = useAlerts();
   const { user } = useAuth();
 
   const loc = locations[Number(locIndex) ?? 0];
@@ -70,7 +71,10 @@ function SetAlertContent() {
   // the alert really arrives.
   const isAurora = !isLocation && !isPrime && alertLabel === 'Aurora';
   const isStation = !isLocation && !isPrime && isStationName(alertLabel);
-  const ownCriteria = isAurora || isStation;
+  // Launch alerts come from the server and have nothing to tune: the screen
+  // explains them and offers on / off.
+  const isLaunch = !isLocation && !isPrime && alertLabel === LAUNCH_ALERT_LABEL;
+  const ownCriteria = isAurora || isStation || isLaunch;
 
   const [threshold, setThreshold] = useState(existing?.threshold ?? 70);
   const [nightsMode, setNightsMode] = useState<AlertPreference['nightsMode']>(existing?.nightsMode ?? 'any');
@@ -86,9 +90,17 @@ function SetAlertContent() {
     });
   }
 
+  function handleRemoveLaunchAlert() {
+    clearAlert(alertKey);
+    track('alert_removed', user?.id ?? null, { objectName: alertLabel, category: 'launches', source: 'set_alert' });
+    router.back();
+  }
+
   function handleSetAlert() {
-    if (nightsMode === 'pick' && pickedDays.size === 0) return;
-    const preference: AlertPreference = {
+    if (!isLaunch && nightsMode === 'pick' && pickedDays.size === 0) return;
+    const preference: AlertPreference = isLaunch
+      ? { threshold: 0, nightsMode: 'any', timing: 'evening' }
+      : {
       threshold,
       nightsMode,
       pickedDays: nightsMode === 'pick' ? Array.from(pickedDays) : undefined,
@@ -110,7 +122,7 @@ function SetAlertContent() {
       objectName: isLocation ? undefined : alertLabel,
       category: isLocation ? undefined : isPrime ? 'prime'
         : ((obj as { category?: string } | undefined)?.category
-          ?? (objectName === 'Aurora' ? 'aurora' : objectName && isStationName(objectName) ? 'satellites' : 'other')),
+          ?? (isLaunch ? 'launches' : objectName === 'Aurora' ? 'aurora' : objectName && isStationName(objectName) ? 'satellites' : 'other')),
       planKey: isLocation ? undefined : targetKey(locIndex, isPrime ? 'prime' : 'object', isPrime ? null : obj),
     });
     router.back();
@@ -137,10 +149,22 @@ function SetAlertContent() {
         </Text>
         <Text style={[styles.objectName, { color: textPrimary }, !isLocation && !ownCriteria && { marginBottom: 24 }]}>{alertLabel}</Text>
         {ownCriteria && (
-          <Text style={[styles.locationSub, { color: textDim, marginBottom: 28 }]}>
-            {isStation
+          <Text style={[styles.locationSub, { color: textDim, marginBottom: isLaunch ? 14 : 28 }]}>
+            {isLaunch
+              ? `When a confirmed launch should be visible from ${loc.name} (close enough for that rocket, dark or twilight, and clear enough), you get a heads-up earlier that day or the evening before, and an alert about 45 minutes before liftoff.`
+              : isStation
               ? `You get a notification 10 minutes before the ${alertLabel} passes over ${loc.name}, on nights when the sky is clear enough to see it.`
               : `You get a notification at dark on nights when the aurora may be visible from ${loc.name}.`}
+          </Text>
+        )}
+        {isLaunch && (
+          <Text style={[styles.locationSub, { color: textDim, marginBottom: 28 }]}>
+            Launch times change often, sometimes in the last minutes. We check the schedule around the clock and send the latest we have. Nothing is sent during your quiet hours.
+          </Text>
+        )}
+        {isLaunch && existing && (
+          <Text style={[styles.locationSub, { color: nvAccent, marginBottom: 28 }]}>
+            Launch alerts are on for this spot.
           </Text>
         )}
         {isLocation && (
@@ -159,6 +183,7 @@ function SetAlertContent() {
         </View>
         )}
 
+        {!isLaunch && (<>
         {/* Which nights */}
         <Text style={[styles.sectionLabel, { color: textFaint }]}>WHICH NIGHTS</Text>
         <View style={styles.pillRow}>
@@ -217,6 +242,17 @@ function SetAlertContent() {
           })}
         </View>
 
+        </>)}
+
+        {isLaunch && existing ? (
+          <TouchableOpacity
+            style={[styles.setBtn, { backgroundColor: 'transparent', borderWidth: 1, borderColor: cardBorder }]}
+            activeOpacity={0.85}
+            onPress={handleRemoveLaunchAlert}
+          >
+            <Text style={[styles.setBtnText, { color: textPrimary }]}>Turn off launch alerts</Text>
+          </TouchableOpacity>
+        ) : (
         <TouchableOpacity
           style={[styles.setBtn, { backgroundColor: nvAccent }]}
           activeOpacity={0.85}
@@ -224,6 +260,7 @@ function SetAlertContent() {
         >
           <Text style={styles.setBtnText}>Set alert</Text>
         </TouchableOpacity>
+        )}
       </ScrollView>
     </View>
   );

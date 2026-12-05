@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { AlertNavData } from './alertScheduling';
 import { track } from './analytics';
 import { targetSlug } from './targetKeys';
+import { LAUNCH_ALERT_LABEL } from './launches';
 
 // Routes a tapped alert notification to the specific location or target it
 // was about, instead of just opening the app to wherever it last was.
@@ -67,6 +68,13 @@ export function useNotificationRouting() {
       if (navData.kind === 'location') {
         setActiveLocIndex(locIndex);
         router.push('/(tabs)');
+      }
+      if (navData.kind === 'target' && navData.objectName === LAUNCH_ALERT_LABEL) {
+        // Launch alerts (sent by the server) are about the Rocket Launches
+        // group on Tonight, not a single target with a detail screen.
+        setActiveLocIndex(locIndex);
+        router.push('/tonight');
+        return;
       }
       if (navData.kind === 'target') {
         // Pushes for name-keyed alerts carry objectName instead of objIndex;

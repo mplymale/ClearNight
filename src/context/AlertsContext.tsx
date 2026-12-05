@@ -14,6 +14,7 @@ import { formatKp } from '../services/aurora';
 // ahead of the pass, not at the start of a night-long window.
 const STATION_LEAD_MS = 10 * 60000;
 import { usePreferences } from './PreferencesContext';
+import { LAUNCH_ALERT_LABEL } from '../services/launches';
 
 const STORAGE_KEY = 'clearnight:alerts';
 
@@ -77,7 +78,19 @@ async function getUserId(): Promise<string | null> {
   return data.user?.id ?? null;
 }
 
-async function syncAlertsToSupabase(alerts: Record<string, AlertRecord>) {
+// What the server needs to word and time a launch alert the way this phone
+// would: its time zone, 12/24-hour clock and quiet hours.
+interface PhoneSettings { use24h: boolean; quietStart: number; quietEnd: number }
+
+function phoneTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function syncAlertsToSupabase(alerts: Record<string, AlertRecord>, phone: PhoneSettings) {
   const userId = await getUserId();
   if (!userId) return;
   const rows = Object.entries(alerts).map(([key, data]) => {
@@ -87,13 +100,17 @@ async function syncAlertsToSupabase(alerts: Record<string, AlertRecord>) {
     // Station passes are only known a few days ahead and are minutes long, so
     // the server can't time them: an empty list turns its backup push off.
     // Aurora depends on a forecast only the phone has; same treatment.
+    // Launch alerts are sent by their own server function (launch-alerts),
+    // so the general backup push must stay off for them too.
+    const isLaunch = data.alertType === 'target' && data.label === LAUNCH_ALERT_LABEL;
     const nights = data.alertType !== 'target' ? null
-      : isStationName(data.label) || data.label === 'Aurora' ? []
+      : isStationName(data.label) || data.label === 'Aurora' || isLaunch ? []
       : showerAlertNights(data.label);
+    const extra = isLaunch ? { tz: phoneTimeZone(), ...phone } : null;
     return {
       user_id: userId,
       key,
-      data: nights ? { ...data, nights } : data,
+      data: nights ? { ...data, nights, ...extra } : data,
     };
   });
   if (rows.length === 0) return;
@@ -121,7 +138,7 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
   const [alerts, setAlerts] = useState<Record<string, AlertRecord>>({});
   const [hydrated, setHydrated] = useState(false);
   const { locations } = useLocations();
-  const { quietStart, quietEnd } = usePreferences();
+  const { quietStart, quietEnd, use24h } = usePreferences();
 
   // evaluateAndSchedule runs once per `locations`/`alerts` change, and each
   // of a user's locations resolves its own forecast independently — so
@@ -203,8 +220,8 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(alerts)).catch(() => {});
-    syncAlertsToSupabase(alerts).catch(() => {});
-  }, [alerts, hydrated]);
+    syncAlertsToSupabase(alerts, { use24h, quietStart, quietEnd }).catch(() => {});
+  }, [alerts, hydrated, use24h, quietStart, quietEnd]);
 
   const saveAlertPreference = (
     key: string,
@@ -270,6 +287,8 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
 
       const loc = locations[locIndex];
       if (!loc) continue;
+      // Sent by the server, never scheduled on the phone (see launches.ts).
+      if (rec.label === LAUNCH_ALERT_LABEL) continue;
 
       const { threshold, nightsMode, pickedDays, timing } = rec.preference;
 

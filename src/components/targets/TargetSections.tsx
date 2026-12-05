@@ -4,6 +4,7 @@ import { meteorInfo, meteorSummary } from '../../services/meteorShowers';
 import { bestPass, brightnessWord, clock, isPassClear, passSummary } from '../../services/satellites';
 import { auroraQuietLine, auroraSummary } from '../../services/aurora';
 import { LaunchesBlock } from './LaunchesBlock';
+import { LAUNCH_ALERT_LABEL } from '../../services/launches';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
@@ -73,6 +74,7 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
   const alertLinkLabel = (name: string) => {
     const set = hasAlert(`alert-${targetKey(idx, 'object', { name })}`);
     if (name === 'Aurora') return set ? 'Alert set for aurora here' : "Alert me when it's possible here";
+    if (name === LAUNCH_ALERT_LABEL) return set ? 'Launch alerts are on for this spot' : 'Alert me about launches I can see from here';
     return set ? `Alert set for ${name} passes` : `Alert me before the ${name} passes`;
   };
   const openAlert = (name: string) =>
@@ -299,6 +301,18 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
                       maybe: (nightVision ? QUALITY_COLOR_NV : QUALITY_COLOR).Mediocre,
                     }}
                   />
+                  <TouchableOpacity
+                    style={styles.alertLinks}
+                    onPress={() => openAlert(LAUNCH_ALERT_LABEL)}
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityRole="button"
+                  >
+                    <Text style={[styles.alertLink, { color: accent }]}>{alertLinkLabel(LAUNCH_ALERT_LABEL)}</Text>
+                  </TouchableOpacity>
+                  <Text style={[styles.launchNote, { color: textFaint }]}>
+                    Launch times change often. We show the latest schedule we have.
+                  </Text>
                   </View>
                 )}
               </View>
@@ -547,6 +561,7 @@ const styles = StyleSheet.create({
   },
   alertLinks: { paddingHorizontal: 4, paddingTop: 4, gap: 10 },
   alertLink: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 13 },
+  launchNote: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 12, lineHeight: 17, paddingHorizontal: 4, marginTop: 8 },
   zeroStateLink: {
     fontFamily: 'HankenGrotesk_500Medium',
     fontSize: 13,

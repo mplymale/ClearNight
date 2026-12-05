@@ -40,7 +40,7 @@ function WidgetIcon({ size = 22, color = '#fff' }: { size?: number; color?: stri
 const ITEMS: { Icon: IconComp; title: string; body: string }[] = [
   { Icon: TonightTabIcon, title: 'Tonight', body: 'Hour-by-hour and every target in one place, with what you follow first.' },
   { Icon: MeteorIcon, title: 'Meteor shower peaks', body: 'Countdown to the peak, how bright the Moon will be, and alerts only near the peak.' },
-  { Icon: SatelliteIcon, title: 'Space stations and launches', body: 'ISS and Tiangong passes with a heads-up 10 minutes before, plus rocket launches near you and whether you can see them.' },
+  { Icon: SatelliteIcon, title: 'Space stations and launches', body: 'ISS and Tiangong passes with a heads-up 10 minutes before, plus rocket launches near you, whether you can see them, and alerts before the ones you can.' },
   { Icon: AuroraIcon, title: 'Aurora', body: 'NOAA’s Kp forecast for your spots, and what it takes to see it from there.' },
   { Icon: MapTabIcon, title: 'Dark sky map', body: 'A worldwide light pollution map, built by ClearNight. Tap anywhere for its measured Bortle class, and save a spot in one tap. Your spots now use measured sky brightness too.' },
   { Icon: WidgetIcon, title: 'Home screen widget', body: 'Tonight’s score for the spot you choose, right on your home screen. Hold the widget and tap Edit Widget to pick the spot.' },
