@@ -120,7 +120,9 @@ export function HourByHour({ day, verdict: v }: { day: Props['day']; verdict: Pr
       </View>
     </View>
 
-    <View style={styles.bars}>
+    {/* The card's own padding is the space under the last row, so the
+        bottom matches the top whether or not there is a best window. */}
+    <View style={[styles.bars, !day.window && { marginBottom: 0 }]}>
       {day.hourly.map((h, i) => {
         const inWin = day.window
           ? i / 8 >= day.window.s - 0.06 && i / 8 <= day.window.e + 0.02
@@ -501,7 +503,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 22,
   },
   winDash: {
     width: 18,
