@@ -115,9 +115,14 @@ download: Mike's step); (2) spread each light outward with a distance fall-off t
 (PMTiles) and host on Supabase storage or similar; (5) add as a layer on the Map tab and use the
 same data for every spot's Bortle number (replaces bortleEstimate.ts's city list). North America
 first. Estimate: 1-2 working sessions. Expected accuracy: within about one Bortle class of the
-published atlases (no terrain/atmosphere modelling at first). Not started. Open: hold this
-release for it, or ship the map as built and add the layer in a follow-up (Claude recommends
-the follow-up).
+published atlases (no terrain/atmosphere modelling at first). Not started.
+**Decision (Mike, Dec 4, 8:42 PM): the layer ships IN this release; the release waits for it.**
+So it is now a release blocker alongside the `send-alerts` deploy.
+Data source checked Dec 4: NASA LAADS product VNP46A4 (Black Marble yearly composite, 2024,
+15 arc-second, 10x10 degree HDF5 tiles, ~130 MB each; North America is roughly 28 tiles,
+~3.5 GB). The file list is public but downloads redirect to a NASA Earthdata sign-in, so Mike
+must create a free Earthdata account and be signed in (in Chrome) before the files can be
+fetched; Claude must not handle his password or token.
 
 **Tested twice (Dec 4 night):** type-check + iOS bundle after every item; engine tests re-run on
 the repo files (12/12 meteor dates; stations vs Skyfield at 3 latitudes; aurora; launches);
