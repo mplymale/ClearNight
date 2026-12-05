@@ -4,6 +4,7 @@ import { CheckIcon } from '../common/CheckIcon';
 import { MilkyWayIcon } from '../common/MilkyWayIcon';
 import { RingedPlanetIcon } from '../common/RingedPlanetIcon';
 import { AuroraIcon } from '../common/AuroraIcon';
+import { MeteorIcon } from '../common/MeteorIcon';
 import { SatelliteIcon } from '../common/SatelliteIcon';
 import type { InterestKey } from '../../context/InterestsContext';
 
@@ -20,7 +21,7 @@ export interface InterestDef {
   name: string;
   sub: string;
   Icon?: IconComp;
-  /** ✦ and ☄ are plain text-presentation symbols that render reliably. */
+  /** ✦ is a plain text symbol with no emoji form. (☄ is not: iOS draws it in color.) */
   glyph?: string;
 }
 
@@ -28,7 +29,7 @@ export const INTEREST_DEFS: InterestDef[] = [
   { k: 'milky', Icon: MilkyWayIcon, name: 'Milky Way', sub: 'Wide-field core season' },
   { k: 'deep', glyph: '✦', name: 'Deep sky', sub: 'Nebulae & galaxies' },
   { k: 'planets', Icon: RingedPlanetIcon, name: 'Planets', sub: 'Moon, Jupiter, Saturn' },
-  { k: 'meteors', glyph: '☄', name: 'Meteors', sub: 'Showers & fireballs' },
+  { k: 'meteors', Icon: MeteorIcon, name: 'Meteors', sub: 'Showers & fireballs' },
   { k: 'aurora', Icon: AuroraIcon, name: 'Aurora', sub: 'Northern & southern lights' },
   { k: 'space', Icon: SatelliteIcon, name: 'Satellites & launches', sub: 'ISS passes, rockets' },
 ];

@@ -5,6 +5,7 @@ import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuroraIcon } from '../common/AuroraIcon';
+import { MeteorIcon } from '../common/MeteorIcon';
 import { SatelliteIcon } from '../common/SatelliteIcon';
 import { MapTabIcon, NightVisionIcon, TonightTabIcon, InterestsTabIcon } from '../nav/TabIcons';
 
@@ -23,13 +24,10 @@ const ACCENT = '#7ef0d2';
 
 type IconComp = (p: { size?: number; color?: string }) => React.ReactElement;
 
-function MeteorGlyph({ size = 22, color = '#fff' }: { size?: number; color?: string }) {
-  return <Text style={{ fontSize: size, lineHeight: size + 2, color }}>☄</Text>;
-}
 
 const ITEMS: { Icon: IconComp; title: string; body: string }[] = [
   { Icon: TonightTabIcon, title: 'Tonight', body: 'Hour-by-hour and every target in one place, with what you follow first.' },
-  { Icon: MeteorGlyph, title: 'Meteor shower peaks', body: 'Countdown to the peak, how bright the Moon will be, and alerts only near the peak.' },
+  { Icon: MeteorIcon, title: 'Meteor shower peaks', body: 'Countdown to the peak, how bright the Moon will be, and alerts only near the peak.' },
   { Icon: SatelliteIcon, title: 'Space stations and launches', body: 'ISS and Tiangong passes with a heads-up 10 minutes before, plus rocket launches near you and whether you can see them.' },
   { Icon: AuroraIcon, title: 'Aurora', body: 'NOAA’s Kp forecast for your spots, and what it takes to see it from there.' },
   { Icon: MapTabIcon, title: 'Dark sky map', body: 'A worldwide light pollution map, built by ClearNight. Tap anywhere for its measured Bortle class, and save a spot in one tap. Your spots now use measured sky brightness too.' },
