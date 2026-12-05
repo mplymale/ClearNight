@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 5:45 PM: version 1.1.0 (37). Built, runs on Mike's phone, and Mike reports everything he tried works. Launch alerts are live and proven on his phone. Nothing is uploaded to Apple. Next: Mike archives and uploads to TestFlight (step 8). **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 5:50 PM: version 1.1.0 (37). Built, runs on Mike's phone, and Mike reports everything he tried works. Launch alerts are live and proven on his phone. Added since that build: device details in analytics (needs a new archive). iPad: Mike chose the stretched layout; not switched on yet. Nothing is uploaded to Apple as far as Claude knows. Next: Mike confirms iPad goes in 1.1.0, then archives and uploads to TestFlight (step 8). **Start with "Where we are" just below.**_
 
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
@@ -112,7 +112,7 @@ Release (Mike uploads; Claude does not):
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
-        Include the device charts (see "Device details in analytics" below).
+        Include the device charts (see "Device details in analytics" above).
 11. [ ] App Store "What's New" text and new screenshots, submit for review, then merge
         `release-next` into `main`.
         **Draft "What's New" text, Dec 5, 5:35 PM (Mike asked; not yet approved):**
