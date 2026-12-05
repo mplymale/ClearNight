@@ -65,6 +65,12 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
     vision mode: whole bar turns red; the round night vision button fills solid when on.
   - **Interest tiles: selected state = corner check badge (option A)** if needed; text keeps full
     width. (Mike's "crowding" comment was about the tab bar, not the tiles; tiles unchanged.)
+  - **Same look as onboarding (Mike, Dec 4, 7:23 PM):** the Interests tab must keep the onboarding
+    picker's look and feel. Build ONE shared tile component used by both screens (onboarding
+    app/onboarding.tsx PREFS grid today): same card, same corner check circle when selected, same
+    24px white glyphs. The new Aurora and Satellites & launches icons are drawn in the same style as
+    MilkyWayIcon / RingedPlanetIcon (single-color react-native-svg, 24x24, fill + 1.4 stroke), not
+    emoji. Note: ✦ (Deep sky) and ☄ (Meteors) are text glyphs today; keep or redraw to match.
   - Existing users: aurora + satellites-and-launches default ON (recommendation; Mike did not
     object); changeable in the Interests tab, so no Settings > Interests row is needed.
 - [x] Stable target keys (a2ccafa): name-slug keys + one-time migration (16 unit tests pass).
