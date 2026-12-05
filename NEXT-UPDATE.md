@@ -1,6 +1,66 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 12:50 PM: version 1.1.0 (37); launch alerts are now IN 1.1.0 (Mike, 11:25 AM), built and tested but the server side is NOT switched on yet (needs Mike's OK); the widget is built but not yet compiled in Xcode. **Start with "Next steps" just below.**_
+_Last updated Dec 5, 2026, 1:10 PM: version 1.1.0 (37). Everything on the list is built. Launch alerts are live on the server. Nothing has been compiled in Xcode since the widget went in, and nothing is uploaded to Apple. **Start with "Where we are" just below.**_
+
+## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
+
+Mike asked for this walk-through at 12:58 PM. Detail for every line is further down.
+
+**Left before 1.1.0 can be submitted**
+
+Mike, on the Mac and phone:
+1. [ ] Xcode: reload the project and Run on the phone. This is the first compile since the
+       widget was added, so it is the biggest unknown. Screenshot any red error for Claude.
+2. [ ] Walk through on the phone (full checklist in section A below, plus these new ones):
+   - Tonight: the "Alert me..." links under Aurora, Satellites and Rocket Launches; set each.
+   - Launch alerts end to end: add a temporary spot near Cape Canaveral (for example
+     Titusville, FL) and turn launch alerts on there. Georgia is too far for most Florida
+     launches (Falcon 9 reach is about 400 miles), so without that spot no launch alert will
+     ever reach Mike's phone. Tell Claude when it is on.
+   - Settings: shows "Version 1.1.0"; saved alerts show their spot; Push notifications off and
+     on (steps under "Push notifications switch" below); one alert's own switch.
+   - Widget: add small and medium, Edit Widget to pick a spot, tap it.
+   - Free user view: the alert links on Tonight open the paywall.
+
+Claude:
+3. [ ] Fix whatever steps 1-2 turn up (widget compile errors are the likely ones).
+4. [ ] Go through every control in Settings and confirm it does what its label says.
+5. [ ] Once Mike's Florida launch alert exists: server dry run with a simulated time so the
+       whole path (his spot, clouds, wording) is seen working on Supabase, not only locally.
+6. [ ] Clean up test files and the test alert rows; decide on the uncommitted AGENTS.md edit.
+7. [ ] Checks: Supabase bandwidth allowance for map tiles; Open-Meteo's terms for a paid app
+       with ads; PostHog country split.
+
+Release (Mike uploads; Claude does not):
+8. [ ] Archive in Xcode with test ads off, upload to TestFlight.
+9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
+       alert arrives exactly once.
+10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
+11. [ ] App Store "What's New" text and new screenshots, submit for review, then merge
+        `release-next` into `main`.
+
+**After 1.1.0 is live**
+
+First two weeks (watching, not building):
+- PostHog dashboard: which tabs, targets, alerts, share and map features people use.
+- `launch-alerts` function log: errors, and refusals from Launch Library (the free limit is 15
+  requests an hour per address, and Supabase's addresses are shared with other projects; we
+  use 4). If it gets refused often: support them on Patreon for a key.
+- Reports of a wrong, late or duplicate alert.
+
+Then, roughly in this order:
+- Tune the launch visibility distances (600 / 400 / 150 miles are starting guesses) from real
+  sightings; later use the flight path so East Coast launches reach further up the coast.
+- App Store visibility: about 9 active people in the last count, so screenshots, search
+  presence and sharing probably matter more than another feature.
+- Server safety items already noted: two database functions callable by anyone
+  (`handle_new_user`, `register_push_token`), 797 profiles against about 9 active users.
+- Alert scheduling on the phone: the overlapping-runs risk noted under "Push notifications".
+- Widget polish: the app's fonts, 24-hour time, maybe a lock screen size.
+- Small one: after buying from an alert link's paywall the app lands on Forecast, not back on
+  the alert.
+- The big one, with a deadline: move off CocoaPods to the new Expo SDK built on EAS, and a
+  Mac that can run Xcode 27, before Apple requires it (expected around April 2027; section 1).
 
 ## NEXT STEPS (written Dec 4, 10:55 PM, for Saturday Dec 5)
 
@@ -121,7 +181,7 @@ medium content as mocked up; background follows the verdict like the app.
   alert arrives, and the timing choice reads "10 min before" (ISS) or "At dark" (aurora).
 - [ ] Mike on device: Tonight > Satellites > tap the link > Set alert > link reads "Alert set".
 
-**LAUNCH ALERTS, in 1.1.0 (Mike, Dec 5, 11:21-11:25 AM). Built; server NOT switched on yet.**
+**LAUNCH ALERTS, in 1.1.0 (Mike, Dec 5, 11:21-11:25 AM). Built; SERVER LIVE since Dec 5, 1:01 PM.**
 Mike's plan: a scheduled launch shows in the app; the schedule is re-checked from a server;
 when the weather lines up the person gets an alert; if the launch moves, the alert follows;
 and the app says plainly that launch times move a lot. One correction agreed with Mike: the
@@ -159,9 +219,18 @@ SERVER does the checking and sends the alert (iOS will not let an app wake itsel
   Angeles, next to Vandenberg, Kourou, Atlanta, cloudy, quiet hours on/off, no time zone) and
   16 timing / slip cases; strict type-check of the function; app type-check, iOS bundle, and a
   web tap-through (turn on, the synced data, turn off).
-- **NOT DONE, needs Mike's OK (changes the live backend):** (1) create the two tables,
-  (2) deploy `launch-alerts`, (3) dry run against real data, (4) schedule it every 15 minutes.
-  Until then turning the alert on in the app does nothing.
+- **SWITCHED ON (Mike, 12:58 PM: "we can switch on launch server piece if it doesn't mess
+  anything up"), Dec 5, 1:00-1:01 PM:** (1) migration `launch_alerts` applied (two tables, row
+  level security on, no policies; the security advisor shows nothing new beyond that expected
+  note); (2) `launch-alerts` deployed, version 1, same sign-in check as `send-alerts`;
+  (3) dry run on Supabase: it reached Launch Library from Supabase's side, stored 9 launches,
+  found 1 confirmed launch in range and 0 launch alerts (nobody has the new app), sent
+  nothing; (4) scheduled every 15 minutes (cron job 3, `launch-alerts-every-15-min`, copied
+  from the `send-alerts` job without reading its key). `send-alerts` (v11) and its hourly job
+  are unchanged. To switch off: `select cron.unschedule('launch-alerts-every-15-min');`
+  **Not yet seen on the server:** the part that runs once an alert exists (the person's spot,
+  cloud forecast, wording, sending). It is type-checked and its rules were tested locally;
+  step 5 in "Where we are" covers it.
 - **Settings (Mike asked, 12:19 PM):** launch alerts do show under Settings > Alerts > Saved
   alerts, like every other alert, with an on/off switch and a remove button. Mike considered a
   general "launches and satellites" switch and decided against it: these alerts are per spot
@@ -193,16 +262,17 @@ SERVER does the checking and sends the alert (iOS will not let an app wake itsel
   but notifications it already queued are not tracked. Covered by the TestFlight check "alerts
   arrive exactly once"; look closer if a duplicate ever shows up.
 - [ ] Mike on device after that: turn it on, check Settings shows it, tap a real launch alert.
-- Open questions for Mike: default quiet hours (11 PM-7 AM) block the final alert for pre-dawn
-  launches, which are the best ones to watch; leave as is, or let launch alerts through?
-  Pre-existing, noticed while building: the app's weather comes from Open-Meteo's free service;
+- **DECIDED (Mike, 12:58 PM): "always respect quiet hours no matter what."** Already how it is
+  built: nothing is sent in quiet hours, and the heads-up says when that means it is the only
+  alert.
+- Pre-existing, noticed while building: the app's weather comes from Open-Meteo's free service;
   check its terms for a paid app with ads before this grows (not verified yet).
 
 **C. Claude: once B is answered**
 - [x] Version set to 1.1.0 (37) everywhere, Dec 4, 11 PM. Mike: confirm Settings > About shows
       "Version 1.1.0" after the next Xcode Run.
 - [x] Dark-sky-places decision applied (Dec 5).
-- [ ] Build the home screen widget (go, see Widget plan above) + What's new line.
+- [x] Home screen widget built + What's new line (Dec 5). Not compiled yet: Mike's Xcode run.
 - [ ] Fix whatever the walkthrough in A turns up; type-check + iOS bundle + web render each time.
 - [ ] Clean up: remove the temporary `_to_delete/cn-web.tgz` and `~/cnweb` test copy; delete the
       test alert rows the web test account created in Supabase; decide on the uncommitted
