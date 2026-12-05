@@ -146,6 +146,20 @@ Then, roughly in this order:
 - Widget polish: the app's fonts, 24-hour time, maybe a lock screen size.
 - Small one: after buying from an alert link's paywall the app lands on Forecast, not back on
   the alert.
+- **iPad and iPhone Duo (Mike asked Dec 5, 5:32 PM; not decided, not in 1.1.0).** Today the app
+  is iPhone-only and portrait-only (`supportsTablet: false`, `requireFullScreen: true`,
+  device family 1), so on an iPad it runs as a small phone window. iPad work and Duo work are
+  mostly the same job: make every screen resize (no portrait lock, no fixed widths; 5 files
+  read the window size, about 13 fixed-width spots, 20 screens, about 44 components).
+  Tier 1 (small): switch iPad on, allow rotation and resizing, keep content in a centered
+  column, fix the spot pager and anything that assumed a phone width; needs iPad screenshots
+  for the store and a look on an iPad or the iPad simulator; can be done on the current Mac.
+  Tier 2 (larger, several sessions): real iPad layouts (two columns, bigger map, landscape).
+  Duo: per Apple the app already runs on it unchanged; filling the inner screen needs a build
+  with the iOS 27 SDK and the full-screen layout needs Xcode 27.1, i.e. the new Mac plus the
+  Expo upgrade below. Claude's suggestion: Tier 1 as 1.2 on this Mac (it is most of the Duo
+  preparation), Duo-specific polish after the new Mac. To confirm before starting: whether
+  iPad support can be withdrawn later once shipped (Claude believes not).
 - The big one, with a deadline: move off CocoaPods to the new Expo SDK built on EAS, and a
   Mac that can run Xcode 27, before Apple requires it (expected around April 2027; section 1).
 
