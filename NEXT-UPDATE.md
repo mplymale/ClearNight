@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 2:00 PM: version 1.1.0 (37). Everything on the list is built, it compiles and runs on Mike's phone, and the widget works there. Launch alerts are live on the server. Nothing is uploaded to Apple. **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 2:15 PM: version 1.1.0 (37). Everything on the list is built, it compiles and runs on Mike's phone, and the widget works there. Launch alerts are live on the server. Nothing is uploaded to Apple. **Start with "Where we are" just below.**_
 
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
@@ -46,9 +46,14 @@ Claude:
        from Cape Canaveral, about 10 mi to the N. Launch times often change. We will alert you
        again shortly before." and "Falcon 9 launches in about 45 min / May be visible (partly
        cloudy) from Cape Canaveral. Look N at 6:00 PM. Clouds 58%. Launch times can change at
-       the last minute." **Still unproven: the actual delivery to the phone and the tap opening
-       Tonight.** Either wait for the next confirmed Florida launch, or send Mike one made-up
-       alert on purpose (needs his OK).
+       the last minute." **Delivery proven, Dec 5, 2:09 PM (Mike: "ok send the test alert").** One real
+       send through the live function with a made-up launch labelled TEST: planned 1, sent 1,
+       accepted by the push service. Mike, 2:09-2:10 PM: "ok got it" and "when clicked it went
+       to cape canaveral page". It read: "TEST Falcon 9 launch tonight at 8:45 PM / Likely
+       visible from Cape Canaveral, about 10 mi to the N. Launch times often change. We will
+       alert you again shortly before." The made-up launch and its sent-log row were removed
+       right after, so no second alert will follow. [ ] Confirm with Mike WHICH tab it opened
+       on: it should be Tonight (where Rocket Launches is), with Cape Canaveral selected.
 6. [ ] Clean up test files and the test alert rows; decide on the uncommitted AGENTS.md edit.
 7. [ ] Checks: Supabase bandwidth allowance for map tiles; Open-Meteo's terms for a paid app
        with ads; PostHog country split.
