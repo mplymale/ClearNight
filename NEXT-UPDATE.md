@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 5:40 PM: version 1.1.0 (37). Built, runs on Mike's phone, and Mike reports everything he tried works. Launch alerts are live and proven on his phone. Nothing is uploaded to Apple. Next: Mike archives and uploads to TestFlight (step 8). **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 5:45 PM: version 1.1.0 (37). Built, runs on Mike's phone, and Mike reports everything he tried works. Launch alerts are live and proven on his phone. Nothing is uploaded to Apple. Next: Mike archives and uploads to TestFlight (step 8). **Start with "Where we are" just below.**_
 
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
@@ -90,6 +90,41 @@ Release (Mike uploads; Claude does not):
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
 11. [ ] App Store "What's New" text and new screenshots, submit for review, then merge
         `release-next` into `main`.
+        **Draft "What's New" text, Dec 5, 5:35 PM (Mike asked; not yet approved):**
+
+        ClearNight 1.1 is the biggest update yet.
+
+        NEW: TONIGHT
+        One page for everything worth looking up for tonight: meteor showers with their peak
+        night, International Space Station and Tiangong passes, aurora chances for your spot,
+        and rocket launches with an estimate of whether you can see them from where you are.
+
+        NEW: DARK SKY MAP
+        A worldwide light pollution map. Tap anywhere to see how dark the sky is, find a
+        better spot nearby, and save it.
+
+        NEW: HOME SCREEN WIDGET
+        Tonight's score for the spot you choose, right on your home screen.
+
+        NEW ALERTS (Premium)
+        Get a heads-up 10 minutes before a space station pass, at dark when aurora is
+        possible, and before rocket launches you can see. Launch times change often, so we
+        check the schedule around the clock and send the latest.
+
+        ALSO NEW
+        - Share tonight's forecast as an image.
+        - Pick what you care about in the new Interests tab.
+        - A tab bar to move between Forecast, Tonight, Map and Interests, with night vision
+          one tap away.
+
+        FIXED
+        - Swiping between your spots is smooth and reliable.
+        - Turning Push notifications off in Settings now stops every alert.
+        - Light pollution ratings for saved spots are now measured, not estimated.
+
+        Screenshots to capture (suggested order): Tonight with a launch or ISS pass showing,
+        the Dark Sky Map zoomed on a region, Forecast with a high score, the widget on a
+        home screen, Interests.
 
 **After 1.1.0 is live**
 
