@@ -123,6 +123,7 @@ Release (Mike uploads; Claude does not):
       in the hour-by-hour card; "just match the top padding". FIXED 6:20 PM: the line had 22 pt
       of extra space left over from the old drawer; removed, so bottom = top (14 pt), also on
       nights with no best window. Type-check clean. Needs a new Run to see it.
+    - Mike, 6:19 PM, about the iPhone after the iPad change: "everything else looks good".
 8b. [ ] iPad screenshots for the App Store (App Store Connect asks for 13-inch iPad
        screenshots once the build supports iPad), same five screens as the iPhone set.
 8. [ ] Archive in Xcode with test ads off, upload to TestFlight.
