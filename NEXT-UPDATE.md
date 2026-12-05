@@ -107,8 +107,17 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
 **Dark sky map data licensing (checked Dec 4):** Falchi 2016 world atlas = CC BY-NC (no commercial
 use without permission). Lorenz 2024 atlas (djlorenz.github.io) = no license stated; needs his
 permission (dlorenz@wisc.edu). NASA Black Marble VIIRS = free/open but it's light at the source,
-not skyglow: needs our own skyglow model + tile pipeline + hosting. Decision for Mike: ask Lorenz
-for a commercial license (fastest), or build from Black Marble (more work, fully ours).
+not skyglow: needs our own skyglow model + tile pipeline + hosting.
+**Decision (Mike, Dec 4, 8:41 PM): build and own the layer ourselves; do not license Lorenz's.**
+Plan: (1) NASA Black Marble annual night-lights composite (needs a free NASA Earthdata login to
+download: Mike's step); (2) spread each light outward with a distance fall-off to model skyglow;
+(3) calibrate to Bortle against the 252 dark sky places in the app; (4) cut raster tiles
+(PMTiles) and host on Supabase storage or similar; (5) add as a layer on the Map tab and use the
+same data for every spot's Bortle number (replaces bortleEstimate.ts's city list). North America
+first. Estimate: 1-2 working sessions. Expected accuracy: within about one Bortle class of the
+published atlases (no terrain/atmosphere modelling at first). Not started. Open: hold this
+release for it, or ship the map as built and add the layer in a follow-up (Claude recommends
+the follow-up).
 
 **Tested twice (Dec 4 night):** type-check + iOS bundle after every item; engine tests re-run on
 the repo files (12/12 meteor dates; stations vs Skyfield at 3 latitudes; aurora; launches);
