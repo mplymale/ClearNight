@@ -29,7 +29,7 @@ const ITEMS: { Icon: IconComp; title: string; body: string }[] = [
   { Icon: MeteorGlyph, title: 'Meteor shower peaks', body: 'Countdown to the peak, how bright the Moon will be, and alerts only near the peak.' },
   { Icon: SatelliteIcon, title: 'Space stations and launches', body: 'ISS and Tiangong passes with a heads-up 10 minutes before, plus rocket launches near you and whether you can see them.' },
   { Icon: AuroraIcon, title: 'Aurora', body: 'NOAA’s Kp forecast for your spots, and what it takes to see it from there.' },
-  { Icon: MapTabIcon, title: 'Dark sky map', body: 'Certified dark sky places and a Bortle estimate anywhere you tap. Save a spot in one tap.' },
+  { Icon: MapTabIcon, title: 'Dark sky map', body: 'A worldwide light pollution map, built by ClearNight. Tap anywhere for its measured Bortle class, and save a spot in one tap. Your spots now use measured sky brightness too.' },
   { Icon: InterestsTabIcon, title: 'Interests', body: 'Change what you chase anytime. Aurora and satellites are on for you; turn them off there.' },
   { Icon: NightVisionIcon, title: 'Night vision, one tap', body: 'The red button in the tab bar keeps your eyes dark-adapted.' },
 ];

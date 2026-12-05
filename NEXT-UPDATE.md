@@ -165,11 +165,14 @@ values, What's-new copy as drafted (add a sky-glow line), share card + widget in
   re-rated from the data (98 by +1, 46 by +2, 20 by +3 or more, 7 darker); ten now read Bortle
   6-8 because they are club sites in or near towns (e.g. Houge Park, Texas Astronomical Society).
   About screen has a data credits card. Tested end to end against a local copy of the files.
-- **BLOCKED on upload:** the public bucket `skyglow` exists and is empty. Claude's attempt to add
-  a temporary anonymous-upload rule was refused by the safety system, so the 5,108 tiles
-  (`tiles/z/x/y.png`) and 1,021 lookup blocks (`cells/r_c.bin`), ~190 MB, still need uploading
-  by Mike (Supabase dashboard drag-and-drop) or by another route he approves. Files are in
-  Claude's cloud workspace (/home/claude/lp/out).
+- **Upload DONE (Dec 4, 9:30 PM):** Mike explicitly approved a temporary anonymous-upload rule
+  on the `skyglow` bucket. 6,129 files (5,108 tiles + 1,021 lookup blocks, 186 MB) uploaded; the
+  rule was dropped right after (0 storage policies left; a test upload is now refused; file
+  count matches exactly). Public reads verified, and the web build of the app was checked against
+  the live Supabase files (layer draws; tap card and spot Bortle use real values). iOS bundle
+  contains the Supabase URL. To refresh the data later: rerun tools/skyglow, then re-upload
+  (needs Mike's approval again, or a dashboard upload). What's-new copy mentions the map layer.
+  Watch: Supabase free plan egress if map use grows (files are cacheable for a year).
 - `send-alerts` deploy: explained to Mike, waiting for his yes.
 - Share card + widget: approved, not started. Widget is the riskiest item (Swift code and a new
   native target that Claude cannot compile or test without Mike's Xcode).
