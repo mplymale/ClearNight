@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 2:15 PM: version 1.1.0 (37). Everything on the list is built, it compiles and runs on Mike's phone, and the widget works there. Launch alerts are live on the server. Nothing is uploaded to Apple. **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 5:10 PM: version 1.1.0 (37). Everything on the list is built, it compiles and runs on Mike's phone, and the widget works there. Launch alerts are live on the server. Nothing is uploaded to Apple. **Start with "Where we are" just below.**_
 
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
@@ -52,10 +52,11 @@ Claude:
        to cape canaveral page". It read: "TEST Falcon 9 launch tonight at 8:45 PM / Likely
        visible from Cape Canaveral, about 10 mi to the N. Launch times often change. We will
        alert you again shortly before." The made-up launch and its sent-log row were removed
-       right after, so no second alert will follow. [ ] Which tab it opened on is NOT confirmed (Mike, 2:13 PM:
-       "yes I believe it was tonight. I forgot now"); it should be Tonight with Cape Canaveral
-       selected. Re-check with a second test alert if Mike wants. The real launch schedule was
-       back in place at the 2:15 PM run (9 launches, no test entries).
+       right after, so no second alert will follow. **Tab confirmed, Dec 5, 5:06 PM:** a second TEST alert was sent at Mike's request
+       (planned 1, sent 1) and he reported "ok yes it went to the tonight tab". Test launch and
+       its sent-log row removed again; the live job reloads the real schedule on its next run.
+       **Launch alerts are now proven end to end on a real phone:** turn on, server decision,
+       wording, delivery, tap opens Tonight on that spot.
 6. [ ] Clean up test files and the test alert rows; decide on the uncommitted AGENTS.md edit.
 7. [ ] Checks: Supabase bandwidth allowance for map tiles; Open-Meteo's terms for a paid app
        with ads; PostHog country split.
