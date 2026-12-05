@@ -1,5 +1,6 @@
 import React from 'react';
 import { targetKey } from '../src/services/targetKeys';
+import { meteorInfo, meteorSummary } from '../src/services/meteorShowers';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -197,7 +198,8 @@ export default function TonightsSkyScreen() {
                 const starred = favorites.has(favKey);
                 const qColors = nightVision ? QUALITY_COLOR_NV : QUALITY_COLOR;
                 const qColor = qColors[obj.quality] ?? textDim;
-                const subLine = [obj.type, obj.con].filter(Boolean).join(' · ');
+                const shower = meteorInfo(obj);
+                const subLine = shower ? meteorSummary(shower) : [obj.type, obj.con].filter(Boolean).join(' · ');
 
                 return (
                   <TouchableOpacity

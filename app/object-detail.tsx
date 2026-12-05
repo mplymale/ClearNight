@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { targetKey } from '../src/services/targetKeys';
+import { meteorInfo, peakPhrase } from '../src/services/meteorShowers';
 import {
   ScrollView,
   StyleSheet,
@@ -280,6 +281,7 @@ export default function ObjectDetailScreen() {
   const altCurve = obj.altCurve;
   const mag = isPrime ? '—' : String((obj as typeof loc.objects[0]).mag);
   const size = isPrime ? '—' : (obj as typeof loc.objects[0]).size;
+  const shower = isPrime ? null : meteorInfo(obj as typeof loc.objects[0]);
   const dirLabel = isPrime ? (obj as typeof loc.prime).dir : (obj as typeof loc.objects[0]).dirLabel;
   const dirDeg = isPrime ? (obj as typeof loc.prime).dirDeg : (obj as typeof loc.objects[0]).dirDeg;
   const qualityWord = isPrime ? v.label : (obj as typeof loc.objects[0]).quality;
@@ -363,8 +365,16 @@ export default function ObjectDetailScreen() {
           {([
             { label: 'PEAK ALTITUDE', value: `${peakAlt}°`, sub: `at ${fmt(peakTime)}` },
             { label: 'TRANSIT', value: fmt(transit.split(' ')[0]), sub: transit.split(' ').slice(1).join(' ') },
-            { label: 'MAGNITUDE', value: mag },
-            { label: 'APPARENT SIZE', value: size },
+            ...(shower
+              ? [
+                  // A shower has no meaningful magnitude or size; show its peak instead.
+                  { label: 'PEAK NIGHT', value: peakPhrase(shower.nightsToPeak).replace(/^Peak /, ''), sub: `${shower.peakNight.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · up to ${shower.shower.zhr}/hr` },
+                  { label: 'MOON AT PEAK', value: `${shower.moonPctAtPeak}%`, sub: shower.moonPctAtPeak >= 60 ? 'Washes out fainter meteors' : 'Little moonlight' },
+                ]
+              : [
+                  { label: 'MAGNITUDE', value: mag },
+                  { label: 'APPARENT SIZE', value: size },
+                ]),
           ] as { label: string; value: string; sub?: string }[]).map((props) => (
             <View key={props.label} style={[styles.statCard, nightVision && { borderColor: NV_BORDER, backgroundColor: NV_CARD }]}>
               <Text style={[styles.statLabel, { color: textFaint }]}>{props.label}</Text>

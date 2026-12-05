@@ -73,7 +73,7 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
 - **"What's new" modal (Mike, Dec 4, 7:07 PM):** on first launch of the new version only, after the
   intro animation, a modal over the page introducing everything new, with an explicit close
   button; seen once. Build last (content = the finished features); show Mike a draft first.
-- [ ] Meteor showers (peak, Moon, countdown)  - [ ] Satellites (ISS)
+- [x] Meteor showers (peak, Moon, countdown; alerts only on peak night ±1) — `src/services/meteorShowers.ts`  - [ ] Satellites (ISS)
   - [ ] Aurora  - [ ] Rocket launches  - [ ] Onboarding 2x3 grid  - [ ] Tab bar + Tonight + Interests tabs
 - [ ] Dark sky map (license check first)
 - [ ] Share card, home screen widget: need a new native library / native target, which needs

@@ -6,6 +6,7 @@ import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
 import { useLocations } from './LocationsContext';
 import { isLegacyRef, parseTargetKey, resolveObjectIndex, targetKey } from '../services/targetKeys';
+import { isNearPeak, meteorInfo } from '../services/meteorShowers';
 import { usePreferences } from './PreferencesContext';
 
 const STORAGE_KEY = 'clearnight:alerts';
@@ -353,6 +354,10 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
             : (obj as typeof loc.objects[0]).window;
           const windowStart = windowLabel ? parseWindowStartDate(windowLabel, dayBase) : null;
           if (!windowStart) continue;
+          // Meteor showers are active for weeks; alert only on the peak night
+          // and the night either side, not every clear night of the window.
+          const shower = type === 'object' ? meteorInfo(obj as typeof loc.objects[0]) : null;
+          if (shower && !isNearPeak(shower, i)) continue;
 
           if (timing === 'dayBefore') {
             fireDate = new Date(dayBase.getTime() - 86400000);
@@ -382,12 +387,21 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
             }
           }
           const targetVerdict = loc.days[i].verdict.toUpperCase();
-          title = timing === 'dayBefore'
-            ? `${rec.label} is up tomorrow night`
-            : `${rec.label} window is open now`;
-          body = timing === 'dayBefore'
-            ? `${targetVerdict} conditions tomorrow — score ${loc.days[i].score}. Good night for ${rec.label}.`
-            : `${targetVerdict} skies — score ${loc.days[i].score}. ${rec.label} is visible now.`;
+          if (shower) {
+            // Phrase relative to the night the alert is about (day i).
+            const n = shower.nightsToPeak - i;
+            title = timing === 'dayBefore'
+              ? `${shower.shower.name} ${n === 0 ? 'peak tomorrow night' : 'near peak tomorrow night'}`
+              : `${shower.shower.name} ${n === 0 ? 'peak tonight' : 'near peak tonight'}`;
+            body = `${targetVerdict} skies, score ${loc.days[i].score}. Up to ${shower.shower.zhr} meteors an hour at the peak under dark skies${shower.moonPctAtPeak >= 60 ? '; a bright Moon will hide the fainter ones' : ''}.`;
+          } else {
+            title = timing === 'dayBefore'
+              ? `${rec.label} is up tomorrow night`
+              : `${rec.label} window is open now`;
+            body = timing === 'dayBefore'
+              ? `${targetVerdict} conditions tomorrow — score ${loc.days[i].score}. Good night for ${rec.label}.`
+              : `${targetVerdict} skies — score ${loc.days[i].score}. ${rec.label} is visible now.`;
+          }
           navData = {
             kind: 'target',
             locationName: loc.name,
