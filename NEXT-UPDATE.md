@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 1:45 PM: version 1.1.0 (37). Everything on the list is built, it compiles and runs on Mike's phone, and the widget works there. Launch alerts are live on the server. Nothing is uploaded to Apple. **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 2:00 PM: version 1.1.0 (37). Everything on the list is built, it compiles and runs on Mike's phone, and the widget works there. Launch alerts are live on the server. Nothing is uploaded to Apple. **Start with "Where we are" just below.**_
 
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
@@ -14,7 +14,10 @@ Mike, on the Mac and phone:
        chatter from iOS, not build errors. One is worth knowing: Apple's "UIScene life cycle is
        now required with the latest SDKs" notice, which is the same April 2027 deadline as the
        Expo upgrade in "After 1.1.0 is live"; it does not block this release.
-2. [ ] Walk through on the phone (full checklist in section A below, plus these new ones):
+2. [ ] Walk through on the phone (full checklist in section A below, plus these new ones).
+       **Mike, 1:53 PM: "ok i tried all", no results given yet; Claude asked what he saw.** What
+       the server shows: launch alert on at Cape Canaveral; push is on; his Acworth location
+       alert has 1 notification scheduled (consistent with switching push off and back on).
    - Tonight: the "Alert me..." links under Aurora, Satellites and Rocket Launches; set each.
    - Launch alerts end to end: add a temporary spot near Cape Canaveral (for example
      Titusville, FL) and turn launch alerts on there. Georgia is too far for most Florida
@@ -32,8 +35,20 @@ Mike, on the Mac and phone:
 Claude:
 3. [ ] Fix whatever steps 1-2 turn up (widget compile errors are the likely ones).
 4. [ ] Go through every control in Settings and confirm it does what its label says.
-5. [ ] Once Mike's Florida launch alert exists: server dry run with a simulated time so the
-       whole path (his spot, clouds, wording) is seen working on Supabase, not only locally.
+5. [x] Server dry run through the whole path, **done Dec 5, 1:55 PM.** Mike turned launch
+       alerts on at a new spot "Cape Canaveral" (1:53 PM: "ok i tried all"); the server has it
+       with his time zone, quiet hours 11 PM-7 AM and one phone. No real Florida launch is
+       confirmed right now, so a made-up one was put in the stored schedule for under a minute,
+       dry runs only, timed so the live 15-minute job could not send it; then removed (stored
+       schedule emptied and marked stale so the next run refetches; 0 rows in the sent log).
+       Results on Supabase: with 98% cloud forecast it correctly planned nothing; with 58% it
+       planned both alerts: "Falcon 9 launch tonight at 6:00 PM / May be visible (partly cloudy)
+       from Cape Canaveral, about 10 mi to the N. Launch times often change. We will alert you
+       again shortly before." and "Falcon 9 launches in about 45 min / May be visible (partly
+       cloudy) from Cape Canaveral. Look N at 6:00 PM. Clouds 58%. Launch times can change at
+       the last minute." **Still unproven: the actual delivery to the phone and the tap opening
+       Tonight.** Either wait for the next confirmed Florida launch, or send Mike one made-up
+       alert on purpose (needs his OK).
 6. [ ] Clean up test files and the test alert rows; decide on the uncommitted AGENTS.md edit.
 7. [ ] Checks: Supabase bandwidth allowance for map tiles; Open-Meteo's terms for a paid app
        with ads; PostHog country split.
