@@ -1,3 +1,4 @@
+import type { StationPasses } from '../services/satellites';
 import { VerdictKey, verdictFromScore } from '../constants/verdicts';
 
 export interface NightWindow {
@@ -53,7 +54,7 @@ export interface SkyObject {
   raHours?: number;
   decDeg?: number;
   // Which onboarding interest this object matches, for auto-favoriting.
-  category?: 'deep' | 'planets' | 'meteors';
+  category?: 'deep' | 'planets' | 'meteors' | 'satellites' | 'aurora' | 'launches';
 }
 
 export interface PrimeTarget {
@@ -82,6 +83,9 @@ export interface Location {
   days: DayForecast[];
   prime: PrimeTarget;
   objects: SkyObject[];
+  // Visible space station passes for the forecast nights (absent until the
+  // first refresh on 1.0.7+, or when orbital data couldn't be fetched).
+  satellites?: StationPasses[];
 }
 
 const SEEING_WORD: Record<number, string> = { 5: 'Excellent', 4: 'Good', 3: 'Fair', 2: 'Poor', 1: 'Bad' };

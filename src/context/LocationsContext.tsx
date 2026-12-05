@@ -159,9 +159,9 @@ export function LocationsProvider({ children }: { children: React.ReactNode }) {
   const refreshFromApis = useCallback((loc: Location): Promise<void> => {
     setRefreshingNames(prev => new Set([...prev, loc.name]));
     return buildRealForecast(loc.latitude, loc.longitude, loc.bortle)
-      .then(({ days, dusk, dawn, prime, objects }) => {
+      .then(({ days, dusk, dawn, prime, objects, satellites }) => {
         setLocations(prev =>
-          prev.map(l => (l.name === loc.name ? { ...l, days, dusk, dawn, prime, objects } : l))
+          prev.map(l => (l.name === loc.name ? { ...l, days, dusk, dawn, prime, objects, satellites } : l))
         );
       })
       .catch(() => {

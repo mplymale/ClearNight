@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { targetKey } from '../src/services/targetKeys';
 import { meteorInfo, peakPhrase } from '../src/services/meteorShowers';
+import { bestPass, brightnessWord, compass, isPassClear, passWindowLabel } from '../src/services/satellites';
 import {
   ScrollView,
   StyleSheet,
@@ -273,7 +274,7 @@ export default function ObjectDetailScreen() {
 
   // Build detail fields from either prime or sky object
   const name = obj.name;
-  const sub = isPrime ? (obj as typeof loc.prime).sub : `${(obj as typeof loc.objects[0]).type} · ${(obj as typeof loc.objects[0]).con}`;
+  const sub = isPrime ? (obj as typeof loc.prime).sub : [(obj as typeof loc.objects[0]).type, (obj as typeof loc.objects[0]).con].filter(Boolean).join(' · ');
   const window_ = isPrime ? (obj as typeof loc.prime).visible : (obj as typeof loc.objects[0]).window;
   const peakAlt = obj.peakAlt;
   const peakTime = obj.peakTime;
@@ -282,6 +283,12 @@ export default function ObjectDetailScreen() {
   const mag = isPrime ? '—' : String((obj as typeof loc.objects[0]).mag);
   const size = isPrime ? '—' : (obj as typeof loc.objects[0]).size;
   const shower = isPrime ? null : meteorInfo(obj as typeof loc.objects[0]);
+  // Space stations: passes change every night, so the week strip shows each
+  // night's own best pass rather than recomputing from fixed sky coordinates.
+  const stationPasses = !isPrime && (obj as typeof loc.objects[0]).category === 'satellites'
+    ? (loc.satellites?.find((s) => s.name === obj.name)?.passes ?? [])
+    : null;
+  const stationTonight = stationPasses ? bestPass(stationPasses.filter((p) => p.night === 0 && isPassClear(p))) : undefined;
   const dirLabel = isPrime ? (obj as typeof loc.prime).dir : (obj as typeof loc.objects[0]).dirLabel;
   const dirDeg = isPrime ? (obj as typeof loc.prime).dirDeg : (obj as typeof loc.objects[0]).dirDeg;
   const qualityWord = isPrime ? v.label : (obj as typeof loc.objects[0]).quality;
@@ -341,7 +348,10 @@ export default function ObjectDetailScreen() {
           const objDec = isPrime ? (obj as typeof loc.prime).decDeg : (obj as typeof loc.objects[0]).decDeg;
 
           let displayWindow: string;
-          if (selectedDayIdx === 0) {
+          if (stationPasses) {
+            const nightPass = bestPass(stationPasses.filter((p) => p.night === selectedDayIdx && isPassClear(p)));
+            displayWindow = nightPass ? fmt(passWindowLabel(nightPass)) : 'No visible pass';
+          } else if (selectedDayIdx === 0) {
             displayWindow = fmt(window_);
           } else if (objRa !== undefined && objDec !== undefined && selDay.duskMs && selDay.dawnMs) {
             const computed = computeObjectWindow(objRa, objDec, loc.latitude, loc.longitude, selDay.duskMs, selDay.dawnMs);
@@ -365,7 +375,12 @@ export default function ObjectDetailScreen() {
           {([
             { label: 'PEAK ALTITUDE', value: `${peakAlt}°`, sub: `at ${fmt(peakTime)}` },
             { label: 'TRANSIT', value: fmt(transit.split(' ')[0]), sub: transit.split(' ').slice(1).join(' ') },
-            ...(shower
+            ...(stationTonight
+              ? [
+                  { label: 'BRIGHTNESS', value: `${stationTonight.mag > 0 ? '+' : ''}${stationTonight.mag}`, sub: brightnessWord(stationTonight.mag) },
+                  { label: 'PATH', value: `${compass(stationTonight.startAz)} → ${compass(stationTonight.endAz)}`, sub: `About ${Math.max(1, Math.round((stationTonight.endMs - stationTonight.startMs) / 60000))} min overhead` },
+                ]
+              : shower
               ? [
                   // A shower has no meaningful magnitude or size; show its peak instead.
                   { label: 'PEAK NIGHT', value: peakPhrase(shower.nightsToPeak).replace(/^Peak /, ''), sub: `${shower.peakNight.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · up to ${shower.shower.zhr}/hr` },

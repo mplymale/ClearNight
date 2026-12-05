@@ -1,6 +1,7 @@
 import React from 'react';
 import { targetKey } from '../src/services/targetKeys';
 import { meteorInfo, meteorSummary } from '../src/services/meteorShowers';
+import { bestPass, brightnessWord, clock, isPassClear, passSummary } from '../src/services/satellites';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -88,9 +89,19 @@ export default function TonightsSkyScreen() {
     deep: 'Deep Sky',
     planets: 'Planets',
     meteors: 'Meteor Showers',
+    satellites: 'Satellites & Launches',
   };
 
-  const categoryOrder = ['milkyway', 'deep', 'planets', 'meteors'];
+  const categoryOrder = ['milkyway', 'deep', 'planets', 'meteors', 'satellites'];
+
+  // Next clear, visible station pass after tonight, for the section's
+  // "next up" line when nothing passes over tonight.
+  const nextStationPass = (() => {
+    const upcoming = (loc.satellites ?? []).flatMap((s) =>
+      s.passes.filter((p) => p.night > 0 && isPassClear(p)).map((p) => ({ name: s.name, p })));
+    upcoming.sort((a, b) => a.p.startMs - b.p.startMs);
+    return upcoming[0];
+  })();
 
   const primeKey = `${idx}-prime-prime`;
   const primeStarred = favorites.has(primeKey);
@@ -156,7 +167,14 @@ export default function TonightsSkyScreen() {
           const items = grouped[cat];
           const isMeteors = cat === 'meteors';
 
-          if (!items?.length && !isMeteors && cat !== 'deep' && cat !== 'planets') return null;
+          if (cat === 'satellites') {
+            const stationLabel = nextStationPass
+              ? `Next: ${nextStationPass.name} ${loc.days[nextStationPass.p.night]?.day ?? ''} at ${fmt(clock(nextStationPass.p.startMs))}, ${nextStationPass.p.maxAlt}° high, ${brightnessWord(nextStationPass.p.mag).toLowerCase()}`
+              : (loc.satellites ? 'No visible space station passes in the next 6 nights.' : undefined);
+            if (!items?.length && !stationLabel) return null;
+          }
+
+          if (!items?.length && !isMeteors && cat !== 'deep' && cat !== 'planets' && cat !== 'satellites') return null;
 
           const ZERO_STATE_COPY: Record<string, string> = {
             deep: 'No deep-sky objects clear of the horizon tonight.',
@@ -167,7 +185,16 @@ export default function TonightsSkyScreen() {
             <View key={cat} style={styles.section}>
               <Text style={[styles.sectionHeader, { color: textFaint }]}>{CATEGORY_LABELS[cat] ?? cat}</Text>
 
-              {(!items?.length && (isMeteors || cat === 'deep' || cat === 'planets')) ? (() => {
+              {(!items?.length && cat === 'satellites') ? (
+                <View style={[styles.zeroStateCard, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+                  <Text style={[styles.zeroStateTitle, { color: textDim }]}>No bright station passes tonight</Text>
+                  <Text style={[styles.zeroStateSub, { color: textFaint }]}>
+                    {nextStationPass
+                      ? `Next: ${nextStationPass.name} ${loc.days[nextStationPass.p.night]?.day ?? ''} at ${fmt(clock(nextStationPass.p.startMs))}, ${nextStationPass.p.maxAlt}° high, ${brightnessWord(nextStationPass.p.mag).toLowerCase()}`
+                      : 'No visible space station passes in the next 6 nights.'}
+                  </Text>
+                </View>
+              ) : (!items?.length && (isMeteors || cat === 'deep' || cat === 'planets')) ? (() => {
                 const next = nextMeteorShower();
                 let nextLabel = 'Check back during peak seasons.';
                 if (next) {
@@ -199,7 +226,15 @@ export default function TonightsSkyScreen() {
                 const qColors = nightVision ? QUALITY_COLOR_NV : QUALITY_COLOR;
                 const qColor = qColors[obj.quality] ?? textDim;
                 const shower = meteorInfo(obj);
-                const subLine = shower ? meteorSummary(shower) : [obj.type, obj.con].filter(Boolean).join(' · ');
+                const stationPasses = obj.category === 'satellites'
+                  ? (loc.satellites?.find((s) => s.name === obj.name)?.passes ?? []).filter((p) => p.night === 0 && isPassClear(p))
+                  : [];
+                const stationPass = bestPass(stationPasses);
+                const subLine = shower
+                  ? meteorSummary(shower)
+                  : stationPass
+                  ? passSummary(stationPass) + (stationPasses.length > 1 ? ` · +${stationPasses.length - 1} more tonight` : '')
+                  : [obj.type, obj.con].filter(Boolean).join(' · ');
 
                 return (
                   <TouchableOpacity

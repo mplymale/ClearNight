@@ -6,6 +6,8 @@ import { getNightBounds, getMoonIlluminationPct, getMoonPhaseName } from './moon
 import { computeScore, findBestWindow, HourPoint } from './scoreEngine';
 import { formatClockShort, formatHourWord, formatWindowLabel, formatDuration } from './timeFormat';
 import { computeTonightsSky } from './skyObjects';
+import { STATIONS, StationPasses, bestPass, findPasses, isPassClear, stationToSkyObject } from './satellites';
+import { getStationTles } from './stationTles';
 
 const SEEING_WORD: Record<number, string> = { 5: 'Excellent', 4: 'Good', 3: 'Fair', 2: 'Poor', 1: 'Bad' };
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -18,6 +20,7 @@ export interface RealForecastResult {
   dawn: string; // tonight's dawn
   prime: PrimeTarget;
   objects: SkyObject[];
+  satellites: StationPasses[];
 }
 
 export async function buildRealForecast(lat: number, lon: number, bortle: number): Promise<RealForecastResult> {
@@ -136,5 +139,39 @@ export async function buildRealForecast(lat: number, lon: number, bortle: number
 
   const sky = computeTonightsSky(lat, lon, bortle, tonightDuskMs, tonightDawnMs);
 
-  return { days, dusk: tonightDusk, dawn: tonightDawn, prime: sky.prime, objects: sky.objects };
+  // Space station passes over the same nights. Optional extra: if the orbital
+  // data can't be fetched, the forecast still loads without them.
+  const satellites = await computeStationPasses(lat, lon, days, cloud).catch(() => [] as StationPasses[]);
+  const stationObjects: SkyObject[] = [];
+  for (const station of satellites) {
+    const tonightPass = bestPass(station.passes.filter((p) => p.night === 0 && isPassClear(p)));
+    if (tonightPass) stationObjects.push(stationToSkyObject(station, tonightPass));
+  }
+
+  return {
+    days, dusk: tonightDusk, dawn: tonightDawn, prime: sky.prime,
+    objects: [...sky.objects, ...stationObjects],
+    satellites,
+  };
+}
+
+// Night i runs from 6 h before its dusk to 6 h after its dawn: about noon to
+// noon, so every visible pass (they happen in twilight and darkness) lands
+// in exactly one night.
+async function computeStationPasses(lat: number, lon: number, days: DayForecast[], cloud: CloudSeries): Promise<StationPasses[]> {
+  const tles = await getStationTles();
+  if (tles.length === 0) return [];
+  const SIX_H = 6 * 3600000;
+  const spans = days.map((d) => ({ from: d.duskMs - SIX_H, to: d.dawnMs + SIX_H }));
+  const nightOf = (ms: number) => spans.findIndex((s) => ms >= s.from && ms < s.to);
+  const from = Math.max(Date.now(), spans[0].from);
+  const to = spans[spans.length - 1].to;
+  if (!(to > from)) return [];
+  return STATIONS.flatMap((def) => {
+    const tle = tles.find((t) => t.norad === def.norad);
+    if (!tle) return [];
+    const passes = findPasses(def, tle, lat, lon, from, to, nightOf)
+      .map((p) => ({ ...p, cloud: Math.round(cloudAt(cloud, p.peakMs)) }));
+    return [{ name: def.name, full: def.full, passes }];
+  });
 }

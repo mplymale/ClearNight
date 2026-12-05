@@ -7,6 +7,11 @@ import { supabase } from '../lib/supabase';
 import { useLocations } from './LocationsContext';
 import { isLegacyRef, parseTargetKey, resolveObjectIndex, targetKey } from '../services/targetKeys';
 import { isNearPeak, meteorInfo, showerAlertNights } from '../services/meteorShowers';
+import { brightnessWord, clock, compass, isPassClear, isStationName } from '../services/satellites';
+
+// Space station passes are a few minutes long, so the alert comes this far
+// ahead of the pass, not at the start of a night-long window.
+const STATION_LEAD_MS = 10 * 60000;
 import { usePreferences } from './PreferencesContext';
 
 const STORAGE_KEY = 'clearnight:alerts';
@@ -78,7 +83,9 @@ async function syncAlertsToSupabase(alerts: Record<string, AlertRecord>) {
     // Targets that only qualify on some nights (meteor showers: peak ±1)
     // tell the server which nights, so its backup push doesn't fire on
     // the others. Recomputed on every sync, so it never goes stale.
-    const nights = data.alertType === 'target' ? showerAlertNights(data.label) : null;
+    // Station passes are only known a few days ahead and are minutes long, so
+    // the server can't time them: an empty list turns its backup push off.
+    const nights = data.alertType !== 'target' ? null : isStationName(data.label) ? [] : showerAlertNights(data.label);
     return {
       user_id: userId,
       key,
@@ -349,6 +356,49 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
             ? `Tomorrow night is looking ${verdict} — score ${loc.days[i].score}. Plan your session.`
             : `Score ${loc.days[i].score} tonight at ${loc.name}. Time to head out.`;
           navData = { kind: 'location', locationName: loc.name };
+        } else if (targetMatch && targetMatch[2] === 'object' && isStationName(rec.label)) {
+          // Each night has its own passes (or none), so this doesn't use
+          // tonight's target row the way fixed-sky targets do below.
+          const station = loc.satellites?.find((s) => s.name === rec.label);
+          const rightNow = Date.now();
+          const pass = (station?.passes ?? [])
+            .filter((p) => p.night === i && isPassClear(p) && p.endMs > rightNow)
+            .sort((a, b) => a.startMs - b.startMs)[0];
+          if (!pass) continue;
+
+          if (timing === 'dayBefore') {
+            fireDate = new Date(dayBase.getTime() - 86400000);
+            fireDate.setHours(18, 0, 0, 0);
+          } else if (pass.startMs - STATION_LEAD_MS <= rightNow) {
+            // Lead time already passed but the pass hasn't ended: notify now,
+            // once (same guards as the window-already-open case below).
+            const existing = existingByDay.get(i);
+            if (existing) {
+              fireDate = new Date(existing.fireDateMs);
+            } else if (alreadyFiredToday) {
+              fireDate = new Date(0);
+            } else {
+              fireDate = new Date(rightNow + 2000);
+              firedTodayRef.current[key] = todayStr;
+              dateUpdates[key] = todayStr;
+            }
+          } else {
+            fireDate = new Date(pass.startMs - STATION_LEAD_MS);
+          }
+          const look = `Look ${compass(pass.startAz)}; it climbs to ${pass.maxAlt}° and heads ${compass(pass.endAz)}.`;
+          const clouds = pass.cloud != null ? ` Clouds ${pass.cloud}%.` : '';
+          title = timing === 'dayBefore'
+            ? `${rec.label} passes over tomorrow at ${clock(pass.startMs)}`
+            : `${rec.label} passes over at ${clock(pass.startMs)}`;
+          body = `${brightnessWord(pass.mag)} pass. ${look}${clouds}`;
+          const stationIdx = resolveObjectIndex(loc, targetMatch[3]);
+          navData = {
+            kind: 'target',
+            locationName: loc.name,
+            targetType: 'object',
+            objIndex: stationIdx >= 0 ? stationIdx : undefined,
+            objectName: rec.label,
+          };
         } else if (targetMatch) {
           const type = targetMatch[2] as 'prime' | 'object';
           // Name ref (or a not-yet-migrated legacy index) -> tonight's index.
