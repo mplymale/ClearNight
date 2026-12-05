@@ -24,6 +24,9 @@ import { useAuth } from '../../src/context/AuthContext';
 
 const MAPLIBRE = 'https://unpkg.com/maplibre-gl@5.24.1/dist';
 const STYLE = 'https://tiles.openfreemap.org/styles/dark';
+// ClearNight's own sky-glow layer (tools/skyglow): 512px PNG tiles, z0-7, as
+// ".../{z}/{x}/{y}.png". Unset = the map shows without the layer.
+const SKYGLOW_TILES = process.env.EXPO_PUBLIC_SKYGLOW_TILES ?? '';
 
 // Bortle 1 (darkest) .. 9 (city) colors, dark blue to orange.
 export const BORTLE_COLORS = ['#1b2a6b', '#1b2a6b', '#2c5aa0', '#3f8fb0', '#5fb58a', '#c9c85a', '#e0a040', '#e07a30', '#e05a30', '#d03a30'];
@@ -50,6 +53,18 @@ var map=new maplibregl.Map({container:'map',style:'${STYLE}',center:[${center[0]
 map.addControl(new maplibregl.AttributionControl({compact:true}),'top-right');
 map.on('error',function(e){post({type:'error',message:String(e&&e.error&&e.error.message||e)});});
 map.on('load',function(){
+  var glow=${JSON.stringify(SKYGLOW_TILES)};
+  if(glow){
+    // Under the basemap's labels, so place names stay readable.
+    var firstLabel=(map.getStyle().layers.find(function(l){return l.type==='symbol';})||{}).id;
+    map.addSource('skyglow',{type:'raster',tiles:[glow],tileSize:512,minzoom:0,maxzoom:7,
+      attribution:'Sky glow: ClearNight, from VIIRS nighttime lights (EOG, Payne Institute)'});
+    map.addLayer({id:'skyglow',type:'raster',source:'skyglow',paint:{'raster-opacity':0.8,'raster-fade-duration':150}},firstLabel);
+    // The dark basemap draws roads near-black; fade them so they don't cut up the glow.
+    map.getStyle().layers.forEach(function(l){
+      if(l.type==='line'&&l['source-layer']==='transportation'){try{map.setPaintProperty(l.id,'line-opacity',0.22);}catch(e){}}
+    });
+  }
   map.addSource('pts',{type:'geojson',data:data});
   var col=['match',['get','bortle']];for(var i=1;i<=9;i++){col.push(i,colors[i]);}col.push('#888');
   map.addLayer({id:'places',type:'circle',source:'pts',filter:['==',['get','kind'],'place'],

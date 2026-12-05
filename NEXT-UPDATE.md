@@ -132,6 +132,29 @@ Calibration caveat: the 251 dark sky places are ~160 US, 9 Canada, 25 Europe, 7 
 Africa, 18 Asia and Oceania, 31 international clubs; calibration is weakest outside the US.
 To check: PostHog country split, to confirm where users are.
 
+**Sky-glow layer status (Dec 4, ~9:35 PM): the global layer is BUILT; it is not hosted or fully
+wired yet.** No NASA login was needed after all (Mike does NOT need the Earthdata account).
+- Source used instead of the 51.6 GB NASA set: EOG Annual VNL V2 2024 as one 64 MB file from Zenodo
+  record 17294744, CC BY 4.0 (commercial use OK, credit required: Earth Observation Group, Payne
+  Institute, Colorado School of Mines).
+- Calibration: 1,234 Globe at Night SQM locations worldwide (CC BY 4.0), clear, moonless, dark.
+  Held-out third (412): median error 0.23 mag/arcsec^2, 72% within 0.5 mag. Known sites look
+  right (Cherry Springs 21.8, Big Bend 22.0, Atlanta core ~17, N Georgia Star Gaze 21.45).
+- Output: global grid 30 arc-second, 60 S to 76 N; 5,108 PNG tiles (z0-7, 512 px), 94-101 MB.
+  The whole build takes about 5 minutes. Code: `tools/skyglow/` (README there). The built grid
+  and tiles are in Claude's cloud workspace (/home/claude/lp/out), not yet on the Mac.
+- App: `app/(tabs)/map.tsx` draws the layer when `EXPO_PUBLIC_SKYGLOW_TILES` is set
+  (".../{z}/{x}/{y}.png"); unset = map as before. Rendered and checked in the web build.
+- **Still to do:** (1) HOSTING, needs Mike: where the 5,108 tiles live (Supabase storage public
+  bucket; note Supabase free plan caps single files at 50 MB, so individual tiles, not one
+  PMTiles file). (2) Real Bortle for tapped points and for every saved spot, read from the tile
+  pixel (needs a small pure-JS PNG decoder); today the tap card and spots still use the old
+  city-list estimate. (3) Set the env var for Xcode builds (ios/.xcode.env.local) and eas.json.
+  (4) Credits line in About. (5) Device test.
+- Finding: the app's 251 listed dark sky places are on average 1 Bortle class darker in the list
+  than the model says (27% differ by 2+ classes, e.g. North Georgia Star Gaze listed 3, model 4).
+  Decide whether to replace listed values with model values.
+
 **Tested twice (Dec 4 night):** type-check + iOS bundle after every item; engine tests re-run on
 the repo files (12/12 meteor dates; stations vs Skyfield at 3 latitudes; aurora; launches);
 web render of every new screen with live data (iPhone 15 and SE sizes); alert scheduler run with
