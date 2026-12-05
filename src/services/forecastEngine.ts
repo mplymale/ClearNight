@@ -9,6 +9,7 @@ import { computeTonightsSky } from './skyObjects';
 import { STATIONS, StationPasses, bestPass, findPasses, isPassClear, stationToSkyObject } from './satellites';
 import { getStationTles } from './stationTles';
 import { AuroraOutlook, auroraToSkyObject, buildAuroraOutlook, getKpForecast } from './aurora';
+import { LaunchView, getUpcomingLaunches, viewLaunches } from './launches';
 
 const SEEING_WORD: Record<number, string> = { 5: 'Excellent', 4: 'Good', 3: 'Fair', 2: 'Poor', 1: 'Bad' };
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -23,9 +24,13 @@ export interface RealForecastResult {
   objects: SkyObject[];
   satellites: StationPasses[];
   aurora?: AuroraOutlook;
+  launches: LaunchView[];
 }
 
 export async function buildRealForecast(lat: number, lon: number, bortle: number): Promise<RealForecastResult> {
+  // Start the extras' fetches now so they run alongside the weather. Each
+  // caches and shares one request, so the awaits below reuse these.
+  void Promise.allSettled([getStationTles(), getUpcomingLaunches(), getKpForecast()]);
   const [cloud, seeing] = await Promise.all([fetchCloudCover(lat, lon), fetchSeeing(lat, lon)]);
   const utcOffsetSeconds = cloud.utcOffsetSeconds;
 
@@ -150,6 +155,13 @@ export async function buildRealForecast(lat: number, lon: number, bortle: number
     if (tonightPass) stationObjects.push(stationToSkyObject(station, tonightPass));
   }
 
+  const { nightOf } = nightIndexer(days);
+  const launches = viewLaunches(
+    await getUpcomingLaunches().catch(() => []),
+    lat, lon, nightOf,
+    (ms) => cloudAt(cloud, ms),
+  );
+
   const kp = await getKpForecast().catch(() => []);
   const aurora = buildAuroraOutlook(lat, lon, days, kp) ?? undefined;
   const auroraTonight = aurora?.nights.find((n) => n.night === 0);
@@ -162,18 +174,23 @@ export async function buildRealForecast(lat: number, lon: number, bortle: number
     objects: [...sky.objects, ...auroraObjects, ...stationObjects],
     satellites,
     aurora,
+    launches,
   };
 }
 
 // Night i runs from 6 h before its dusk to 6 h after its dawn: about noon to
-// noon, so every visible pass (they happen in twilight and darkness) lands
-// in exactly one night.
+// noon, so anything that happens in twilight or darkness lands in exactly one
+// night. -1 = outside the forecast nights.
+function nightIndexer(days: DayForecast[]) {
+  const SIX_H = 6 * 3600000;
+  const spans = days.map((d) => ({ from: d.duskMs - SIX_H, to: d.dawnMs + SIX_H }));
+  return { spans, nightOf: (ms: number) => spans.findIndex((s) => ms >= s.from && ms < s.to) };
+}
+
 async function computeStationPasses(lat: number, lon: number, days: DayForecast[], cloud: CloudSeries): Promise<StationPasses[]> {
   const tles = await getStationTles();
   if (tles.length === 0) return [];
-  const SIX_H = 6 * 3600000;
-  const spans = days.map((d) => ({ from: d.duskMs - SIX_H, to: d.dawnMs + SIX_H }));
-  const nightOf = (ms: number) => spans.findIndex((s) => ms >= s.from && ms < s.to);
+  const { spans, nightOf } = nightIndexer(days);
   const from = Math.max(Date.now(), spans[0].from);
   const to = spans[spans.length - 1].to;
   if (!(to > from)) return [];

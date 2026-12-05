@@ -3,6 +3,7 @@ import { targetKey } from '../src/services/targetKeys';
 import { meteorInfo, meteorSummary } from '../src/services/meteorShowers';
 import { bestPass, brightnessWord, clock, isPassClear, passSummary } from '../src/services/satellites';
 import { auroraQuietLine, auroraSummary } from '../src/services/aurora';
+import { LaunchesBlock } from '../src/components/targets/LaunchesBlock';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -175,10 +176,8 @@ export default function TonightsSkyScreen() {
           if (cat === 'aurora' && !items?.length && !loc.aurora) return null;
 
           if (cat === 'satellites') {
-            const stationLabel = nextStationPass
-              ? `Next: ${nextStationPass.name} ${loc.days[nextStationPass.p.night]?.day ?? ''} at ${fmt(clock(nextStationPass.p.startMs))}, ${nextStationPass.p.maxAlt}° high, ${brightnessWord(nextStationPass.p.mag).toLowerCase()}`
-              : (loc.satellites ? 'No visible space station passes in the next 6 nights.' : undefined);
-            if (!items?.length && !stationLabel) return null;
+            // Shown when there's station or launch data at all.
+            if (!items?.length && !loc.satellites && !loc.launches?.length) return null;
           }
 
           if (!items?.length && !isMeteors && cat !== 'deep' && cat !== 'planets' && cat !== 'satellites' && cat !== 'aurora') return null;
@@ -204,7 +203,8 @@ export default function TonightsSkyScreen() {
                     <Text style={[styles.zeroStateLink, { color: accent }]}>Alert me when it's possible here</Text>
                   </TouchableOpacity>
                 </View>
-              ) : (!items?.length && cat === 'satellites') ? (
+              ) : (!items?.length && cat === 'satellites' && !loc.satellites) ? null
+              : (!items?.length && cat === 'satellites') ? (
                 <View style={[styles.zeroStateCard, { backgroundColor: cardBg, borderColor: cardBorder }]}>
                   <Text style={[styles.zeroStateTitle, { color: textDim }]}>No bright station passes tonight</Text>
                   <Text style={[styles.zeroStateSub, { color: textFaint }]}>
@@ -295,6 +295,17 @@ export default function TonightsSkyScreen() {
                   </TouchableOpacity>
                 );
               })}
+              {cat === 'satellites' && !!loc.launches?.length && (
+                <LaunchesBlock
+                  launches={loc.launches}
+                  fmt={fmt}
+                  colors={{
+                    cardBg, cardBorder, textPrimary, textDim, textFaint,
+                    likely: (nightVision ? QUALITY_COLOR_NV : QUALITY_COLOR).Good,
+                    maybe: (nightVision ? QUALITY_COLOR_NV : QUALITY_COLOR).Mediocre,
+                  }}
+                />
+              )}
             </View>
           );
         })}

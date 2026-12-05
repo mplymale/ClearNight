@@ -1,5 +1,6 @@
 import type { StationPasses } from '../services/satellites';
 import type { AuroraOutlook } from '../services/aurora';
+import type { LaunchView } from '../services/launches';
 import { VerdictKey, verdictFromScore } from '../constants/verdicts';
 
 export interface NightWindow {
@@ -89,6 +90,8 @@ export interface Location {
   satellites?: StationPasses[];
   // Aurora outlook for the nights NOAA's Kp forecast covers (~3).
   aurora?: AuroraOutlook;
+  // Upcoming rocket launches with distance and "can you see it" from here.
+  launches?: LaunchView[];
 }
 
 const SEEING_WORD: Record<number, string> = { 5: 'Excellent', 4: 'Good', 3: 'Fair', 2: 'Poor', 1: 'Bad' };
