@@ -280,23 +280,22 @@ export default function MapScreen() {
           </View>
           <Text style={[styles.legendHint, { color: textFaint }]}>Tap a dot or anywhere on the map</Text>
         </View>
+        {!failed && (
+          <TouchableOpacity
+            style={[styles.locate, { backgroundColor: cardBg, borderColor: cardBorder }]}
+            onPress={locateMe}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Center the map on my location"
+          >
+            {locating ? <ActivityIndicator size="small" color={accent} /> : (
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+                <Path d="M20.5 3.5 L3.5 10.6 L10.6 13.4 L13.4 20.5 Z" stroke={accent} strokeWidth={1.7} strokeLinejoin="round" />
+              </Svg>
+            )}
+          </TouchableOpacity>
+        )}
       </View>
-
-      {!failed && (
-        <TouchableOpacity
-          style={[styles.locate, { top: insets.top + 104, backgroundColor: cardBg, borderColor: cardBorder }]}
-          onPress={locateMe}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityLabel="Center the map on my location"
-        >
-          {locating ? <ActivityIndicator size="small" color={accent} /> : (
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-              <Path d="M20.5 3.5 L3.5 10.6 L10.6 13.4 L13.4 20.5 Z" stroke={accent} strokeWidth={1.7} strokeLinejoin="round" />
-            </Svg>
-          )}
-        </TouchableOpacity>
-      )}
 
       {failed && (
         <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder, bottom: 12 }]}>
@@ -354,14 +353,14 @@ const styles = StyleSheet.create({
   map: { flex: 1, backgroundColor: '#080b12' },
   mapNv: { opacity: 0.85 },
   nvWash: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(150,20,0,0.45)' },
-  header: { position: 'absolute', left: 12, right: 12 },
-  legend: { alignSelf: 'flex-start', borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 6 },
+  header: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
+  legend: { flexShrink: 1, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 6 },
   legendTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 15, fontWeight: '600' },
   ramp: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   rampCell: { width: 14, height: 8, borderRadius: 2 },
   rampLabel: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 11, marginHorizontal: 3 },
   legendHint: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 11.5 },
-  locate: { position: 'absolute', right: 12, width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  locate: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   card: { position: 'absolute', left: 12, right: 12, borderRadius: 18, borderWidth: 1, padding: 16, gap: 12 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   cardTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 18, fontWeight: '600' },

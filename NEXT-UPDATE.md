@@ -161,6 +161,8 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   the map eases to the user's position at zoom 7 with the blue dot; it does not move the map if
   the person has already dragged, zoomed or tapped. If location is not allowed it never prompts on
   open: the map stays on the active spot and the locate button is the way to ask.
+- **Locate button position (Mike, Dec 4, 10:38 PM), done:** moved up into the legend's row, top
+  right, top-aligned with the "Dark sky map" legend (was floating lower on the right).
 - [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
       the share card (Mike agreed to this order: "and yes to the rest too").
 
