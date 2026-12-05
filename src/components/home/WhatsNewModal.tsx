@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { track } from '../../services/analytics';
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +13,7 @@ import { MapTabIcon, NightVisionIcon, TonightTabIcon, InterestsTabIcon } from '.
 // onboarding instead, which marks it seen (markWhatsNewSeen).
 
 export const WHATS_NEW_KEY = 'cn.whatsNew.seen.1.0.7';
+const WHATS_NEW_VERSION = '1.0.7';
 
 export function markWhatsNewSeen() {
   AsyncStorage.setItem(WHATS_NEW_KEY, '1').catch(() => {});
@@ -37,6 +40,9 @@ const ITEMS: { Icon: IconComp; title: string; body: string }[] = [
 export function WhatsNewModal({ ready }: { ready: boolean }) {
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
+  const { user } = useAuth();
+  const userRef = useRef<string | null>(null);
+  userRef.current = user?.id ?? null;
 
   useEffect(() => {
     if (!ready) return;
@@ -44,19 +50,24 @@ export function WhatsNewModal({ ready }: { ready: boolean }) {
     AsyncStorage.getItem(WHATS_NEW_KEY)
       .then((seen) => {
         // A short pause so it lands after the intro's cross-fade, not during it.
-        if (!seen && !cancelled) setTimeout(() => !cancelled && setVisible(true), 500);
+        if (!seen && !cancelled) setTimeout(() => {
+          if (cancelled) return;
+          setVisible(true);
+          track('whats_new_shown', userRef.current, { version: WHATS_NEW_VERSION });
+        }, 500);
       })
       .catch(() => {});
     return () => { cancelled = true; };
   }, [ready]);
 
-  const close = () => {
+  const close = (how: 'x' | 'got_it' | 'back') => {
     setVisible(false);
     markWhatsNewSeen();
+    track('whats_new_dismissed', userRef.current, { version: WHATS_NEW_VERSION, how });
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => close('back')} statusBarTranslucent>
       <View style={styles.backdrop}>
         <View style={[styles.sheet, { marginTop: insets.top + 24, marginBottom: insets.bottom + 24 }]}>
           <View style={styles.headRow}>
@@ -65,7 +76,7 @@ export function WhatsNewModal({ ready }: { ready: boolean }) {
               <Text style={styles.title}>More to look up for</Text>
             </View>
             <TouchableOpacity
-              onPress={close}
+              onPress={() => close('x')}
               style={styles.closeBtn}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
@@ -87,7 +98,7 @@ export function WhatsNewModal({ ready }: { ready: boolean }) {
             ))}
           </ScrollView>
 
-          <TouchableOpacity style={styles.cta} onPress={close} activeOpacity={0.85} accessibilityRole="button">
+          <TouchableOpacity style={styles.cta} onPress={() => close('got_it')} activeOpacity={0.85} accessibilityRole="button">
             <Text style={styles.ctaText}>Got it</Text>
           </TouchableOpacity>
         </View>

@@ -135,7 +135,7 @@ export default function MapScreen() {
   const onMessage = (raw: string) => {
     let m: any;
     try { m = JSON.parse(raw); } catch { return; }
-    if (m.type === 'error') { setFailed(true); return; }
+    if (m.type === 'error') { setFailed(true); track('map_load_failed', user?.id ?? null, {}); return; }
     if (m.type !== 'select') return;
     const lat = Number(m.lat);
     const lon = Number(m.lon);
@@ -170,6 +170,7 @@ export default function MapScreen() {
     const url = Platform.OS === 'ios'
       ? `http://maps.apple.com/?ll=${selected.lat},${selected.lon}&q=${q}`
       : `geo:${selected.lat},${selected.lon}?q=${selected.lat},${selected.lon}(${q})`;
+    track('map_open_in_maps', user?.id ?? null, { kind: selected.kind, bortle: selected.bortle });
     Linking.openURL(url).catch(() => {});
   };
 

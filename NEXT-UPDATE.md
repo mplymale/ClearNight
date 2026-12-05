@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 4, 2026, ~9:40 PM: whole feature list built and tested; `send-alerts` v11 deployed; share card built; only the widget is left. See section 0._
+_Last updated Dec 4, 2026, ~9:40 PM: whole feature list built and tested; `send-alerts` v11 deployed; share card built; analytics events added; only the widget is left. See section 0._
 
 ## Baseline (verified Dec 4, 2026)
 
@@ -108,6 +108,19 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
       `react-native-view-shot` 4.0.3 and `expo-sharing` ~14.0.8, so **Mike must run `pod install`
       once before the next Xcode build** (`cd ios && pod install`). PostHog event `forecast_shared`.
       Type-check, iOS bundle and web render pass; the snapshot itself can only be tested on device.
+- [x] Analytics for the new features (Mike, Dec 4, 9:39 PM: "setup analytics for all the new
+      functionality also so we can track what people are using"). New PostHog events:
+      `target_viewed` (objectName, category, targetType, locName), `interest_toggled` (interest,
+      on, source), `interests_set` (onboarding picks), `whats_new_shown` / `whats_new_dismissed`
+      (version, how: x / got_it / back), `night_vision_toggled` (on, source), `more_targets_opened`
+      (categories), `launch_opened` (rocket, mission, visibility, miles, size), `map_open_in_maps`,
+      `map_load_failed`, `forecast_share_failed`. `category` (prime / planets / deep / meteors /
+      satellites / aurora / launches) added to `target_added` and `alert_set`. Already there:
+      `$pageview` per screen (so Tonight / Map / Interests tab visits are counted by path),
+      `map_point_selected`, `map_spot_saved`, `forecast_shared`, `alert_opened`, `idea_submitted`.
+      Checked by running the web build and capturing the events each tap sends.
+      **To do after the first TestFlight data:** build the PostHog dashboard (tab visits by path,
+      targets viewed and alerts set by category, interests on/off, share, map use, What's new).
 - [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
       the share card (Mike agreed to this order: "and yes to the rest too").
 

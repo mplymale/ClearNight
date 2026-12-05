@@ -463,6 +463,7 @@ function StepInterests({ onDone }: { onDone: () => void }) {
   const insets = useSafeAreaInsets();
   const { setInterests } = useInterests();
   const { setStatus } = useSubscription();
+  const { user } = useAuth();
   const [selected, setSelected] = useState<Partial<Record<InterestKey, boolean>>>({});
 
   const toggle = (k: InterestKey) => setSelected((p) => ({ ...p, [k]: !p[k] }));
@@ -476,6 +477,8 @@ function StepInterests({ onDone }: { onDone: () => void }) {
       aurora: !!selected.aurora,
       space: !!selected.space,
     });
+    const picked = (Object.keys(selected) as InterestKey[]).filter((k) => selected[k]);
+    track('interests_set', user?.id ?? null, { source: 'onboarding', interests: picked, count: picked.length });
     setStatus('trial');
     // New installs just saw everything; no "What's new" for them.
     markWhatsNewSeen();

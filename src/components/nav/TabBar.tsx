@@ -2,6 +2,8 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuth } from '../../context/AuthContext';
+import { track } from '../../services/analytics';
 import { NV_ACCENT, NV_BORDER, NV_TEXT_DIM, useNightVision } from '../../context/NightVisionContext';
 import { ForecastTabIcon, InterestsTabIcon, MapTabIcon, NightVisionIcon, TonightTabIcon } from './TabIcons';
 
@@ -22,6 +24,7 @@ const TABS: Record<string, { label: string; Icon: (p: { size?: number; color?: s
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { nightVision, setNightVision } = useNightVision();
+  const { user } = useAuth();
   const accent = nightVision ? NV_ACCENT : ACCENT;
   const dim = nightVision ? NV_TEXT_DIM : 'rgba(255,255,255,0.5)';
   const pillBg = nightVision ? 'rgba(224,120,48,0.18)' : 'rgba(126,240,210,0.14)';
@@ -71,7 +74,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             ? { backgroundColor: NV_ACCENT, borderColor: NV_ACCENT }
             : { borderColor: 'rgba(255,255,255,0.16)', backgroundColor: 'rgba(255,255,255,0.05)' },
         ]}
-        onPress={() => setNightVision(!nightVision)}
+        onPress={() => {
+          track('night_vision_toggled', user?.id ?? null, { on: !nightVision, source: 'tab_bar' });
+          setNightVision(!nightVision);
+        }}
         activeOpacity={0.8}
         accessibilityRole="switch"
         accessibilityState={{ checked: nightVision }}

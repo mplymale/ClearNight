@@ -6,6 +6,8 @@ import { auroraQuietLine, auroraSummary } from '../../services/aurora';
 import { LaunchesBlock } from './LaunchesBlock';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
+import { useAuth } from '../../context/AuthContext';
+import { track } from '../../services/analytics';
 import { VERDICTS } from '../../constants/verdicts';
 import { useLocations } from '../../context/LocationsContext';
 import { useFavorites } from '../../context/FavoritesContext';
@@ -77,6 +79,7 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
 
   const loc = locations[idx];
   const [showMore, setShowMore] = useState(false);
+  const { user } = useAuth();
 
   if (!loc) return null;
 
@@ -322,7 +325,10 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
         <>
           <TouchableOpacity
             style={[styles.moreHeader, { borderColor: cardBorder }]}
-            onPress={() => setShowMore((v) => !v)}
+            onPress={() => {
+              if (!showMore) track('more_targets_opened', user?.id ?? null, { categories: rest });
+              setShowMore((v) => !v);
+            }}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityState={{ expanded: showMore }}

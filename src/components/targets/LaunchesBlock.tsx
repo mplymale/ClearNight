@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { formatMiles } from '../../services/geo';
+import { useAuth } from '../../context/AuthContext';
+import { track } from '../../services/analytics';
 import { LaunchView, RADIUS_MI, VISIBILITY_LABEL } from '../../services/launches';
 
 // Rocket launches inside the "Satellites & Launches" section: a row for each
@@ -47,6 +49,7 @@ export function featuredLaunch(launches: LaunchView[]): { launch: LaunchView; se
 
 export function LaunchesBlock({ launches, colors, fmt }: { launches: LaunchView[]; colors: Colors; fmt: (s: string) => string }) {
   const [open, setOpen] = useState<string | null>(null);
+  const { user } = useAuth();
   const tonight = launches.filter((l) => l.night === 0);
   const featured = featuredLaunch(launches);
   const visColor = (v: LaunchView['visibility']) => (v === 'likely' ? colors.likely : v === 'maybe' ? colors.maybe : colors.textFaint);
@@ -60,7 +63,10 @@ export function LaunchesBlock({ launches, colors, fmt }: { launches: LaunchView[
             key={l.id}
             style={[styles.row, { backgroundColor: colors.cardBg, borderColor: colors.cardBorder }]}
             activeOpacity={0.8}
-            onPress={() => setOpen(expanded ? null : l.id)}
+            onPress={() => {
+              if (!expanded) track('launch_opened', user?.id ?? null, { rocket: l.rocket, mission: l.mission, visibility: l.visibility, miles: Math.round(l.miles), size: l.size });
+              setOpen(expanded ? null : l.id);
+            }}
             accessibilityRole="button"
             accessibilityState={{ expanded }}
           >

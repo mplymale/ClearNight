@@ -1,7 +1,9 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useInterests } from '../../src/context/InterestsContext';
+import { useInterests, InterestKey } from '../../src/context/InterestsContext';
+import { useAuth } from '../../src/context/AuthContext';
+import { track } from '../../src/services/analytics';
 import { useNightVision, NV_ACCENT, NV_ACCENT_SOFT, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../../src/context/NightVisionContext';
 import { InterestGrid } from '../../src/components/interests/InterestTile';
 import { StarField } from '../../src/components/home/StarField';
@@ -11,6 +13,11 @@ import { StarField } from '../../src/components/home/StarField';
 export default function InterestsScreen() {
   const insets = useSafeAreaInsets();
   const { interests, toggleInterest } = useInterests();
+  const { user } = useAuth();
+  const onToggle = (k: InterestKey) => {
+    track('interest_toggled', user?.id ?? null, { interest: k, on: !interests[k], source: 'interests_tab' });
+    toggleInterest(k);
+  };
   const { nightVision } = useNightVision();
   const textPrimary = nightVision ? NV_TEXT : '#fff';
   const textDim = nightVision ? NV_TEXT_DIM : 'rgba(255,255,255,0.65)';
@@ -26,7 +33,7 @@ export default function InterestsScreen() {
         </Text>
         <InterestGrid
           selected={interests}
-          onToggle={toggleInterest}
+          onToggle={onToggle}
           accent={nightVision ? NV_ACCENT : undefined}
           accentSoft={nightVision ? NV_ACCENT_SOFT : undefined}
         />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { targetKey } from '../src/services/targetKeys';
 import { meteorInfo, peakPhrase } from '../src/services/meteorShowers';
 import { bestPass, brightnessWord, compass, isPassClear, passWindowLabel } from '../src/services/satellites';
@@ -243,6 +243,12 @@ function ObjectDetailContent() {
   const loc = locations[Number(locIndex) ?? 0];
   const isPrime = type === 'prime';
   const obj = isPrime ? loc.prime : loc.objects[Number(objIndex)];
+  const category = isPrime ? 'prime' : ((obj as { category?: string }).category ?? 'other');
+  // Which targets people open, by kind (meteor shower, station, aurora...).
+  useEffect(() => {
+    track('target_viewed', user?.id ?? null, { objectName: obj.name, category, targetType: type, locName: loc.name });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [obj.name, loc.name]);
   const dayVerdict = loc.days[0].verdict;
   const v = VERDICTS[dayVerdict];
   const accent = nightVision ? NV_ACCENT : v.accent;
@@ -274,6 +280,7 @@ function ObjectDetailContent() {
     track('target_added', user?.id ?? null, {
       planKey,
       objectName: obj.name,
+      category,
       targetType: type,
       locName: loc.name,
       verdict: dayVerdict,

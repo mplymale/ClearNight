@@ -7,6 +7,7 @@ import { useLocations } from '../src/context/LocationsContext';
 import { useAlerts, AlertPreference } from '../src/context/AlertsContext';
 import { useAuth } from '../src/context/AuthContext';
 import { track } from '../src/services/analytics';
+import { isStationName } from '../src/services/satellites';
 import { targetKey } from '../src/services/targetKeys';
 import { ScreenGuard } from '../src/components/common/ScreenGuard';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../src/context/NightVisionContext';
@@ -101,6 +102,9 @@ function SetAlertContent() {
       // Which object, for target alerts: same planKey format as
       // object-detail's `target_added`, so the two events join.
       objectName: isLocation ? undefined : alertLabel,
+      category: isLocation ? undefined : isPrime ? 'prime'
+        : ((obj as { category?: string } | undefined)?.category
+          ?? (objectName === 'Aurora' ? 'aurora' : objectName && isStationName(objectName) ? 'satellites' : 'other')),
       planKey: isLocation ? undefined : targetKey(locIndex, isPrime ? 'prime' : 'object', isPrime ? null : obj),
     });
     router.back();

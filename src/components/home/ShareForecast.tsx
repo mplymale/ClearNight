@@ -88,8 +88,9 @@ export function ShareForecast({ loc, day, verdict, color, userId }: {
         await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: `ClearNight forecast for ${loc.name}` });
         track('forecast_shared', userId, { verdict: day.verdict, score: day.score });
       }
-    } catch {
-      // Sharing is a nice-to-have: if the snapshot or sheet fails, do nothing.
+    } catch (e) {
+      // Sharing is a nice-to-have: if the snapshot or sheet fails, only report it.
+      track('forecast_share_failed', userId, { message: String((e as Error)?.message ?? e).slice(0, 120) });
     } finally {
       setBusy(false);
     }
