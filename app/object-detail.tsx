@@ -15,6 +15,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { StarIcon } from '../src/components/common/StarIcon';
+import { ScreenGuard } from '../src/components/common/ScreenGuard';
 import { AltPoint, DayForecast } from '../src/data/mockForecast';
 import { VERDICTS } from '../src/constants/verdicts';
 import { usePlan } from '../src/context/PlanContext';
@@ -216,6 +217,15 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub?: s
 // ── Main screen ───────────────────────────────────────────────────────────────
 
 export default function ObjectDetailScreen() {
+  const { locIndex, type, objIndex } = useLocalSearchParams<{ locIndex: string; type: 'prime' | 'object'; objIndex?: string }>();
+  const { locations, hydrated } = useLocations();
+  const loc = locations[Number(locIndex ?? 0)];
+  const found = !!loc && (type === 'prime' || !!loc.objects[Number(objIndex)]);
+  if (!found) return <ScreenGuard loading={!hydrated} message="This target isn't up from this spot right now." />;
+  return <ObjectDetailContent />;
+}
+
+function ObjectDetailContent() {
   const insets = useSafeAreaInsets();
   const { locIndex, type, objIndex } = useLocalSearchParams<{
     locIndex: string;

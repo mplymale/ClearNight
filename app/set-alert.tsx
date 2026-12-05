@@ -8,6 +8,7 @@ import { useAlerts, AlertPreference } from '../src/context/AlertsContext';
 import { useAuth } from '../src/context/AuthContext';
 import { track } from '../src/services/analytics';
 import { targetKey } from '../src/services/targetKeys';
+import { ScreenGuard } from '../src/components/common/ScreenGuard';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_CARD, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../src/context/NightVisionContext';
 
 const NIGHTS_OPTIONS: { key: AlertPreference['nightsMode']; label: string }[] = [
@@ -22,6 +23,13 @@ const TIMING_OPTIONS: { key: AlertPreference['timing']; label: string }[] = [
 ];
 
 export default function SetAlertScreen() {
+  const { locIndex } = useLocalSearchParams<{ locIndex: string }>();
+  const { locations, hydrated } = useLocations();
+  if (!locations[Number(locIndex ?? 0)]) return <ScreenGuard loading={!hydrated} message="That spot isn't saved anymore." />;
+  return <SetAlertContent />;
+}
+
+function SetAlertContent() {
   const insets = useSafeAreaInsets();
   const { locIndex, type, objIndex, objectName } = useLocalSearchParams<{
     locIndex: string;

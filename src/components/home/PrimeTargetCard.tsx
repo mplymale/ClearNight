@@ -1,3 +1,5 @@
+import { meteorInfo, meteorSummary } from '../../services/meteorShowers';
+import { bestPass, isPassClear, passSummary } from '../../services/satellites';
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
@@ -361,7 +363,16 @@ export function FeaturedTargets({ loc, day, verdict: v, locIndex, freeMode }: Pr
         if (!obj) return null;
         const display = {
           name: obj.name,
-          sub: `${obj.type} · ${obj.con}`,
+          // Showers and stations show what matters for them (peak / pass) here too.
+          sub: (() => {
+            const shower = meteorInfo(obj);
+            if (shower) return meteorSummary(shower);
+            if (obj.category === 'satellites') {
+              const pass = bestPass((loc.satellites?.find((st) => st.name === obj.name)?.passes ?? []).filter((p) => p.night === 0 && isPassClear(p)));
+              if (pass) return passSummary(pass);
+            }
+            return [obj.type, obj.con].filter(Boolean).join(' · ');
+          })(),
           visible: obj.window,
           dir: obj.dirLabel,
           dirDeg: obj.dirDeg,

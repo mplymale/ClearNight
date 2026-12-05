@@ -106,10 +106,12 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
   // Next clear, visible station pass after tonight, for the section's
   // "next up" line when nothing passes over tonight.
   const nextStationPass = (() => {
+    // Prefer the next pass with a mostly clear sky; failing that, the next
+    // pass at all, flagged as clouded out.
     const upcoming = (loc.satellites ?? []).flatMap((s) =>
-      s.passes.filter((p) => p.night > 0 && isPassClear(p)).map((p) => ({ name: s.name, p })));
+      s.passes.filter((p) => p.night > 0).map((p) => ({ name: s.name, p })));
     upcoming.sort((a, b) => a.p.startMs - b.p.startMs);
-    return upcoming[0];
+    return upcoming.find((u) => isPassClear(u.p)) ?? upcoming[0];
   })();
 
   const primeKey = `${idx}-prime-prime`;
@@ -160,6 +162,7 @@ export function TargetSections({ idx, followed, showSubtitle = true }: { idx: nu
                     <Text style={[styles.zeroStateSub, { color: textFaint }]}>
                       {nextStationPass
                         ? `Next: ${nextStationPass.name} ${loc.days[nextStationPass.p.night]?.day ?? ''} at ${fmt(clock(nextStationPass.p.startMs))}, ${nextStationPass.p.maxAlt}° high, ${brightnessWord(nextStationPass.p.mag).toLowerCase()}`
+                          + (isPassClear(nextStationPass.p) ? '' : `, but clouds are forecast (${nextStationPass.p.cloud}%)`)
                         : 'No visible space station passes in the next 6 nights.'}
                     </Text>
                     <TouchableOpacity

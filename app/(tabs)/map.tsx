@@ -45,7 +45,9 @@ function buildHtml(features: object, center: [number, number], zoom: number): st
 var data=${JSON.stringify(features)};
 var colors=${JSON.stringify(BORTLE_COLORS)};
 function post(m){if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(m));}
-var map=new maplibregl.Map({container:'map',style:'${STYLE}',center:[${center[0]},${center[1]}],zoom:${zoom},attributionControl:{compact:true}});
+var map=new maplibregl.Map({container:'map',style:'${STYLE}',center:[${center[0]},${center[1]}],zoom:${zoom},attributionControl:false});
+// Credit top-right: the bottom is where the place card opens.
+map.addControl(new maplibregl.AttributionControl({compact:true}),'top-right');
 map.on('error',function(e){post({type:'error',message:String(e&&e.error&&e.error.message||e)});});
 map.on('load',function(){
   map.addSource('pts',{type:'geojson',data:data});
@@ -56,6 +58,8 @@ map.on('load',function(){
     paint:{'circle-radius':8,'circle-color':'#7ef0d2','circle-stroke-color':'#04130f','circle-stroke-width':2}});
   map.addSource('pin',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   map.addLayer({id:'pin',type:'circle',source:'pin',paint:{'circle-radius':7,'circle-color':'#ffffff','circle-stroke-color':'#080b12','circle-stroke-width':2}});
+  // Start the credit collapsed to its (i) button so it doesn't cover the legend.
+  var at=document.querySelector('.maplibregl-ctrl-attrib');if(at){at.classList.remove('maplibregl-compact-show');at.removeAttribute('open');}
   post({type:'ready'});
 });
 map.on('click',function(e){
