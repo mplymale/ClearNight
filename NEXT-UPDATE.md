@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 5:30 PM: version 1.1.0 (37). Built, runs on Mike's phone, and Mike reports everything he tried works. Launch alerts are live and proven on his phone. Nothing is uploaded to Apple. One decision is open: Open-Meteo's paid plan (see step 7). **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 5:40 PM: version 1.1.0 (37). Built, runs on Mike's phone, and Mike reports everything he tried works. Launch alerts are live and proven on his phone. Nothing is uploaded to Apple. Next: Mike archives and uploads to TestFlight (step 8). **Start with "Where we are" just below.**_
 
 ## WHERE WE ARE (Dec 5, 1:10 PM): what is left, and what comes after launch
 
@@ -67,17 +67,20 @@ Claude:
        its sent-log row removed again; the live job reloads the real schedule on its next run.
        **Launch alerts are now proven end to end on a real phone:** turn on, server decision,
        wording, delivery, tap opens Tonight on that spot.
-6. [ ] Clean up. Test rows found in Supabase under Claude's web test account
-       (b18b11fb...): 3 alerts (Aurora, Geminids, ISS) and 1 spot, no phone attached, so they
-       can never send anything. Deleting them needs Mike's OK (asked 5:30 PM). Test files sit in
-       `_to_delete/` in the project folder for Mike to delete. AGENTS.md edit still undecided.
+6. [x] Clean up, Dec 5, 5:35 PM (Mike, 5:28 PM: "yes go ahead and cleanup"): Claude's web test
+       account rows deleted from Supabase (3 alerts, 1 spot; no other account touched). Left
+       for Mike: the `_to_delete/` folder in the project folder (test builds, safe to delete)
+       and the uncommitted AGENTS.md edit.
 7. [ ] Checks. **Open-Meteo, checked Dec 5 on their terms page: the free weather service is
        for non-commercial use only; commercial use needs one of their paid API plans.**
        ClearNight has ads and a paid tier and takes all its cloud, wind, humidity and
        temperature data from the free service (the store version too), and launch alerts now
-       call it from the server as well. **Decision for Mike before submitting: subscribe to
-       their paid plan (then Claude switches the app and the server to the paid address with
-       its key), or change weather source.** Still to check: Supabase bandwidth allowance for
+       call it from the server as well. Options: subscribe to their paid plan (then Claude switches the
+       app and the server to the paid address with its key), or change weather source.
+       **DEFERRED by Mike (5:28 PM): "I'll figure out open meteo later. I'm not making anything
+       on the app yet." Not a blocker for submitting 1.1.0 by his call.** Claude's note for when
+       he returns to it: their terms go by what the service is used for (an app with ads and a
+       paid tier), not by whether it has earned money yet; Claude is not a lawyer. Still to check: Supabase bandwidth allowance for
        map tiles; PostHog country split.
 
 Release (Mike uploads; Claude does not):
