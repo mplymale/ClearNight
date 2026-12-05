@@ -123,6 +123,14 @@ Data source checked Dec 4: NASA LAADS product VNP46A4 (Black Marble yearly compo
 ~3.5 GB). The file list is public but downloads redirect to a NASA Earthdata sign-in, so Mike
 must create a free Earthdata account and be signed in (in Chrome) before the files can be
 fetched; Claude must not handle his password or token.
+**Decision (Mike, Dec 4, 8:45 PM): the layer is GLOBAL in this release ("a lot of international
+users"), not North America first.** Size checked: the 2024 global set is 540 tiles, 51.6 GB.
+Before Mike downloads anything, Claude must pick the route: all 540 tiles processed in batches
+(download, shrink, delete), or a smaller single-file global source if one with a commercial-safe
+license exists (to verify; do not assume). Also check free disk space on the iMac first.
+Calibration caveat: the 251 dark sky places are ~160 US, 9 Canada, 25 Europe, 7 Middle East and
+Africa, 18 Asia and Oceania, 31 international clubs; calibration is weakest outside the US.
+To check: PostHog country split, to confirm where users are.
 
 **Tested twice (Dec 4 night):** type-check + iOS bundle after every item; engine tests re-run on
 the repo files (12/12 meteor dates; stations vs Skyfield at 3 latitudes; aurora; launches);
