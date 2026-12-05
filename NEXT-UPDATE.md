@@ -156,6 +156,11 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   every page draws its full content (arc, chips, Moon row, targets), so a swipe slides one whole
   spot out and the next in. Checked mid-swipe in the web build with two spots. Device check:
   smoothness with 4+ spots.
+- **Map centers on the user when it opens (Mike, Dec 4, 10:36 PM), done.** Spot swipe fix
+  confirmed by Mike on device ("that works well"). On map ready, if location is ALREADY allowed,
+  the map eases to the user's position at zoom 7 with the blue dot; it does not move the map if
+  the person has already dragged, zoomed or tapped. If location is not allowed it never prompts on
+  open: the map stays on the active spot and the locate button is the way to ask.
 - [ ] Home screen widget: next, as its own step. Go / no-go after Mike's first Xcode build with
       the share card (Mike agreed to this order: "and yes to the rest too").
 

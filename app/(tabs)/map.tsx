@@ -92,10 +92,14 @@ map.on('load',function(){
   ready=true;
   post({type:'ready'});
 });
-window.showMe=function(lon,lat){
+var touched=false;
+map.on('dragstart',function(){touched=true;});map.on('zoomstart',function(e){if(e&&e.originalEvent)touched=true;});map.on('click',function(){touched=true;});
+// auto = centering on open: gentler zoom, and never yank the map once the person has moved it.
+window.showMe=function(lon,lat,auto){
   if(!ready)return;
   map.getSource('me').setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{}}]});
-  map.flyTo({center:[lon,lat],zoom:Math.max(map.getZoom(),8),duration:900});
+  if(auto&&touched)return;
+  map.flyTo({center:[lon,lat],zoom:auto?7:Math.max(map.getZoom(),8),duration:auto?600:900});
 };
 map.on('click',function(e){
   var hits=map.queryRenderedFeatures([[e.point.x-12,e.point.y-12],[e.point.x+12,e.point.y+12]],{layers:['spots','places']});
@@ -126,6 +130,22 @@ export default function MapScreen() {
     const t = setTimeout(() => setFailed(true), 25000);
     return () => clearTimeout(t);
   }, [mapReady]);
+
+  // When the map opens, center on where the person is, but only if they have
+  // already allowed location: opening a tab should never trigger the prompt.
+  // Without permission the map stays on the active spot, as before.
+  const centerOnOpen = async () => {
+    try {
+      const { status: perm } = await Location.getForegroundPermissionsAsync();
+      if (perm !== 'granted') return;
+      const pos = (await Location.getLastKnownPositionAsync({ maxAge: 600000 }))
+        ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
+      const { latitude, longitude } = pos.coords;
+      webRef.current?.injectJavaScript(`window.showMe&&window.showMe(${longitude},${latitude},true);true;`);
+    } catch {
+      // No fix available: stay on the active spot.
+    }
+  };
 
   const locateMe = async () => {
     if (locating || !mapReady) return;
@@ -189,7 +209,7 @@ export default function MapScreen() {
   const onMessage = (raw: string) => {
     let m: any;
     try { m = JSON.parse(raw); } catch { return; }
-    if (m.type === 'ready') { setMapReady(true); setFailed(false); return; }
+    if (m.type === 'ready') { setMapReady(true); setFailed(false); centerOnOpen(); return; }
     if (m.type === 'error') {
       if (mapReady) return;
       setFailed(true);
