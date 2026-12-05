@@ -41,8 +41,11 @@ const QUALITY_COLOR: Record<string, string> = {
 // ── Altitude chart ────────────────────────────────────────────────────────────
 
 function AltChart({ points, accent }: { points: AltPoint[]; accent: string }) {
-  const W = 280;
-  const H = 110;
+  // The chart fills its card: the width is measured, not fixed, so it is
+  // 280 wide on a phone (as before) and full width on an iPad.
+  const [measuredW, setMeasuredW] = useState(0);
+  const W = measuredW > 0 ? measuredW : 280;
+  const H = W > 500 ? 150 : 110;
   const PAD = { top: 18, bottom: 28, left: 28, right: 8 };
   const chartW = W - PAD.left - PAD.right;
   const chartH = H - PAD.top - PAD.bottom;
@@ -63,6 +66,13 @@ function AltChart({ points, accent }: { points: AltPoint[]; accent: string }) {
   const yTicks = [0, Math.round(maxAlt / 2), maxAlt];
 
   return (
+    <View
+      style={{ alignSelf: 'stretch' }}
+      onLayout={(e) => {
+        const w = Math.round(e.nativeEvent.layout.width);
+        if (w > 0 && w !== measuredW) setMeasuredW(w);
+      }}
+    >
     <Svg width={W} height={H}>
       {/* Y-axis ticks */}
       {yTicks.map((v) => (
@@ -144,6 +154,7 @@ function AltChart({ points, accent }: { points: AltPoint[]; accent: string }) {
         ) : null
       )}
     </Svg>
+    </View>
   );
 }
 
@@ -612,7 +623,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   statCard: {
-    width: '47.5%',
+    // Two per row, sharing the full width on any screen size.
+    flexBasis: '40%',
+    flexGrow: 1,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.10)',

@@ -54,13 +54,17 @@ function BortleScale({ bortle, accent }: { bortle: number; accent: string }) {
           end={{ x: 1, y: 0 }}
           style={styles.bortleBar}
         />
-        {/* Star overlaid via SVG — viewBox 0-300 maps to the same width as the bar */}
-        <Svg style={StyleSheet.absoluteFill} viewBox="0 0 300 34" preserveAspectRatio="none">
-          <Path
-            d={`M${t * 300},${17 - 10} C${t * 300 + 1.5},${17 - 3} ${t * 300 + 3},${17 - 1.5} ${t * 300 + 10},${17} C${t * 300 + 3},${17 + 1.5} ${t * 300 + 1.5},${17 + 3} ${t * 300},${17 + 10} C${t * 300 - 1.5},${17 + 3} ${t * 300 - 3},${17 + 1.5} ${t * 300 - 10},${17} C${t * 300 - 3},${17 - 1.5} ${t * 300 - 1.5},${17 - 3} ${t * 300},${17 - 10} Z`}
-            fill="#ffffff"
-          />
-        </Svg>
+        {/* Star marker: a fixed 20-point star placed by percentage. (It used to
+            be drawn in a stretched 300-wide drawing, which pulled the star wide
+            on anything wider than a phone, such as an iPad.) */}
+        <View pointerEvents="none" style={{ position: 'absolute', left: `${t * 100}%`, top: 7, marginLeft: -10, width: 20, height: 20 }}>
+          <Svg width={20} height={20} viewBox="-10 -10 20 20">
+            <Path
+              d="M0,-10 C1.5,-3 3,-1.5 10,0 C3,1.5 1.5,3 0,10 C-1.5,3 -3,1.5 -10,0 C-3,-1.5 -1.5,-3 0,-10 Z"
+              fill="#ffffff"
+            />
+          </Svg>
+        </View>
       </View>
 
       <View style={styles.bortleEndLabels}>
