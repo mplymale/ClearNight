@@ -289,7 +289,7 @@ export default function MapScreen() {
             accessibilityLabel="Center the map on my location"
           >
             {locating ? <ActivityIndicator size="small" color={accent} /> : (
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+              <Svg width={25} height={25} viewBox="0 0 24 24" fill="none">
                 <Path d="M20.5 3.5 L3.5 10.6 L10.6 13.4 L13.4 20.5 Z" stroke={accent} strokeWidth={1.7} strokeLinejoin="round" />
               </Svg>
             )}
@@ -353,14 +353,14 @@ const styles = StyleSheet.create({
   map: { flex: 1, backgroundColor: '#080b12' },
   mapNv: { opacity: 0.85 },
   nvWash: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(150,20,0,0.45)' },
-  header: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
+  header: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   legend: { flexShrink: 1, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 6 },
   legendTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 15, fontWeight: '600' },
   ramp: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   rampCell: { width: 14, height: 8, borderRadius: 2 },
   rampLabel: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 11, marginHorizontal: 3 },
   legendHint: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 11.5 },
-  locate: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  locate: { width: 50, height: 50, borderRadius: 25, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   card: { position: 'absolute', left: 12, right: 12, borderRadius: 18, borderWidth: 1, padding: 16, gap: 12 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   cardTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 18, fontWeight: '600' },

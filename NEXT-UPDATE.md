@@ -163,6 +163,8 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
   open: the map stays on the active spot and the locate button is the way to ask.
 - **Locate button position (Mike, Dec 4, 10:38 PM), done:** moved up into the legend's row, top
   right, top-aligned with the "Dark sky map" legend (was floating lower on the right).
+  Then (10:49 PM): button 44 -> 50 px, icon 20 -> 25 px, and centered vertically against the
+  legend instead of top-aligned.
 - **Forecast cut off when scrolling down (Mike, Dec 4, 10:39 PM), fixed.** Caused by the round 2
   swipe change: the pager's height was only measured when a page first laid out, so after moving
   to another spot it kept the previous spot's height and clipped the cards. Now each page's
