@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Animated, Dimensions, PanResponder, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, PanResponder, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -329,7 +329,6 @@ function getContent(
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
-const SCREEN_H = Dimensions.get('window').height;
 
 export default function FactorDetailScreen() {
   const insets = useSafeAreaInsets();
@@ -355,6 +354,7 @@ export default function FactorDetailScreen() {
   const { title, valueLine, description, getValue, getQuality, caption, tickLabels } = getContent(factor, loc, tonight, accent, useKnots, useCelsius) as ReturnType<typeof getContent> & { tickLabels?: [string, string, string] };
 
   // Drag-down-to-dismiss — mirrors the gesture on the home screen's BottomSheet.
+  const { height: SCREEN_H } = useWindowDimensions();
   const translateY = useRef(new Animated.Value(0)).current;
 
   const dismiss = () => {

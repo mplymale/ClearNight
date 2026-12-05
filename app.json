@@ -11,9 +11,15 @@
     "ios": {
       "buildNumber": "37",
       "bundleIdentifier": "com.clearnight.app",
-      "supportsTablet": false,
-      "requireFullScreen": true,
+      "supportsTablet": true,
+      "requireFullScreen": false,
       "infoPlist": {
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ],
         "NSLocationWhenInUseUsageDescription": "ClearNight uses your location to show local dark-sky conditions and nearby stargazing spots.",
         "UIBackgroundModes": [
           "fetch"

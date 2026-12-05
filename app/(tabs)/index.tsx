@@ -1,15 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Dimensions,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
-
-const SCREEN_W = Dimensions.get('window').width;
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 import { router } from 'expo-router';
@@ -299,6 +297,9 @@ export default function HomeScreen() {
   // slightly diagonal drags to the vertical scroll view, and only the night
   // arc accepted swipes while the whole block moved, so it felt random.
   const pagerRef = useRef<ScrollView>(null);
+  // Read live, not once at start-up: on an iPad the width changes when the
+  // device rotates or the window is resized, and every page must follow.
+  const { width: SCREEN_W } = useWindowDimensions();
   // Each page's own height. The pager takes the height of the page being
   // shown, so a short spot leaves no gap and a tall one is never cut off.
   const [pageHeights, setPageHeights] = useState<Record<number, number>>({});
@@ -314,7 +315,7 @@ export default function HomeScreen() {
     if (!canPage) return;
     pagerRef.current?.scrollTo({ x: safeLocIndex * SCREEN_W, animated: animateNextPageScroll.current });
     animateNextPageScroll.current = false;
-  }, [safeLocIndex, canPage]);
+  }, [safeLocIndex, canPage, SCREEN_W]);
 
   const showLoc = (next: number) => {
     if (next < 0 || next >= locations.length || next === safeLocIndex) return;
