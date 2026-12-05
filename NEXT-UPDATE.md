@@ -52,8 +52,10 @@ Claude:
        to cape canaveral page". It read: "TEST Falcon 9 launch tonight at 8:45 PM / Likely
        visible from Cape Canaveral, about 10 mi to the N. Launch times often change. We will
        alert you again shortly before." The made-up launch and its sent-log row were removed
-       right after, so no second alert will follow. [ ] Confirm with Mike WHICH tab it opened
-       on: it should be Tonight (where Rocket Launches is), with Cape Canaveral selected.
+       right after, so no second alert will follow. [ ] Which tab it opened on is NOT confirmed (Mike, 2:13 PM:
+       "yes I believe it was tonight. I forgot now"); it should be Tonight with Cape Canaveral
+       selected. Re-check with a second test alert if Mike wants. The real launch schedule was
+       back in place at the 2:15 PM run (9 launches, no test entries).
 6. [ ] Clean up test files and the test alert rows; decide on the uncommitted AGENTS.md edit.
 7. [ ] Checks: Supabase bandwidth allowance for map tiles; Open-Meteo's terms for a paid app
        with ads; PostHog country split.
