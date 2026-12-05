@@ -59,6 +59,23 @@ show a one-time prompt); (5) fix compile errors from Mike's screenshots, since C
 compile Swift; (6) add the What's new line once it works. Risk: steps 4-5 can take several
 rounds. If it is not solid, the fallback is to pull the target and ship 1.1.0 without it.
 
+**Widget decisions so far (Mike, Dec 5, 10:32 AM):** the widget shows ONE spot, and the person
+picks which one explicitly when setting up the widget (from the spots saved in the app), not
+"the last one viewed". How: a configurable widget (long-press > Edit Widget > Spot) reusing the
+`StargazingLocationEntity` picker the Siri code already has. This needs iOS 17 for the widget
+(the app itself still runs on iOS 16; on 16 the widget just isn't offered). Still open: sign-off
+on what the small and medium sizes show (Claude's proposal: score ring, verdict, spot name;
+medium adds best window and the next nights' scores; tap opens the app on that spot).
+
+**Share, after Mike's device test (Dec 5, 10:24-10:30 AM), done.** Sharing the card together
+with the App Store link backfired: Messages added a big App Store preview above the card,
+Facebook kept the link and dropped the card, and Copy took the text instead of the image.
+Mike: share the image only, and add a separate share for the app. Now one row on Forecast with
+two links: **Share this forecast** (the card image alone) | **Share the app** (the App Store
+link alone). Events: `forecast_shared` / `_cancelled` / `_failed`, and new `app_shared` /
+`app_share_cancelled` / `app_share_failed`. Device re-check: Messages, Facebook / Instagram,
+Copy then paste.
+
 **C. Claude: once B is answered**
 - [x] Version set to 1.1.0 (37) everywhere, Dec 4, 11 PM. Mike: confirm Settings > About shows
       "Version 1.1.0" after the next Xcode Run.
