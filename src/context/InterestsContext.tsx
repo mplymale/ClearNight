@@ -8,18 +8,37 @@ export interface Interests {
   deep: boolean;
   planets: boolean;
   meteors: boolean;
+  aurora: boolean;
+  /** Satellites (space station passes) and rocket launches. */
+  space: boolean;
 }
 
-const DEFAULT_INTERESTS: Interests = { milky: false, deep: false, planets: false, meteors: false };
+export type InterestKey = keyof Interests;
+
+const DEFAULT_INTERESTS: Interests = { milky: false, deep: false, planets: false, meteors: false, aurora: false, space: false };
+
+// Interests saved before 1.0.7 have no aurora/space keys. Those users never
+// got to choose them, so they start ON (changeable in the Interests tab).
+function withNewKeys(saved: Partial<Interests>): Interests {
+  return {
+    ...DEFAULT_INTERESTS,
+    ...saved,
+    aurora: saved.aurora ?? true,
+    space: saved.space ?? true,
+  };
+}
 
 interface InterestsCtx {
   interests: Interests;
   setInterests: (next: Interests) => void;
+  /** Flip one interest; saved right away. */
+  toggleInterest: (k: InterestKey) => void;
 }
 
 const InterestsContext = createContext<InterestsCtx>({
   interests: DEFAULT_INTERESTS,
   setInterests: () => {},
+  toggleInterest: () => {},
 });
 
 export function InterestsProvider({ children }: { children: React.ReactNode }) {
@@ -30,7 +49,7 @@ export function InterestsProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const saved = await AsyncStorage.getItem(STORAGE_KEY);
-        if (saved) setInterestsState(JSON.parse(saved));
+        if (saved) setInterestsState(withNewKeys(JSON.parse(saved)));
       } catch {
         // Corrupt/unavailable storage — start fresh.
       } finally {
@@ -45,9 +64,10 @@ export function InterestsProvider({ children }: { children: React.ReactNode }) {
   }, [interests, hydrated]);
 
   const setInterests = (next: Interests) => setInterestsState(next);
+  const toggleInterest = (k: InterestKey) => setInterestsState((prev) => ({ ...prev, [k]: !prev[k] }));
 
   return (
-    <InterestsContext.Provider value={{ interests, setInterests }}>
+    <InterestsContext.Provider value={{ interests, setInterests, toggleInterest }}>
       {children}
     </InterestsContext.Provider>
   );

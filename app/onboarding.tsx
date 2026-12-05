@@ -18,7 +18,8 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 import * as Location from 'expo-location';
 import { StarField } from '../src/components/home/StarField';
 import { useLocations } from '../src/context/LocationsContext';
-import { useInterests } from '../src/context/InterestsContext';
+import { InterestKey, useInterests } from '../src/context/InterestsContext';
+import { InterestGrid } from '../src/components/interests/InterestTile';
 import { useSubscription } from '../src/context/SubscriptionContext';
 import { useAuth } from '../src/context/AuthContext';
 import { track } from '../src/services/analytics';
@@ -26,9 +27,6 @@ import { mkLocFromPlace } from '../src/data/mockForecast';
 import { DARK_SKY_PLACES } from '../src/data/darkSkyPlaces';
 import { haversineMiles, formatMiles } from '../src/services/geo';
 import { estimateBortle } from '../src/services/bortleEstimate';
-import { CheckIcon } from '../src/components/common/CheckIcon';
-import { MilkyWayIcon } from '../src/components/common/MilkyWayIcon';
-import { RingedPlanetIcon } from '../src/components/common/RingedPlanetIcon';
 import { AppLogo } from '../src/components/common/AppLogo';
 import { AppWordmark } from '../src/components/common/AppWordmark';
 
@@ -140,17 +138,9 @@ function Dots({ step }: { step: number }) {
 
 // ── Preference cards ──────────────────────────────────────────────────────────
 
-// 'milky' and 'planets' use dedicated SVG icons instead of their original
-// 🌌/🪐 emoji — those are color-emoji-presentation characters that weren't
-// rendering reliably in this build (showed as a "glyph missing" box). ✦/☄
-// are plain text-presentation symbols, not full-color emoji, and render
-// fine as-is, so those two were left alone.
-const PREFS = [
-  { k: 'milky',   Icon: MilkyWayIcon,    name: 'Milky Way',  sub: 'Wide-field core season' },
-  { k: 'deep',    emoji: '✦',            name: 'Deep sky',   sub: 'Nebulae & galaxies' },
-  { k: 'planets', Icon: RingedPlanetIcon, name: 'Planets',    sub: 'Moon, Jupiter, Saturn' },
-  { k: 'meteors', emoji: '☄',            name: 'Meteors',    sub: 'Showers & fireballs' },
-];
+// The interest tiles live in src/components/interests/InterestTile.tsx so the
+// Interests tab shows the exact same picker.
+
 
 // ── Suggested locations ───────────────────────────────────────────────────────
 
@@ -472,11 +462,9 @@ function StepInterests({ onDone }: { onDone: () => void }) {
   const insets = useSafeAreaInsets();
   const { setInterests } = useInterests();
   const { setStatus } = useSubscription();
-  const [selected, setSelected] = useState<Record<string, boolean>>({
-    milky: false, deep: false, planets: false, meteors: false,
-  });
+  const [selected, setSelected] = useState<Partial<Record<InterestKey, boolean>>>({});
 
-  const toggle = (k: string) => setSelected((p) => ({ ...p, [k]: !p[k] }));
+  const toggle = (k: InterestKey) => setSelected((p) => ({ ...p, [k]: !p[k] }));
 
   function handleDone() {
     setInterests({
@@ -484,6 +472,8 @@ function StepInterests({ onDone }: { onDone: () => void }) {
       deep: !!selected.deep,
       planets: !!selected.planets,
       meteors: !!selected.meteors,
+      aurora: !!selected.aurora,
+      space: !!selected.space,
     });
     setStatus('trial');
     onDone();
@@ -502,32 +492,8 @@ function StepInterests({ onDone }: { onDone: () => void }) {
           Pick a few. We'll surface the right targets and only ping you when they're up.
         </Text>
 
-        {/* 2×2 preference grid */}
-        <View style={styles.prefGrid}>
-          {PREFS.map((p) => {
-            const on = selected[p.k];
-            return (
-              <TouchableOpacity
-                key={p.k}
-                style={[styles.pref, on && { borderColor: ACCENT, backgroundColor: ACCENT_SOFT }]}
-                onPress={() => toggle(p.k)}
-                activeOpacity={0.8}
-              >
-                {/* Check circle */}
-                <View style={[styles.prefCheck, on && { backgroundColor: ACCENT, borderColor: ACCENT }]}>
-                  {on && <CheckIcon size={12} color="#04130f" strokeWidth={2.8} />}
-                </View>
-                {p.Icon ? (
-                  <p.Icon size={24} color="#fff" />
-                ) : (
-                  <Text style={styles.prefEmoji}>{p.emoji}</Text>
-                )}
-                <Text style={styles.prefName}>{p.name}</Text>
-                <Text style={styles.prefSub}>{p.sub}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        {/* 2×3 interest grid (shared with the Interests tab) */}
+        <InterestGrid selected={selected} onToggle={toggle} accent={ACCENT} accentSoft={ACCENT_SOFT} />
 
         <View style={styles.obFoot}>
           <TouchableOpacity style={styles.primaryBtn} onPress={handleDone} activeOpacity={0.85}>
@@ -753,53 +719,4 @@ const styles = StyleSheet.create({
   },
 
   // Pref grid
-  prefGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 4,
-  },
-  pref: {
-    width: '47%',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    padding: 18,
-    paddingHorizontal: 16,
-    gap: 8,
-    position: 'relative',
-  },
-  prefCheck: {
-    position: 'absolute',
-    top: 14,
-    right: 14,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  prefCheckMark: {
-    fontFamily: 'SpaceGrotesk_600SemiBold',
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#04130f',
-    lineHeight: 13,
-  },
-  prefEmoji: { fontSize: 24, color: '#fff' },
-  prefName: {
-    fontFamily: 'SpaceGrotesk_600SemiBold',
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  prefSub: {
-    fontFamily: 'HankenGrotesk_400Regular',
-    fontSize: 11.5,
-    color: 'rgba(255,255,255,0.6)',
-    lineHeight: 15,
-  },
 });

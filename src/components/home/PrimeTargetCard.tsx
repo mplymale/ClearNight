@@ -243,12 +243,14 @@ export function FeaturedTargets({ loc, day, verdict: v, locIndex, freeMode }: Pr
     if (!interests.deep && o.category === 'deep') return false;
     if (!interests.planets && o.category === 'planets') return false;
     if (!interests.meteors && o.category === 'meteors') return false;
+    if (!interests.aurora && o.category === 'aurora') return false;
+    if (!interests.space && (o.category === 'satellites' || o.category === 'launches')) return false;
     return o.quality === 'Excellent' || o.quality === 'Good';
   }) : [];
 
   const shownCategories = new Set(interestObjects.map(o => o.category));
   const showMilky = interests.milky && coreIsUp;
-  const hasInterests = interests.milky || interests.deep || interests.planets || interests.meteors;
+  const hasInterests = interests.milky || interests.deep || interests.planets || interests.meteors || interests.aurora || interests.space;
 
   // Auto-star interest-matched objects the first time (when favorites are empty after hydration).
   // After that, the home page shows whatever is starred; user unstars to remove.
