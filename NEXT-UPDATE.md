@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 4, 2026: removed the "Did you go out?" check-in (Mike: no user-generated content to moderate yet); rocket launches back in, simplest version._
+_Last updated Dec 4, 2026, ~8:30 PM: whole feature list built and tested (except share card / widget); see section 0._
 
 ## Baseline (verified Dec 4, 2026)
 
@@ -79,11 +79,45 @@ get an Apple silicon Mac before Apple requires Xcode 27 (expected ~April 2027).
 - **"What's new" modal (Mike, Dec 4, 7:07 PM):** on first launch of the new version only, after the
   intro animation, a modal over the page introducing everything new, with an explicit close
   button; seen once. Build last (content = the finished features); show Mike a draft first.
-- [x] Meteor showers (peak, Moon, countdown; alerts only on peak night ±1) — `src/services/meteorShowers.ts`  - [ ] Satellites (ISS)
-  - [ ] Aurora  - [ ] Rocket launches  - [ ] Onboarding 2x3 grid  - [ ] Tab bar + Tonight + Interests tabs
-- [ ] Dark sky map (license check first)
+- [x] Meteor showers (58d849a, d402e61): peak night, Moon at peak, countdown; alerts only on
+      peak night ±1. The server backup push now also respects those nights (app syncs `nights`).
+- [x] Space stations ISS + Tiangong (d45e5e5): passes computed on the phone from CelesTrak
+      elements (satellite.js 6.0.2, pinned; 7.x adds a WebAssembly loader). Checked against
+      Skyfield: passes match to seconds, exact peak altitude. Alert 10 min before the night's
+      first pass with clouds <= 60%. Server backup push off for stations (can't time a 6-min pass).
+- [x] Aurora (67d7269): NOAA SWPC Kp + geomagnetic latitude; likely / possible / unlikely; quiet
+      nights say what Kp this spot needs. Alert at dark when possible. Phone-only alerts.
+- [x] Rocket launches (1655a63): Launch Library 2, distance + direction, size-class radius,
+      Sun at T-0, clouds at T-0. Tonight's launches as rows; "Launch you may see" / "Next launch
+      near you" card. No launch alerts yet (plan: later).
+- [x] Interests (5daa6c6): shared InterestTile/InterestGrid (onboarding + Interests tab), Aurora
+      and Satellites & launches tiles with matching line icons; existing users get both ON.
+- [x] Tab bar + Tonight + Map + Interests (fc75a54): option C bar with round night vision toggle;
+      Tonight = hour-by-hour + all targets, followed first, rest under "More targets"; drawer removed
+      from Forecast; swiping spots sets the active spot.
+- [x] Dark sky map v1 (fc75a54): license check done (below); dark sky places + your spots on
+      OpenFreeMap (free, commercial OK, no key) via MapLibre in the existing WebView; tap for Bortle,
+      distance, Save as spot (Premium), Open in Maps. **No light-pollution overlay yet.**
+- [x] "What's new" modal (befb33f): existing users only, once, X + Got it. **Draft copy for Mike.**
+- [x] Test pass fixes (1492839): clouded-out station pass wording, crash guards on target detail /
+      Set alert (cold start from a notification), stray "Planet ·", map credit placement.
 - [ ] Share card, home screen widget: need a new native library / native target, which needs
-      one CocoaPods install command run on the Mac (Terminal) before archiving.
+      one CocoaPods install command run on the Mac (Terminal) before archiving. Not started.
+
+**Dark sky map data licensing (checked Dec 4):** Falchi 2016 world atlas = CC BY-NC (no commercial
+use without permission). Lorenz 2024 atlas (djlorenz.github.io) = no license stated; needs his
+permission (dlorenz@wisc.edu). NASA Black Marble VIIRS = free/open but it's light at the source,
+not skyglow: needs our own skyglow model + tile pipeline + hosting. Decision for Mike: ask Lorenz
+for a commercial license (fastest), or build from Black Marble (more work, fully ours).
+
+**Tested twice (Dec 4 night):** type-check + iOS bundle after every item; engine tests re-run on
+the repo files (12/12 meteor dates; stations vs Skyfield at 3 latitudes; aurora; launches);
+web render of every new screen with live data (iPhone 15 and SE sizes); alert scheduler run with
+injected data: aurora fires at dark, ISS 10 min before a clear pass and skips a 95%-cloud pass,
+Geminids fire Dec 12/13/14 only. Screens are in the chat summary. Not yet tested on a device.
+
+**Before archiving:** deploy `send-alerts` (now also has the `nights` rule; backward compatible),
+TestFlight device test (pager swipe, alerts, map WebView, night vision), build number.
 
 Noticed, not on the list: Supabase has 797 profiles vs ~9 active users in PostHog (likely the
 old duplicate anonymous-session bug). Supabase security advisor flags `handle_new_user()` and
