@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 6, 2026, 10:03 AM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Next: Mike's TestFlight pass (step 9), then his OK to submit. **Start with "Where we are" just below.**_
+_Last updated Dec 6, 2026, 10:23 AM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). Next: Mike archives and uploads 38, Claude redoes three slides and attaches 38, Mike tests and submits himself. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -276,12 +276,36 @@ Release (Mike uploads; Claude does not):
        alerts, widget and iPad (1,040 characters); Promotional Text filled (149 characters).
        Checked after a reload. NOT changed, still Mike's call: automatic release, the App
        Privacy label, the website privacy page. Add for Review NOT pressed.
-8j. [ ] **Two additions Mike is considering before submitting (10:02 AM), not started:**
-       (a) a search field on the Dark Sky Map; (b) a "See on map" link on Forecast. Claude's
-       read of the code: both small, no new native parts. (a) reuses the place search from
-       Add a Spot (`app/add-location.tsx`) and the map's existing fly-to; (b) opens the Map
-       tab centered on the current spot. They need build 38, a new phone test, and new Map
-       and Forecast slides. Build 38 could also carry the fix for the dashes on the top target.
+8j. [x] **Map search, "See on dark map" and the dash fix: DONE in code, Dec 6, 10:23 AM (Mike,
+       10:06 AM: "ok lets do it"). Build number is now 38. Needs Mike's archive and upload.**
+       - Dark Sky Map: search field at the top (certified dark sky places first, then the
+         phone's place search, same as Add a Spot). Picking a result flies there, drops a pin
+         and opens the card with Bortle, distance, Save as spot, Open in Maps.
+       - Forecast: "See on dark map" row under the share row; opens the Map tab on that spot.
+       - Target detail: the top target now shows its Magnitude and Apparent size.
+       - Files: `app/(tabs)/map.tsx`, `app/(tabs)/index.tsx`, `app/object-detail.tsx`,
+         `src/services/skyObjects.ts`, `src/data/mockForecast.ts`, `app.json` (build 38); local
+         Xcode files also set to 38. New analytics events: `map_search_picked`,
+         `forecast_see_on_map`.
+       - Checked: type-check clean, iOS bundle builds, and on the iPhone 17 Pro Max simulator:
+         search "Death Valley" listed the park (Dark Sky tag) and the town, picking the town
+         flew there and showed its card with Save as spot; "See on dark map" from Deerlick
+         opened the map on Deerlick; Triangulum showed 5.7 and 62'.
+       - NOT checked: a real phone (keyboard over the map), iPad, night vision, a free user
+         (Save goes to the paywall as before), no connection.
+       - STILL TO DO after build 38: new slides for Map (search field), Forecast (new row) and
+         Target (values instead of dashes), on iPhone and iPad; attach build 38 in App Store
+         Connect in place of 37; What's New could mention map search.
+8k. [x] **Privacy and release, Dec 6, 10:17 AM (Mike, 10:06 AM: "make automatic release and do what
+       you need to do for both privacy things").**
+       - Release: already "Automatically release this version", all users at once. No change.
+       - App Privacy label: added "Other Diagnostic Data", used for Analytics, not linked to
+         identity, not used for tracking; PUBLISHED (it is live on the store page now). Not
+         linked matches how Product Interaction was already declared. Mike's declaration;
+         Claude is not a lawyer.
+       - Website privacy page: committed in `marketing-site` (device details wording, dated
+         December 5, 2026). NOT live: the push needs Mike's GitHub sign-in, which Claude does
+         not have and must not handle. Mike: push `marketing-site` (branch main).
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
