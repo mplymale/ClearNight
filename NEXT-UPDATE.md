@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 7:35 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Next: Mike archives and uploads (step 8), then Claude attaches the build. iPad screenshots are uploaded (8d). **Start with "Where we are" just below.**_
+_Last updated Dec 6, 2026, 9:50 AM (covering the evening of Dec 5): version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Next: Mike's TestFlight pass (step 9), then his OK to submit. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -171,7 +171,10 @@ Release (Mike uploads; Claude does not):
          sign-in. Not removed; say the word and Claude deletes it.
        - Slides 2, 3 and 6 show empty dark space under the content: that is the stretched
          layout on short screens, shown as it is.
-8. [ ] Archive in Xcode with test ads off, upload to TestFlight.
+8. [x] Archive in Xcode with test ads off, upload to TestFlight. **Uploaded Dec 5, 7:42 PM, build 37.**
+       Xcode status "Uploaded with warnings"; the one warning (Claude read the status log): built
+       with the iOS 26.2 SDK, and "starting April 2027" uploads must use the iOS 27 SDK (Xcode 27).
+       Does not affect 1.1.0. It CONFIRMS the April 2027 deadline that was an estimate in section 1.
        Mike started the archive Dec 5, 7:26 PM. Reminder given: Stop the simulator run and set
        the destination to "Any iOS Device (arm64)" first (Archive is greyed out on a simulator).
        Build number 37 is fine: checked TestFlight at 7:29 PM, the newest build Apple has is
@@ -193,6 +196,48 @@ Release (Mike uploads; Claude does not):
        in order 01 home to 06 spots ("6 of 10 App Screenshots"); checked after a page reload.
        Apple uses this set for all iPad sizes. The iPhone slot still holds the July set (old
        layout); the new "iPhone Duo" and Apple Watch slots were not touched.
+8e. [x] **Build 37 attached to version 1.1.0 and saved, Dec 5, 7:54 PM.** "Add for Review" NOT pressed.
+8f. [x] **Reinstall finding, Dec 5, 7:48 PM.** Mike deleted the app and installed the TestFlight
+       build. That made a NEW anonymous account (the sign-in is stored inside the app), so his 7
+       spots and 2 alerts stayed on the old account and the phone starts empty. True for every
+       user who reinstalls or changes phones; not new in 1.1.0. Fix needs a real sign-in (for
+       example Sign in with Apple): candidate for the top of the after-launch list. At Mike's
+       "yes" (7:51 PM) the old account's two alerts were deleted so they cannot fire (its 7
+       spots were left). Not yet checked: whether the new install registered a push address.
+8g. [x] **Screenshots redone with the new tab bar and a Map slide, Dec 5, 8:17 PM (Mike, 7:51 PM:
+       "update the screen shots for iphone and ipad with new features and the new navbar ...
+       similar pages as before but also add in the map for both").**
+       - iPad: slide 07 "Find darker skies, / anywhere" (Map, Southeast US) added; the six
+         existing iPad slides already showed the tab bar. App Store Connect iPad slot: 7 of 10.
+       - iPhone: all seven slides new, from real iPhone 17 Pro Max simulator captures (1320 x
+         2868): 01 Grand Canyon NP forecast (score 90), 02 Deerlick forecast, 03 Triangulum
+         Galaxy, 04 Light pollution sheet, 05 Set Alert, 06 My Spots, 07 Map (California).
+         App Store Connect iPhone slot: 7 of 10, in order, checked after a reload; they
+         replaced the July set for 1.1.0.
+       - Apple's iPhone slot now only takes 6.1"/6.3" sizes (1206 x 2622 or 1179 x 2556) and
+         refused 1320 x 2868 ("File dimensions are invalid"). The uploaded files are the
+         same slides scaled to 1206 x 2622 (proportions differ by 0.07%).
+       - Files: `Appstore_screenshots/iphone/framed/` (1320 x 2868 masters),
+         `iphone/uploaded_1206x2622/` (what Apple has), `iphone/simulator/` (bare captures),
+         `ipad/framed/iPad13_07_map.png`, `ipad/simulator/iPad13_sim_07_map.png`.
+       - Figma (same file): iPad page has frame "iPad 13 / 07 Map"; new page "iPhone 6.9-inch
+         (1320 x 2868)" with seven editable frames.
+       - For Mike to judge: (1) Map is last in both sets; it may deserve slot 2 or 3 (drag
+         to reorder). (2) The Forecast slides show the "Premium trial" strip. (3) The iPhone
+         simulator already held an older test install with CalStar and Houge Park; Claude
+         added Acworth, Deerlick, Death Valley NP and Grand Canyon NP and removed nothing, so
+         My Spots lists six, CalStar first. (4) "Deerlick Astronom..." is cut off in the
+         header on iPhone. (5) "iPhone Duo" and Apple Watch slots untouched.
+       - **App finding (in build 37, not fixed):** on a PRIME target's detail screen,
+         Magnitude and Apparent size show a dash ("—") although the catalog has the values
+         (Triangulum: 5.7 and 62'). `app/object-detail.tsx` line 312 sets them to a dash when
+         the target is the prime one. Visible in slide 03 of both sets. A fix needs build 38.
+       - Left on the Mac: Xcode run destination is "iPhone 17 Pro Max" simulator (set back to
+         "Any iOS Device (arm64)" before the next archive, or to the phone for a Run); both
+         simulators open; ten "Simulator Screenshot" files on the Desktop; extras in
+         `_to_delete/iphone-shot-extras/`.
+       - Could not do in the simulator from the background: swipes and scrolling, and closing
+         the factor sheet (the app had to be relaunched). No effect on the results.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
