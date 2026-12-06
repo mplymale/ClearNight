@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 6, 2026, 9:50 AM (covering the evening of Dec 5): version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Next: Mike's TestFlight pass (step 9), then his OK to submit. **Start with "Where we are" just below.**_
+_Last updated Dec 6, 2026, 9:52 AM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Next: Mike's TestFlight pass (step 9), then his OK to submit. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -222,8 +222,10 @@ Release (Mike uploads; Claude does not):
          `ipad/framed/iPad13_07_map.png`, `ipad/simulator/iPad13_sim_07_map.png`.
        - Figma (same file): iPad page has frame "iPad 13 / 07 Map"; new page "iPhone 6.9-inch
          (1320 x 2868)" with seven editable frames.
-       - For Mike to judge: (1) Map is last in both sets; it may deserve slot 2 or 3 (drag
-         to reorder). (2) The Forecast slides show the "Premium trial" strip. (3) The iPhone
+       - **Map moved to slot 2 in both sets, Dec 6, 9:52 AM (Mike, 9:50 AM: "make sure the map
+         screens are towards the beginning on both").** Order now: home, map, locations, target,
+         conditions, alert, spots; checked after a reload on iPhone and iPad.
+       - For Mike to judge: (1) done, see the line above. (2) The Forecast slides show the "Premium trial" strip. (3) The iPhone
          simulator already held an older test install with CalStar and Houge Park; Claude
          added Acworth, Deerlick, Death Valley NP and Grand Canyon NP and removed nothing, so
          My Spots lists six, CalStar first. (4) "Deerlick Astronom..." is cut off in the
