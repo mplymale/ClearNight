@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 6, 2026, 1:42 PM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says it looks good on iPhone and iPad. Build 38 is uploaded and attached to 1.1.0 in place of 37 (11:04 AM). Screenshots redone for build 38 and uploaded in Mike's order (8m, 11:38 AM). Final check in App Store Connect passed (8n, 1:42 PM). Next: Mike presses Add for Review himself. **Start with "Where we are" just below.**_
+_Last updated Dec 6, 2026, 1:43 PM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says it looks good on iPhone and iPad. Build 38 is uploaded and attached to 1.1.0 in place of 37 (11:04 AM). Screenshots redone for build 38 and uploaded in Mike's order (8m, 11:38 AM). Final check in App Store Connect passed (8n, 1:42 PM); What's New gained an Interests section (8o, 1:43 PM). Next: Mike presses Add for Review himself. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -384,6 +384,18 @@ Release (Mike uploads; Claude does not):
     clearnightapp.com/privacy; TestFlight: 1.1.0 (38) and (37) both "Ready to Submit"; build
     38 shows no TestFlight installs yet (37 had 3), so 38 has only been run on Mike's phone from
     Xcode, not installed from TestFlight. Add for Review NOT pressed.
+8o. [x] **What's New: Interests got its own call-out, Dec 6, 1:43 PM (Mike, 1:42 PM: "I think
+    "whats new in this version" should have the new interests/ features on its own call out").**
+    Saved and checked after a reload (1,212 -> 1,466 characters). Changes:
+    - New section after DARK SKY MAP: "NEW: INTERESTS / Tell ClearNight what you chase: the Milky
+      Way, deep sky objects, planets, meteor showers, aurora, or space stations and rocket
+      launches. Your picks show first on Tonight, and on your Forecast when they're up. Change
+      them any time in the new Interests tab." (Wording from the Interests screen's own text.)
+    - The old "Pick what you care about in the new Interests tab." bullet under ALSO NEW removed.
+    - DARK SKY MAP line now starts "Search any place or dark sky park, tap anywhere..." (the map
+      search Claude had offered; Mike can say to drop it).
+    Nothing else on the page changed. Add for Review NOT pressed. The app's own in-app "What's
+    new" card (in the build) was not changed; it would need a new build.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
