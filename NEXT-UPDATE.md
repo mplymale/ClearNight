@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 6, 2026, 10:41 AM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l), in code only, not yet seen running. Next: Mike archives and uploads 38, Claude redoes three slides and attaches 38, Mike tests and submits himself. **Start with "Where we are" just below.**_
+_Last updated Dec 6, 2026, 10:47 AM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says the spacing looks good on his iPhone, iPad check next. Next: Mike archives and uploads 38, Claude redoes three slides and attaches 38, Mike tests and submits himself. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -328,8 +328,9 @@ Release (Mike uploads; Claude does not):
       `ShareForecast`; bell and pin icons moved here), `app/(tabs)/index.tsx` (old three rows and
       their styles removed). New analytics event `forecast_share_opened`; the existing events
       (`forecast_shared`, `app_shared`, `forecast_see_on_map`, ...) are unchanged.
-    - **Checked:** TypeScript clean, iOS bundle exports. **Not checked:** on a device or
-      simulator, night vision, iPad, free account, long "Preparing..." label.
+    - **Checked:** TypeScript clean, iOS bundle exports. **Mike, 10:44 AM: "looks great"; 10:47
+      AM: "spacing looks good on iphone, checking on ipad next"** (on his phone). **Not checked
+      yet:** iPad (Mike checking), night vision, free account, long "Preparing..." label.
     - **Options shown to Mike** on a design canvas ("ClearNight Forecast actions: options"): A one
       row of chips (picked), B icons in the header, C row under the tiles.
     - **Follow-on:** the Forecast screenshot slide (iPhone and iPad) must show the chips.
