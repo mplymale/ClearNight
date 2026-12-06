@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 7:28 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Next: Mike archives and uploads (step 8). **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 7:25 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Next: Mike archives and uploads (step 8). **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -129,7 +129,7 @@ Release (Mike uploads; Claude does not):
        for the iphone").** Six slides, 2064 x 2752 (iPad 13-inch), the same six screens and
        headlines as the iPhone set in `Appstore_screenshots/framed/` (home, locations, target,
        conditions, alert, spots).
-       - **REDONE WITH REAL CAPTURES, Dec 5, 7:28 PM (Mike, 7:02 PM: "lets get the screens from
+       - **REDONE WITH REAL CAPTURES, Dec 5, 7:25 PM (Mike, 7:02 PM: "lets get the screens from
          the simulator so they are real").** Claude built and ran the app on the iPad Pro
          13-inch (M5) simulator from Xcode on the Mac, went through onboarding, added the six
          spots, and saved six real screens (2064 x 2752) with Simulator's Save Screen. Real
