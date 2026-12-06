@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import type { DayForecast, Location } from '../../data/mockForecast';
 import type { Verdict } from '../../constants/verdicts';
 import { AppWordmark } from '../common/AppWordmark';
@@ -10,7 +10,7 @@ import { track } from '../../services/analytics';
 
 // "Share tonight's forecast": renders a branded card off-screen, snapshots it
 // to a PNG and opens the iOS share sheet (Messages, Instagram, AirDrop...).
-// The forecast share is the image alone; "Share the app" beside it shares the
+// The forecast share is the image alone; "The app" beside it shares the
 // App Store link alone. Mixing the two in one share made each get in the
 // other's way.
 
@@ -83,15 +83,86 @@ export function ShareCard({ loc, day, verdict }: { loc: Location; day: DayForeca
   );
 }
 
-export function ShareForecast({ loc, day, verdict, color, userId }: {
+// Bell and map pin for the action chips (same drawings the Forecast screen used).
+function BellIcon({ active, color }: { active: boolean; color: string }) {
+  return (
+    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
+      <Path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill={active ? color : 'none'} fillOpacity={active ? 0.25 : 0} />
+      <Path d="M13.73 21a2 2 0 0 1-3.46 0" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function MapPinIcon({ color }: { color: string }) {
+  return (
+    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={12} cy={10} r={2.5} stroke={color} strokeWidth={1.8} />
+    </Svg>
+  );
+}
+
+function CloseIcon({ color }: { color: string }) {
+  return (
+    <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+      <Path d="M6 6l12 12M18 6L6 18" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+// Accent colours are 6-digit hex, so a 2-digit alpha can be appended.
+function tint(color: string, alphaHex: string, fallback: string) {
+  return /^#[0-9a-f]{6}$/i.test(color) ? `${color}${alphaHex}` : fallback;
+}
+
+function Chip({ label, a11y, color, icon, onPress, disabled, narrow }: {
+  label?: string;
+  a11y: string;
+  color: string;
+  icon: React.ReactNode;
+  onPress: () => void;
+  disabled?: boolean;
+  narrow?: boolean;
+}) {
+  return (
+    <TouchableOpacity
+      style={[
+        styles.chip,
+        narrow ? styles.chipNarrow : styles.chipWide,
+        { borderColor: tint(color, '52', 'rgba(255,255,255,0.3)'), backgroundColor: tint(color, '14', 'rgba(255,255,255,0.07)') },
+      ]}
+      onPress={onPress}
+      activeOpacity={0.7}
+      disabled={disabled}
+      // The chip is 36 tall; the slop brings the touch target to 44.
+      hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+    >
+      {icon}
+      {!!label && <Text style={[styles.chipText, { color }]} numberOfLines={1}>{label}</Text>}
+    </TouchableOpacity>
+  );
+}
+
+// The Forecast screen's action row: Alert, Map and Share as one row of chips.
+// Share swaps the row for its two choices (the forecast image, or the App
+// Store link) instead of opening a system sheet, so it stays in the app's
+// colours in night vision and needs no popover anchor on iPad.
+export function ForecastActions({ loc, day, verdict, color, userId, onMap, onAlert, alertActive }: {
   loc: Location;
   day: DayForecast;
   verdict: Verdict;
   color: string;
   userId?: string | null;
+  onMap: () => void;
+  /** Left out for free accounts, which have no alerts: the Alert chip is then not shown. */
+  onAlert?: () => void;
+  alertActive?: boolean;
 }) {
   const cardRef = useRef<View>(null);
   const [busy, setBusy] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const share = async () => {
     if (busy) return;
@@ -115,6 +186,7 @@ export function ShareForecast({ loc, day, verdict, color, userId }: {
       track('forecast_share_failed', userId, { message: String((e as Error)?.message ?? e).slice(0, 120) });
     } finally {
       setBusy(false);
+      setShareOpen(false);
     }
   };
 
@@ -129,37 +201,37 @@ export function ShareForecast({ loc, day, verdict, color, userId }: {
       }
     } catch (e) {
       track('app_share_failed', userId, { message: String((e as Error)?.message ?? e).slice(0, 120) });
+    } finally {
+      setShareOpen(false);
     }
   };
 
   return (
     <>
-      <View style={styles.row}>
-        <TouchableOpacity
-          style={styles.item}
-          onPress={share}
-          activeOpacity={0.7}
-          disabled={busy}
-          hitSlop={{ top: 8, bottom: 8, left: 12, right: 8 }}
-          accessibilityRole="button"
-          accessibilityLabel="Share this forecast"
-        >
-          <ShareIcon color={color} />
-          <Text style={[styles.rowText, { color }]}>{busy ? 'Preparing…' : 'Share this forecast'}</Text>
-        </TouchableOpacity>
-        <View style={[styles.sep, { backgroundColor: color }]} />
-        <TouchableOpacity
-          style={styles.item}
-          onPress={shareApp}
-          activeOpacity={0.7}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 12 }}
-          accessibilityRole="button"
-          accessibilityLabel="Share the app"
-        >
-          <LinkIcon color={color} />
-          <Text style={[styles.rowText, { color }]}>Share the app</Text>
-        </TouchableOpacity>
-      </View>
+      {shareOpen ? (
+        <View style={styles.row}>
+          <Chip label={busy ? 'Preparing…' : 'This forecast'} a11y="Share this forecast" color={color} icon={<ShareIcon color={color} />} onPress={share} disabled={busy} />
+          <Chip label="The app" a11y="Share the app" color={color} icon={<LinkIcon color={color} />} onPress={shareApp} disabled={busy} />
+          <Chip narrow a11y="Close share options" color={color} icon={<CloseIcon color={color} />} onPress={() => setShareOpen(false)} disabled={busy} />
+        </View>
+      ) : (
+        <View style={styles.row}>
+          {!!onAlert && (
+            <Chip label={alertActive ? 'Alert set' : 'Alert'} a11y={alertActive ? 'Alert set for this location' : 'Set an alert for this location'} color={color} icon={<BellIcon active={!!alertActive} color={color} />} onPress={onAlert} />
+          )}
+          <Chip label="Map" a11y="See this spot on the dark sky map" color={color} icon={<MapPinIcon color={color} />} onPress={onMap} />
+          <Chip
+            label="Share"
+            a11y="Share"
+            color={color}
+            icon={<ShareIcon color={color} />}
+            onPress={() => {
+              track('forecast_share_opened', userId ?? null, {});
+              setShareOpen(true);
+            }}
+          />
+        </View>
+      )}
       {/* Off-screen, but in the view tree so it can be snapshotted. */}
       <View style={styles.offscreen} pointerEvents="none">
         <View ref={cardRef} collapsable={false}>
@@ -171,10 +243,11 @@ export function ShareForecast({ loc, day, verdict, color, userId }: {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, paddingVertical: 8 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  sep: { width: StyleSheet.hairlineWidth * 2, height: 12, opacity: 0.35 },
-  rowText: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginTop: 12 },
+  chip: { height: 36, borderRadius: 12, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 8 },
+  chipWide: { flex: 1 },
+  chipNarrow: { width: 40 },
+  chipText: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 13, fontWeight: '500' },
   offscreen: { position: 'absolute', left: -10000, top: 0, width: CARD_W, height: CARD_H },
   card: { width: CARD_W, height: CARD_H, padding: 28, justifyContent: 'space-between' },
   when: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 13, letterSpacing: 0.6, color: 'rgba(255,255,255,0.65)' },

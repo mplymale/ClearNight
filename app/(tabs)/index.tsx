@@ -13,7 +13,7 @@ import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 import { router } from 'expo-router';
 
 import { VERDICTS } from '../../src/constants/verdicts';
-import { ShareForecast } from '../../src/components/home/ShareForecast';
+import { ForecastActions } from '../../src/components/home/ShareForecast';
 import { WhatsNewModal } from '../../src/components/home/WhatsNewModal';
 import { useNightVision, NV_ACCENT, NV_BORDER, NV_TEXT, NV_TEXT_DIM, NV_TEXT_FAINT } from '../../src/context/NightVisionContext';
 import { usePlan } from '../../src/context/PlanContext';
@@ -84,24 +84,6 @@ function ListIcon() {
       <Line x1={1} y1={1}  x2={17} y2={1}  stroke="#fff" strokeWidth={1.6} strokeLinecap="round" />
       <Line x1={1} y1={7}  x2={17} y2={7}  stroke="#fff" strokeWidth={1.6} strokeLinecap="round" />
       <Line x1={1} y1={13} x2={11} y2={13} stroke="#fff" strokeWidth={1.6} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-function BellIcon({ active, color }: { active: boolean; color: string }) {
-  return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-      <Path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill={active ? color : 'none'} fillOpacity={active ? 0.25 : 0} />
-      <Path d="M13.73 21a2 2 0 0 1-3.46 0" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-  );
-}
-
-function MapPinIcon({ color }: { color: string }) {
-  return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      <Circle cx={12} cy={10} r={2.5} stroke={color} strokeWidth={2} />
     </Svg>
   );
 }
@@ -425,42 +407,23 @@ export default function HomeScreen() {
               selectedIndex={dayIndex}
               onSelect={(i) => setDayIndex(i)}
             />
-            {/* Location alert bell — sits below the forecast strip */}
-            {(() => {
-              const locAlert = hasAlert(`alert-loc-${safeLocIndex}`);
-              const nvAccent = nightVision ? NV_ACCENT : verdict.accent;
-              return (
-                <TouchableOpacity
-                  style={styles.locationBellRow}
-                  onPress={() => router.push({ pathname: '/set-alert', params: { locIndex: String(safeLocIndex), type: 'location' } })}
-                  activeOpacity={0.7}
-                  hitSlop={{ top: 10, bottom: 10, left: 20, right: 20 }}
-                >
-                  <BellIcon active={locAlert} color={nvAccent} />
-                  <Text style={[styles.locationBellText, { color: nvAccent }]}>
-                    {locAlert ? 'Alert set for this location' : 'Set an alert for this location'}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })()}
           </View>
         )}
 
-        <ShareForecast loc={loc} day={day} verdict={verdict} color={nightVision ? NV_ACCENT : verdict.accent} userId={user?.id} />
-        <TouchableOpacity
-          style={styles.mapLinkRow}
-          onPress={() => {
+        {/* Alert, Map and Share in one row of chips. Free accounts have no alerts, so no Alert chip. */}
+        <ForecastActions
+          loc={loc}
+          day={day}
+          verdict={verdict}
+          color={nightVision ? NV_ACCENT : verdict.accent}
+          userId={user?.id}
+          alertActive={hasAlert(`alert-loc-${safeLocIndex}`)}
+          onAlert={isFree ? undefined : () => router.push({ pathname: '/set-alert', params: { locIndex: String(safeLocIndex), type: 'location' } })}
+          onMap={() => {
             track('forecast_see_on_map', user?.id ?? null, {});
             router.navigate({ pathname: '/map', params: { focusLat: String(loc.latitude), focusLon: String(loc.longitude), focusName: loc.name, focusRegion: loc.region ?? '', focusBortle: String(loc.bortle), focusT: String(Date.now()) } });
           }}
-          activeOpacity={0.7}
-          hitSlop={{ top: 8, bottom: 8, left: 20, right: 20 }}
-          accessibilityRole="button"
-          accessibilityLabel="See this spot on the dark sky map"
-        >
-          <MapPinIcon color={nightVision ? NV_ACCENT : verdict.accent} />
-          <Text style={[styles.locationBellText, { color: nightVision ? NV_ACCENT : verdict.accent }]}>See on dark map</Text>
-        </TouchableOpacity>
+        />
 
         {/* Trial banner — only while actually on trial, not once subscribed */}
         {status === 'trial' && !hasActivePurchase && (
@@ -758,26 +721,6 @@ const styles = StyleSheet.create({
   // day strip
   stripWrap: {
     paddingHorizontal: 16,
-  },
-  locationBellRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-  },
-  mapLinkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    paddingTop: 2,
-    paddingBottom: 10,
-  },
-  locationBellText: {
-    fontFamily: 'HankenGrotesk_400Regular',
-    fontSize: 12,
   },
 
   trialBanner: {
