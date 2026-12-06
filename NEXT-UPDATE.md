@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 6:58 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made (8b; rendered from the app's code, not captured on an iPad). Next: Mike archives and uploads (step 8). **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 7:28 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Next: Mike archives and uploads (step 8). **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -129,19 +129,35 @@ Release (Mike uploads; Claude does not):
        for the iphone").** Six slides, 2064 x 2752 (iPad 13-inch), the same six screens and
        headlines as the iPhone set in `Appstore_screenshots/framed/` (home, locations, target,
        conditions, alert, spots).
-       - Files on the Mac: `Appstore_screenshots/ipad/framed/iPad13_01...06.png` (ready to
-         upload, no transparency) and `Appstore_screenshots/ipad/raw/` (the bare screens).
+       - **REDONE WITH REAL CAPTURES, Dec 5, 7:28 PM (Mike, 7:02 PM: "lets get the screens from
+         the simulator so they are real").** Claude built and ran the app on the iPad Pro
+         13-inch (M5) simulator from Xcode on the Mac, went through onboarding, added the six
+         spots, and saved six real screens (2064 x 2752) with Simulator's Save Screen. Real
+         status bar, real forecasts fetched tonight. The earlier browser renders are retired
+         (moved to `_to_delete/ipad-web-renders/`).
+       - Files on the Mac: `Appstore_screenshots/ipad/framed/iPad13_01...06.png` (the slides,
+         ready to upload, no transparency) and `Appstore_screenshots/ipad/simulator/` (the six
+         bare captures).
        - Figma: "ClearNight App Store screenshots (iPad 13-inch)", in Mike's drafts,
          https://www.figma.com/design/Rkj4StSudNWKS0KGcHoUgi . Each slide is a frame with
          editable label, headline and subline, a device frame, and the screen as an image
-         fill; each frame has a PNG export setting.
-       - HOW THE SCREENS WERE MADE, to be clear: NOT captured on an iPad. They are the app's
-         own code drawn in a browser at exactly iPad 13-inch size (the Simulator was not
-         running and Claude cannot run the native app). Real forecasts fetched tonight for six
-         spots (Deerlick, Death Valley, Tierra del Sol, Black Canyon, Grand Canyon, Acworth);
-         nothing invented. Differences from a real iPad: no status bar (clock, battery), and
-         small font or blur differences are possible. To swap in real captures: take the same
-         six on the iPad, send them, and they drop into the Figma screen layers.
+         fill (now the simulator captures); each frame has a PNG export setting.
+       - Things in the real captures Mike should know: (1) the two Forecast screens show the
+         "Premium trial · 7 days left / Upgrade" strip, because a fresh install is in its
+         trial and this is a release build with no switch for it; (2) the status bar shows
+         the real time (7:22 PM), not Apple's customary 9:41; (3) spot order is Acworth first
+         (added in onboarding), then the five dark sites; (4) the target is Triangulum Galaxy
+         (Milky Way core is not up in December); (5) Set Alert opens as a centered sheet on
+         iPad; (6) Black Canyon's Forecast lists one target tonight, so that screen has
+         empty space.
+       - Left on the Mac for Mike: Xcode's run destination is now "iPad Pro 13-inch (M5)"
+         (switch back to the iPhone before the next phone Run; archiving is not affected);
+         Simulator is open with the app installed; seven "Simulator Screenshot" files are on
+         the Desktop (Claude cannot delete there). The simulator install signed in as a new
+         anonymous user and saved its six spots to Supabase, like any new install.
+       - Note for the record: Claude asked Xcode to change destination through its menu and
+         the tool reported the action refused, yet the destination had changed. Reported to
+         Mike as it happened.
        - Figma's Space Grotesk has no SemiBold weight, so the headline is Bold (the iPhone
          set looks SemiBold). Slightly heavier; Mike to judge.
        - The iPhone set itself is from July and shows the old layout (the "Tonight's sky"
@@ -153,8 +169,8 @@ Release (Mike uploads; Claude does not):
        - Side effect to know: one test run let the app sign in to Supabase, which created
          ONE extra anonymous profile row (no spots or alerts). Later runs used a fake
          sign-in. Not removed; say the word and Claude deletes it.
-       - Slides 3, 5 and 6 show a lot of empty dark space under the content: that is the
-         stretched layout on short screens, shown as it is.
+       - Slides 2, 3 and 6 show empty dark space under the content: that is the stretched
+         layout on short screens, shown as it is.
 8. [ ] Archive in Xcode with test ads off, upload to TestFlight.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
