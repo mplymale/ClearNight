@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 7:25 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Next: Mike archives and uploads (step 8). **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 7:30 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Next: Mike archives and uploads (step 8), then Claude attaches the build and the screenshots. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -172,6 +172,21 @@ Release (Mike uploads; Claude does not):
        - Slides 2, 3 and 6 show empty dark space under the content: that is the stretched
          layout on short screens, shown as it is.
 8. [ ] Archive in Xcode with test ads off, upload to TestFlight.
+       Mike started the archive Dec 5, 7:26 PM. Reminder given: Stop the simulator run and set
+       the destination to "Any iOS Device (arm64)" first (Archive is greyed out on a simulator).
+       Build number 37 is fine: checked TestFlight at 7:29 PM, the newest build Apple has is
+       1.0.7 (35), "Ready to Submit" (so that EAS build did reach Apple after all); no 1.1.0
+       build yet.
+8c. [x] **Version 1.1.0 created in App Store Connect, Dec 5, 7:29 PM (Mike, 7:26 PM: "go ahead
+       and create a new version in connect while I do this").** Status "Prepare for
+       Submission". "What's New in This Version" holds the drafted text plus one added line,
+       "ClearNight now runs on iPad." (Claude's addition; Mike to confirm). Saved and re-read
+       after a reload. First attempt typed into the old 1.0.6 text that Apple pre-fills; caught
+       and replaced before saving. NOT done: build not attached (none uploaded yet), no
+       screenshots uploaded, description / keywords / promotional text untouched, "Add for
+       Review" NOT pressed. Notices on the page, none blocking: age-rating answers (location
+       sharing, dating) due by Jan 15, 2027; two China mainland filings due Jan 31, 2027;
+       Apple's holiday notice on the Apps page says review may be slower around late December.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
