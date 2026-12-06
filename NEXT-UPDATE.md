@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 6, 2026, 11:04 AM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says it looks good on iPhone and iPad. Build 38 is uploaded and attached to 1.1.0 in place of 37 (11:04 AM). Next: Claude redoes three slides, Mike tests and submits himself. **Start with "Where we are" just below.**_
+_Last updated Dec 6, 2026, 11:38 AM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says it looks good on iPhone and iPad. Build 38 is uploaded and attached to 1.1.0 in place of 37 (11:04 AM). Screenshots redone for build 38 and uploaded in Mike's order (8m, 11:38 AM). Next: Mike tests build 38 from TestFlight and presses Add for Review himself. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -340,6 +340,39 @@ Release (Mike uploads; Claude does not):
       hold the older build, so Xcode's destination must be switched to a simulator first.
     - **Options shown to Mike** on a design canvas ("ClearNight Forecast actions: options"): A one
       row of chips (picked), B icons in the header, C row under the tiles.
+8m. [x] **Screenshots redone for build 38 and uploaded, Dec 6, 11:38 AM (Mike, 11:05 AM: "yes and
+    also dont forget to attach the new screens for approval in connect"; "keep the exact order I
+    have them in connect now as well"; 11:28 AM: "im stepping out to run errands. please finish
+    everything while im out").** Add for Review NOT pressed.
+    - **Five slides per device were affected, not three:** both Forecast screens (old link rows),
+      the conditions sheet (old rows blurred behind it), Target (dashes) and Map (no search).
+      Alert and Spots were unchanged and were re-uploaded as they were.
+    - **New captures (build 38 code, Release, simulators):**
+      iPhone 17 Pro Max: home = Grand Canyon NP tonight (Excellent, 7:43pm-6:43am); "Any dark
+      site" = Death Valley NP tonight (was Deerlick, which is clouded out tonight, "No window");
+      target = Triangulum Galaxy (Magnitude 5.7, Apparent size 62'); conditions = Grand Canyon
+      light pollution sheet; map = search "Death Valley" with its two results, no keyboard.
+      iPad Pro 13-inch: home = Acworth, MONDAY selected (tonight is Fair, 73% cloud; Monday
+      Excellent, as the old iPad slide also showed a later day); "Any dark site" = Death Valley
+      NP tonight; target = Andromeda Galaxy (3.4, 178'); conditions = Acworth light pollution
+      sheet; map = Southeast US with search "Death Valley" (on-screen keyboard hidden for the
+      capture, then turned back on).
+    - **Figma** (same file): the five screens on both pages replaced; headlines and sublines
+      unchanged.
+    - **Files on the Mac:** `Appstore_screenshots/b38/` with `iphone_sim/`, `ipad_sim/` (bare
+      captures), `iphone_framed/` (1320 x 2868), `iphone_upload_1206x2622/` (what Apple has),
+      `ipad_framed/` (2064 x 2752). The older sets in `iphone/` and `ipad/` are left as they were.
+    - **App Store Connect:** in each slot, Remove All (the old images stay in the Asset Library),
+      then the seven uploaded one at a time in Mike's order: home, map, target, conditions,
+      alert, spots, locations. Checked after a reload: iPhone 7 of 10 and iPad 7 of 10, in
+      order. Build 38 still attached. Nothing else on the page changed.
+    - **Seen once on iPad, not investigated:** from a target opened on Forecast, the top-left
+      "< Tonight" link opened "Tonight's Plan" (empty) instead of going back to Forecast; its
+      own back then returned to Forecast. Not checked on iPhone. Not a blocker; for after
+      submission.
+    - **Left on the Mac:** Xcode destination is now the "iPad Pro 13-inch (M5)" simulator (set
+      "Any iOS Device (arm64)" before any archive); both simulators open; Simulator Screenshot
+      files on the Desktop (Claude cannot delete there).
     - **Follow-on:** the Forecast screenshot slide (iPhone and iPad) must show the chips.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
