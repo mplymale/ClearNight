@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 6, 2026, 9:54 AM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Next: Mike's TestFlight pass (step 9), then his OK to submit. **Start with "Where we are" just below.**_
+_Last updated Dec 6, 2026, 9:58 AM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Next: Mike's TestFlight pass (step 9), then his OK to submit. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -243,6 +243,33 @@ Release (Mike uploads; Claude does not):
          `_to_delete/iphone-shot-extras/`.
        - Could not do in the simulator from the background: swipes and scrolling, and closing
          the factor sheet (the app had to be relaunched). No effect on the results.
+8h. [x] **Full check of App Store Connect before Mike submits, Dec 6, 9:58 AM (Mike, 9:56 AM:
+       "double check everything in connect. I will submit myself when done").** Mike will press
+       Add for Review himself.
+       IN PLACE: version 1.1.0 "Prepare for Submission"; build 37 attached; What's New is the
+       1.1 text (1,212 characters, iPad line in, no old 1.0.6 text); nothing unsaved; iPhone and
+       iPad screenshots 7 each, same order after Mike's own re-arrange: home, map, target,
+       conditions, alert, spots, locations; header and search-results images present (the
+       brand images from before, not screenshots, nothing to select); keywords, URLs,
+       copyright, contact details filled; sign-in not required (correct); release set to
+       "Automatically release this version" and "all users immediately".
+       NOT RIGHT YET, for Mike to decide (nothing changed by Claude):
+       (1) App Review notes are still the 1.0.6/1.0.7 ones (AdMob, Siri, trial fix). They
+           should describe 1.1.0. Draft given to Mike in chat.
+       (2) Description is the old one: no Tonight, map, widget, new alerts or iPad.
+           Promotional Text is empty. Neither blocks review.
+       (3) Automatic release: the update goes live the moment Apple approves. The website
+           privacy page with the device-details wording is still unpublished, so publish it
+           first or switch to manual release.
+       (4) App Privacy label: device model, iOS version and screen size are now sent with
+           analytics but no matching data type is declared (declared: Advertising Data, User
+           ID, Purchase History, Other User Content, Precise Location, Product Interaction,
+           Device ID). Probably wants "Other Diagnostic Data" or "Other Data" for Analytics,
+           not linked. Mike's declaration to make; Claude is not a lawyer.
+       (5) Build 37 shows a dash for Magnitude and Apparent size on the top target (see 8g).
+       (6) iPhone Duo slot is empty (Apple scales from the iPhone set).
+       (7) TestFlight pass (step 9): Mike has not reported the result.
+       Not due now: age-rating answers (Jan 15, 2027), China filings (Jan 31, 2027).
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
