@@ -97,6 +97,15 @@ function BellIcon({ active, color }: { active: boolean; color: string }) {
   );
 }
 
+function MapPinIcon({ color }: { color: string }) {
+  return (
+    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={12} cy={10} r={2.5} stroke={color} strokeWidth={2} />
+    </Svg>
+  );
+}
+
 function LockIcon({ color }: { color: string }) {
   return (
     <Svg width={12} height={14} viewBox="0 0 12 14" fill="none">
@@ -438,6 +447,20 @@ export default function HomeScreen() {
         )}
 
         <ShareForecast loc={loc} day={day} verdict={verdict} color={nightVision ? NV_ACCENT : verdict.accent} userId={user?.id} />
+        <TouchableOpacity
+          style={styles.mapLinkRow}
+          onPress={() => {
+            track('forecast_see_on_map', user?.id ?? null, {});
+            router.navigate({ pathname: '/map', params: { focusLat: String(loc.latitude), focusLon: String(loc.longitude), focusName: loc.name, focusRegion: loc.region ?? '', focusBortle: String(loc.bortle), focusT: String(Date.now()) } });
+          }}
+          activeOpacity={0.7}
+          hitSlop={{ top: 8, bottom: 8, left: 20, right: 20 }}
+          accessibilityRole="button"
+          accessibilityLabel="See this spot on the dark sky map"
+        >
+          <MapPinIcon color={nightVision ? NV_ACCENT : verdict.accent} />
+          <Text style={[styles.locationBellText, { color: nightVision ? NV_ACCENT : verdict.accent }]}>See on dark map</Text>
+        </TouchableOpacity>
 
         {/* Trial banner — only while actually on trial, not once subscribed */}
         {status === 'trial' && !hasActivePurchase && (
@@ -743,6 +766,14 @@ const styles = StyleSheet.create({
     gap: 7,
     paddingVertical: 10,
     paddingHorizontal: 4,
+  },
+  mapLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    paddingTop: 2,
+    paddingBottom: 10,
   },
   locationBellText: {
     fontFamily: 'HankenGrotesk_400Regular',

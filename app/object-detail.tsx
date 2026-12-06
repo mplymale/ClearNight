@@ -309,8 +309,10 @@ function ObjectDetailContent() {
   const peakTime = obj.peakTime;
   const transit = obj.transit;
   const altCurve = obj.altCurve;
-  const mag = isPrime ? '—' : String((obj as typeof loc.objects[0]).mag);
-  const size = isPrime ? '—' : (obj as typeof loc.objects[0]).size;
+  const primeMag = isPrime ? (obj as typeof loc.prime).mag : undefined;
+  const primeSize = isPrime ? (obj as typeof loc.prime).size : undefined;
+  const mag = isPrime ? (primeMag != null && Number.isFinite(primeMag) ? String(primeMag) : '—') : String((obj as typeof loc.objects[0]).mag);
+  const size = isPrime ? (primeSize || '—') : (obj as typeof loc.objects[0]).size;
   const shower = isPrime ? null : meteorInfo(obj as typeof loc.objects[0]);
   // Space stations: passes change every night, so the week strip shows each
   // night's own best pass rather than recomputing from fixed sky coordinates.

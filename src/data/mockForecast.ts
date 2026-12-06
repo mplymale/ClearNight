@@ -72,6 +72,9 @@ export interface PrimeTarget {
   altCurve: AltPoint[];
   raHours?: number;
   decDeg?: number;
+  /** Catalog magnitude and apparent size, when the prime target is a catalog object or planet. */
+  mag?: number;
+  size?: string;
 }
 
 export interface Location {

@@ -9,7 +9,7 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#04060e",
     "ios": {
-      "buildNumber": "37",
+      "buildNumber": "38",
       "bundleIdentifier": "com.clearnight.app",
       "supportsTablet": true,
       "requireFullScreen": false,

@@ -157,6 +157,8 @@ function skyObjectToPrime(obj: SkyObject): PrimeTarget {
     altCurve: obj.altCurve,
     raHours: obj.raHours,
     decDeg: obj.decDeg,
+    // A meteor shower's "mag" and "size" hold other things (prominence, rate), so leave those out.
+    ...(obj.type === 'Meteor shower' || obj.size.startsWith('ZHR') ? {} : { mag: obj.mag, size: obj.size }),
   };
 }
 

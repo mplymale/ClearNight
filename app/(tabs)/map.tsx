@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Keyboard, Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Location from 'expo-location';
 import Svg, { Path } from 'react-native-svg';
 import { WebView } from 'react-native-webview';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocations } from '../../src/context/LocationsContext';
 import { useSubscription } from '../../src/context/SubscriptionContext';
@@ -33,8 +33,27 @@ const STYLE = 'https://tiles.openfreemap.org/styles/dark';
 // Bortle 1 (darkest) .. 9 (city) colors, dark blue to orange.
 export const BORTLE_COLORS = ['#1b2a6b', '#1b2a6b', '#2c5aa0', '#3f8fb0', '#5fb58a', '#c9c85a', '#e0a040', '#e07a30', '#e05a30', '#d03a30'];
 
+interface SearchHit {
+  key: string;
+  name: string;
+  region: string;
+  lat: number;
+  lon: number;
+  /** Set for certified dark sky places, which carry their own Bortle class. */
+  bortle?: number;
+}
+
+// Certified dark sky places match instantly, with no network call.
+function searchDarkSkyPlaces(q: string): SearchHit[] {
+  const lower = q.toLowerCase();
+  return DARK_SKY_PLACES
+    .filter((p) => p.name.toLowerCase().includes(lower) || p.state.toLowerCase().includes(lower))
+    .slice(0, 3)
+    .map((p) => ({ key: `dsp-${p.name}`, name: p.name, region: p.state, lat: p.lat, lon: p.lon, bortle: p.bortle }));
+}
+
 interface Selected {
-  kind: 'place' | 'spot' | 'pin';
+  kind: 'place' | 'spot' | 'pin' | 'search';
   name: string;
   region: string;
   bortle: number;
@@ -101,6 +120,14 @@ window.showMe=function(lon,lat,auto){
   if(auto&&touched)return;
   map.flyTo({center:[lon,lat],zoom:auto?7:Math.max(map.getZoom(),8),duration:auto?600:900});
 };
+// Go to a searched place or a saved spot. Counts as the person moving the map,
+// so the centering-on-open above never pulls it away again.
+window.goTo=function(lon,lat,pin){
+  if(!ready)return;
+  touched=true;
+  map.getSource('pin').setData({type:'FeatureCollection',features:pin?[{type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{}}]:[]});
+  map.flyTo({center:[lon,lat],zoom:Math.max(map.getZoom(),9),duration:900});
+};
 map.on('click',function(e){
   var hits=map.queryRenderedFeatures([[e.point.x-12,e.point.y-12],[e.point.x+12,e.point.y+12]],{layers:['spots','places']});
   if(hits.length){var p=hits[0].properties;var c=hits[0].geometry.coordinates;
@@ -123,6 +150,14 @@ export default function MapScreen() {
   const [mapReady, setMapReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const webRef = useRef<WebView>(null);
+  const [query, setQuery] = useState('');
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchNote, setSearchNote] = useState<string | null>(null);
+  const searchSeq = useRef(0);
+  // A spot the Forecast page asked to see ("See on dark map"), held until the map is ready.
+  const pendingFocus = useRef<Selected | null>(null);
+  const params = useLocalSearchParams<{ focusLat?: string; focusLon?: string; focusName?: string; focusRegion?: string; focusBortle?: string; focusT?: string }>();
 
   // No "ready" from the page after a while = it really didn't load.
   useEffect(() => {
@@ -174,6 +209,107 @@ export default function MapScreen() {
   };
   const isFree = status === 'free';
 
+  // Show a point's card and swap the quick Bortle estimate for the measured value.
+  const showPoint = (sel: Selected) => {
+    setSelected(sel);
+    skyAt(sel.lat, sel.lon).then((sky) => {
+      if (!sky) return;
+      setSelected((cur) => (cur && cur.lat === sel.lat && cur.lon === sel.lon ? { ...cur, bortle: sky.bortle, mag: sky.mag } : cur));
+    });
+  };
+
+  const goTo = (sel: Selected) => {
+    webRef.current?.injectJavaScript(`window.goTo&&window.goTo(${sel.lon},${sel.lat},${sel.kind === 'search' ? 'true' : 'false'});true;`);
+    showPoint(sel);
+  };
+
+  // "See on dark map" from the Forecast page: focusT changes on every tap.
+  useEffect(() => {
+    if (!params.focusT) return;
+    const lat = Number(params.focusLat);
+    const lon = Number(params.focusLon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const b = Number(params.focusBortle);
+    const sel: Selected = {
+      kind: 'spot',
+      name: String(params.focusName ?? 'Your spot'),
+      region: String(params.focusRegion ?? ''),
+      bortle: Number.isFinite(b) && b >= 1 && b <= 9 ? b : estimateBortle(lat, lon),
+      lat,
+      lon,
+    };
+    setQuery('');
+    setHits([]);
+    if (mapReady) goTo(sel); else pendingFocus.current = sel;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.focusT]);
+
+  // Debounced place search: dark sky places first (instant), then the phone's
+  // geocoder, the same approach as Add a Spot.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setHits([]);
+      setSearching(false);
+      setSearchNote(null);
+      return;
+    }
+    setSearching(true);
+    setSearchNote(null);
+    const mySeq = ++searchSeq.current;
+    const timer = setTimeout(async () => {
+      try {
+        const places = searchDarkSkyPlaces(q);
+        const matches = await Location.geocodeAsync(q);
+        if (searchSeq.current !== mySeq) return;
+        const resolved = await Promise.all(
+          matches.slice(0, 4).map(async (m): Promise<SearchHit | null> => {
+            try {
+              const [geo] = await Location.reverseGeocodeAsync({ latitude: m.latitude, longitude: m.longitude });
+              const name = geo?.city ?? geo?.subregion ?? geo?.name ?? q;
+              const region = geo?.region ?? geo?.country ?? '';
+              return { key: `${m.latitude},${m.longitude}`, name, region, lat: m.latitude, lon: m.longitude };
+            } catch {
+              return null;
+            }
+          })
+        );
+        if (searchSeq.current !== mySeq) return;
+        const seen = new Set<string>(places.map((r) => `${r.name}|${r.region}`));
+        const cities = resolved.filter((r): r is SearchHit => {
+          if (!r) return false;
+          const k = `${r.name}|${r.region}`;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+        const combined = [...places, ...cities];
+        setHits(combined);
+        if (combined.length === 0) setSearchNote('No matches found.');
+      } catch {
+        if (searchSeq.current === mySeq) {
+          // The geocoder failed (often: offline). Dark sky places still work.
+          const places = searchDarkSkyPlaces(q);
+          setHits(places);
+          if (places.length === 0) setSearchNote('Search failed. Check your connection.');
+        }
+      } finally {
+        if (searchSeq.current === mySeq) setSearching(false);
+      }
+    }, 550);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const pickHit = (h: SearchHit) => {
+    Keyboard.dismiss();
+    setQuery('');
+    setHits([]);
+    setSearchNote(null);
+    if (!mapReady) return;
+    track('map_search_picked', user?.id ?? null, { darkSkyPlace: h.bortle != null });
+    goTo({ kind: 'search', name: h.name, region: h.region, bortle: h.bortle ?? estimateBortle(h.lat, h.lon), lat: h.lat, lon: h.lon });
+  };
+
   const active = locations[Math.min(activeLocIndex, Math.max(0, locations.length - 1))];
 
   // Built once per set of spots, so selecting things doesn't reload the map.
@@ -209,7 +345,14 @@ export default function MapScreen() {
   const onMessage = (raw: string) => {
     let m: any;
     try { m = JSON.parse(raw); } catch { return; }
-    if (m.type === 'ready') { setMapReady(true); setFailed(false); centerOnOpen(); return; }
+    if (m.type === 'ready') {
+      setMapReady(true);
+      setFailed(false);
+      const focus = pendingFocus.current;
+      pendingFocus.current = null;
+      if (focus) goTo(focus); else centerOnOpen();
+      return;
+    }
     if (m.type === 'error') {
       if (mapReady) return;
       setFailed(true);
@@ -220,17 +363,13 @@ export default function MapScreen() {
     const lat = Number(m.lat);
     const lon = Number(m.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    Keyboard.dismiss();
     if (m.kind === 'pin') {
-      setSelected({ kind: 'pin', name: 'Dropped pin', region: `${lat.toFixed(3)}, ${lon.toFixed(3)}`, bortle: estimateBortle(lat, lon), lat, lon });
+      showPoint({ kind: 'pin', name: 'Dropped pin', region: `${lat.toFixed(3)}, ${lon.toFixed(3)}`, bortle: estimateBortle(lat, lon), lat, lon });
     } else {
-      setSelected({ kind: m.kind, name: String(m.name), region: String(m.region ?? ''), bortle: Number(m.bortle), lat, lon });
+      showPoint({ kind: m.kind, name: String(m.name), region: String(m.region ?? ''), bortle: Number(m.bortle), lat, lon });
     }
     track('map_point_selected', user?.id, { kind: m.kind });
-    // Swap the quick estimate for the real value from the sky-glow data.
-    skyAt(lat, lon).then((sky) => {
-      if (!sky) return;
-      setSelected((cur) => (cur && cur.lat === lat && cur.lon === lon ? { ...cur, bortle: sky.bortle, mag: sky.mag } : cur));
-    });
   };
 
   const alreadySaved = !!selected && locations.some((l) => l.name === selected.name || (Math.abs(l.latitude - selected.lat) < 1e-4 && Math.abs(l.longitude - selected.lon) < 1e-4));
@@ -270,7 +409,46 @@ export default function MapScreen() {
           don't break dark adaptation. Doesn't take touches. */}
       {nightVision && <View pointerEvents="none" style={styles.nvWash} />}
 
-      <View style={[styles.header, { top: insets.top + 8 }]} pointerEvents="box-none">
+      <View style={[styles.top, { top: insets.top + 8 }]} pointerEvents="box-none">
+        {!failed && (
+          <View style={[styles.searchBox, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+              <Path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3" stroke={textFaint} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+            <TextInput
+              style={[styles.searchInput, { color: textPrimary }]}
+              placeholder="Search a place or park..."
+              placeholderTextColor={textFaint}
+              value={query}
+              onChangeText={setQuery}
+              returnKeyType="search"
+              autoCorrect={false}
+              autoCapitalize="words"
+              accessibilityLabel="Search the map"
+            />
+            {searching && <ActivityIndicator size="small" color={accent} />}
+            {!searching && query.length > 0 && (
+              <TouchableOpacity onPress={() => { setQuery(''); setHits([]); setSearchNote(null); }} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Clear search">
+                <Text style={[styles.close, { color: textFaint, paddingTop: 0 }]}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+        {!failed && (hits.length > 0 || searchNote) && (
+          <View style={[styles.results, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+            {hits.slice(0, 6).map((h, i) => (
+              <TouchableOpacity key={h.key} style={[styles.resultRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cardBorder }]} onPress={() => pickHit(h)} activeOpacity={0.7} accessibilityRole="button">
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.resultName, { color: textPrimary }]} numberOfLines={1}>{h.name}</Text>
+                  {!!h.region && <Text style={[styles.cardLine, { color: textDim }]} numberOfLines={1}>{h.region}</Text>}
+                </View>
+                {h.bortle != null && <Text style={[styles.resultTag, { color: accent, borderColor: accent }]}>Dark Sky</Text>}
+              </TouchableOpacity>
+            ))}
+            {hits.length === 0 && !!searchNote && <Text style={[styles.cardLine, { color: textDim, padding: 14 }]}>{searchNote}</Text>}
+          </View>
+        )}
+        <View style={styles.header} pointerEvents="box-none">
         <View style={[styles.legend, { backgroundColor: cardBg, borderColor: cardBorder }]}>
           <Text style={[styles.legendTitle, { color: textPrimary }]}>Dark sky map</Text>
           <View style={styles.ramp}>
@@ -295,6 +473,7 @@ export default function MapScreen() {
             )}
           </TouchableOpacity>
         )}
+        </View>
       </View>
 
       {failed && (
@@ -353,7 +532,14 @@ const styles = StyleSheet.create({
   map: { flex: 1, backgroundColor: '#080b12' },
   mapNv: { opacity: 0.85 },
   nvWash: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(150,20,0,0.45)' },
-  header: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  top: { position: 'absolute', left: 12, right: 12, gap: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1 },
+  searchInput: { flex: 1, fontFamily: 'HankenGrotesk_400Regular', fontSize: 16, paddingVertical: 0 },
+  results: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  resultRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
+  resultName: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 15, fontWeight: '600' },
+  resultTag: { fontFamily: 'HankenGrotesk_500Medium', fontSize: 11, borderWidth: 1, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
   legend: { flexShrink: 1, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 6 },
   legendTitle: { fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 15, fontWeight: '600' },
   ramp: { flexDirection: 'row', alignItems: 'center', gap: 3 },
