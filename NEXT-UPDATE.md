@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 6, 2026, 9:58 AM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Next: Mike's TestFlight pass (step 9), then his OK to submit. **Start with "Where we are" just below.**_
+_Last updated Dec 6, 2026, 10:03 AM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Next: Mike's TestFlight pass (step 9), then his OK to submit. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -270,6 +270,18 @@ Release (Mike uploads; Claude does not):
        (6) iPhone Duo slot is empty (Apple scales from the iPhone set).
        (7) TestFlight pass (step 9): Mike has not reported the result.
        Not due now: age-rating answers (Jan 15, 2027), China filings (Jan 31, 2027).
+8i. [x] **App Store Connect text updated and saved, Dec 6, 10:03 AM (Mike, 10:02 AM: "yes update
+       everything like I asked you to but do not submit for me").** Review notes now describe
+       1.1.0; Description rewritten in the same voice with Tonight, Dark Sky Map, Premium
+       alerts, widget and iPad (1,040 characters); Promotional Text filled (149 characters).
+       Checked after a reload. NOT changed, still Mike's call: automatic release, the App
+       Privacy label, the website privacy page. Add for Review NOT pressed.
+8j. [ ] **Two additions Mike is considering before submitting (10:02 AM), not started:**
+       (a) a search field on the Dark Sky Map; (b) a "See on map" link on Forecast. Claude's
+       read of the code: both small, no new native parts. (a) reuses the place search from
+       Add a Spot (`app/add-location.tsx`) and the map's existing fly-to; (b) opens the Map
+       tab centered on the current spot. They need build 38, a new phone test, and new Map
+       and Forecast slides. Build 38 could also carry the fix for the dashes on the top target.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
