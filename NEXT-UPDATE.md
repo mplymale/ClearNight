@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 5, 2026, 7:30 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Next: Mike archives and uploads (step 8), then Claude attaches the build and the screenshots. **Start with "Where we are" just below.**_
+_Last updated Dec 5, 2026, 7:35 PM: version 1.1.0 (37). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Nothing is uploaded to Apple as far as Claude knows. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Next: Mike archives and uploads (step 8), then Claude attaches the build. iPad screenshots are uploaded (8d). **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -187,6 +187,12 @@ Release (Mike uploads; Claude does not):
        Review" NOT pressed. Notices on the page, none blocking: age-rating answers (location
        sharing, dating) due by Jan 15, 2027; two China mainland filings due Jan 31, 2027;
        Apple's holiday notice on the Apps page says review may be slower around late December.
+8d. [x] **iPad screenshots uploaded to App Store Connect, Dec 5, 7:35 PM (Mike, 7:33 PM: "go
+       ahead and also upload the ipad screen you made").** The six slides from
+       `Appstore_screenshots/ipad/framed/` are in the 1.1.0 version's iPad 13" display slot,
+       in order 01 home to 06 spots ("6 of 10 App Screenshots"); checked after a page reload.
+       Apple uses this set for all iPad sizes. The iPhone slot still holds the July set (old
+       layout); the new "iPhone Duo" and Apple Watch slots were not touched.
 9. [ ] TestFlight build on the phone: real ads load (do not tap), purchase and restore, each
        alert arrives exactly once.
 10. [ ] Confirm the new events arrive in PostHog; Claude builds the dashboard.
