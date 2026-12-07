@@ -366,7 +366,25 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
       // evaluateAndSchedule() run racing this one during cold-start
       // hydration. Checked once per key since only "today" (dayIndex 0)
       // can ever hit the immediate-fire branches below.
-      const alreadyFiredToday = rec.lastImmediateFireDate === todayStr || firedTodayRef.current[key] === todayStr;
+      //
+      // A SCHEDULED fire from earlier today that has already gone off counts
+      // too. Without this, the first run after it fires (e.g. opening the
+      // app after dusk) drops the elapsed fire from `fires`, that state
+      // change re-runs this function, the next run no longer sees a fire
+      // for tonight, and the "fire now" branches below send a second alert
+      // for the same night. Recorded as the day's marker so it survives
+      // the elapsed fire leaving `fires` (and an app restart).
+      const nowMs = Date.now();
+      const scheduledFiredToday = rec.fires.some(
+        f => f.fireDateMs <= nowMs && new Date(f.fireDateMs).toDateString() === todayStr,
+      );
+      if (scheduledFiredToday && rec.lastImmediateFireDate !== todayStr) {
+        firedTodayRef.current[key] = todayStr;
+        dateUpdates[key] = todayStr;
+      }
+      const alreadyFiredToday = scheduledFiredToday
+        || rec.lastImmediateFireDate === todayStr
+        || firedTodayRef.current[key] === todayStr;
 
       // Plan the target fires first, without actually scheduling anything —
       // scheduleLocalAlert has a side effect (it creates a real OS
