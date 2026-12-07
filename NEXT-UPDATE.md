@@ -681,6 +681,24 @@ Ranked by fit with ClearNight's promise ("tell me when to look up") vs. cost:
    - Either way keep the ‹ › chevrons and dots, and consider a tap-to-open location picker on
      the location name, since swipes aren't discoverable.
 
+2. **Second alert when opening the app after dusk (found Dec 7, 6:34 PM; Mike: "sometimes it
+   send when i open the app").** NOT fixed yet; not in 1.1.0 (38).
+   - **Why (src/context/AlertsContext.tsx, evaluateAndSchedule):** the dusk alert fires on
+     schedule. Next time the app opens that night, the plan drops tonight's now-past fire, so
+     the saved `fires` list changes; that change re-runs the planner, which no longer sees a
+     fire for tonight, and `lastImmediateFireDate` was never set (only the "fire now" branch
+     sets it). The night still qualifies, so it sends a "fire now" alert 2 seconds later: a
+     second alert for the same night. Same pattern in the target, ISS and window branches.
+   - **Proposed fix:** before planning, if the alert has a saved fire from today whose time
+     has passed, count it as "already fired today" (set `lastImmediateFireDate`), so the
+     fire-now branch never adds a second one. Test: set an alert, let the dusk alert arrive,
+     reopen the app twice; expect no second alert.
+   - Server checked the same day: each phone's push address is in Supabase once, push-token
+     reclaim on reinstall works, and the server sent none of Mike's alerts (all came from the
+     phone). Two of Mike's own test alerts that could no longer send were deleted (Mike: "sure").
+     Mike's two devices (push addresses from Jul 22 and Jul 23) each have an Acworth alert, so
+     each alerts separately.
+
 Open question before committing to features: PostHog showed ~9 active people in 30 days (early
 Nov brief). With that few users, App Store visibility (screenshots not showing in search results)
 and sharing may matter more than new features.
