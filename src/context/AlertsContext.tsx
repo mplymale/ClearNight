@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AlertNavData, cancelAllLocalAlerts, cancelLocalAlert, ensureNotificationPermission, parseWindowEndDate, parseWindowStartDate, scheduleLocalAlert } from '../services/alertScheduling';
+import { AlertNavData, cancelAllLocalAlerts, cancelLocalAlert, ensureNotificationPermission, getScheduledAlertIds, parseWindowEndDate, parseWindowStartDate, scheduleLocalAlert } from '../services/alertScheduling';
 import { reclaimPushTokenIfPermitted, registerPushToken } from '../services/pushTokens';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
@@ -163,6 +163,16 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
   // ever lands.
   const evalSeqRef = useRef(0);
 
+  // Runs are also SERIALIZED (one at a time; see runEvaluate below). Before
+  // 1.1.1 two runs could overlap: both read the same old `fires`, both
+  // queued a full set of notifications, and the guard above then dropped
+  // the older run's record, so its notifications stayed queued, untracked,
+  // and arrived as duplicates. Now a run that is asked for while another is
+  // going is held, and done once after it, with the newest state.
+  const runningRef = useRef(false);
+  const rerunPendingRef = useRef(false);
+  const [rerunTick, setRerunTick] = useState(0);
+
   // Synchronous, in-memory guard against *multiple overlapping*
   // evaluateAndSchedule() calls -- normal during cold-start, where
   // locations/alerts hydrate in several stages -- each independently
@@ -299,6 +309,18 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
     registerPushToken().catch(() => {});
 
     const mySeq = ++evalSeqRef.current;
+
+    // Cancel any notification the phone has queued that no alert tracks:
+    // leftovers from overlapping runs in earlier versions, or from an alert
+    // removed while a run was going. Every local notification this app
+    // queues is an alert fire, and runs are serialized, so anything not in
+    // `fires` is a duplicate or stale.
+    const queued = await getScheduledAlertIds();
+    if (queued) {
+      const tracked = new Set(Object.values(alerts).flatMap(rec => rec.fires.map(f => f.notificationId)));
+      const orphans = queued.filter(id => !tracked.has(id));
+      if (orphans.length > 0) await Promise.all(orphans.map(id => cancelLocalAlert(id)));
+    }
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -676,11 +698,35 @@ export function AlertsProvider({ children }: { children: React.ReactNode }) {
   // effect living there silently stops firing while it's not focused. This
   // provider is always mounted above the navigator, so it isn't subject to
   // that freeze and reacts immediately regardless of which screen is up.
-  useEffect(() => {
-    if (locations.length > 0) {
-      evaluateAndSchedule();
+  const runEvaluate = async () => {
+    if (runningRef.current) {
+      rerunPendingRef.current = true;
+      return;
     }
-  }, [locations, alerts, quietStart, quietEnd, pushEnabled]);
+    runningRef.current = true;
+    try {
+      await evaluateAndSchedule();
+    } catch {
+      // A failed pass schedules nothing new; the next change re-runs it.
+    } finally {
+      runningRef.current = false;
+      if (rerunPendingRef.current) {
+        rerunPendingRef.current = false;
+        // Re-run through the effect, after React has applied this run's
+        // state, so the next pass sees the fires this one recorded.
+        setRerunTick(t => t + 1);
+      }
+    }
+  };
+
+  useEffect(() => {
+    // Not before saved alerts are loaded: the orphan clean-up in
+    // evaluateAndSchedule must see every alert's fires.
+    if (!hydrated) return;
+    if (locations.length > 0) {
+      runEvaluate();
+    }
+  }, [locations, alerts, quietStart, quietEnd, pushEnabled, hydrated, rerunTick]);
 
   const clearAlert = async (key: string) => {
     const existing = alerts[key];

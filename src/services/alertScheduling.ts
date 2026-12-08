@@ -70,11 +70,24 @@ export function parseWindowEndDate(label: string, now: Date = new Date()): Date 
   return result;
 }
 
-export async function ensureNotificationPermission(): Promise<boolean> {
-  const current: any = await Notifications.getPermissionsAsync();
-  if (current.granted || current.status === 'granted') return true;
-  const requested: any = await Notifications.requestPermissionsAsync();
-  return requested.granted || requested.status === 'granted';
+// One request at a time. Setting the first alert asks from two places at
+// once (saving the alert, and the scheduler); a second request made while
+// iOS is still showing the prompt could come back "not granted", which left
+// that first alert unscheduled until the app next refreshed. Every caller
+// now waits for the same answer.
+let permissionInFlight: Promise<boolean> | null = null;
+
+export function ensureNotificationPermission(): Promise<boolean> {
+  if (permissionInFlight) return permissionInFlight;
+  permissionInFlight = (async () => {
+    const current: any = await Notifications.getPermissionsAsync();
+    if (current.granted || current.status === 'granted') return true;
+    const requested: any = await Notifications.requestPermissionsAsync();
+    return requested.granted || requested.status === 'granted';
+  })().finally(() => {
+    permissionInFlight = null;
+  });
+  return permissionInFlight;
 }
 
 if (Platform.OS === 'android') {
@@ -124,6 +137,16 @@ export async function scheduleLocalAlert({ title, body, fireDate, quietStart, qu
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: fireDate },
   });
   return id;
+}
+
+/** Ids of every notification this app currently has queued on the phone. */
+export async function getScheduledAlertIds(): Promise<string[] | null> {
+  try {
+    const all = await Notifications.getAllScheduledNotificationsAsync();
+    return all.map((n: any) => n.identifier);
+  } catch {
+    return null; // Unknown (e.g. web): callers must not treat this as "none".
+  }
 }
 
 export async function cancelLocalAlert(id: string): Promise<void> {

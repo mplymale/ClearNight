@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 7, 2026, 6:45 PM: **1.1.0 (38) is LIVE on the App Store (Mike, 6:36 PM). Bug fix 1.1.1 (39) in code, see section 4, item 2.** Earlier, Dec 6, 2:00 PM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says it looks good on iPhone and iPad. Build 38 is uploaded and attached to 1.1.0 in place of 37 (11:04 AM). Screenshots redone for build 38 and uploaded in Mike's order (8m, 11:38 AM). Final check in App Store Connect passed (8n, 1:42 PM); What's New gained an Interests section (8o, 1:43 PM). Large-iPhone screenshot slot replaced; 1.1.0 was taken out of Mike's unsent draft to do it (8p, 2:00 PM). Next: Mike presses Add for Review again and submits. **Start with "Where we are" just below.**_
+_Last updated Dec 7, 2026, 6:45 PM: **1.1.0 (38) is LIVE on the App Store (Mike, 6:36 PM). Bug fix 1.1.1 (39) in code and tested in the simulator, see section 4, item 2. Version 1.1.1 created in App Store Connect (What's New + review notes saved, no build yet). Next: Mike archives and uploads 39; Claude attaches it; Mike submits.** Earlier, Dec 6, 2:00 PM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says it looks good on iPhone and iPad. Build 38 is uploaded and attached to 1.1.0 in place of 37 (11:04 AM). Screenshots redone for build 38 and uploaded in Mike's order (8m, 11:38 AM). Final check in App Store Connect passed (8n, 1:42 PM); What's New gained an Interests section (8o, 1:43 PM). Large-iPhone screenshot slot replaced; 1.1.0 was taken out of Mike's unsent draft to do it (8p, 2:00 PM). Next: Mike presses Add for Review again and submits. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -692,8 +692,30 @@ Ranked by fit with ClearNight's promise ("tell me when to look up") vs. cost:
    - Version 1.1.1, build 39: `app.json` (in git); local Xcode files `project.pbxproj` (app and
      widget) and `Info.plist` (not in git). In-app "What's new" card left at 1.1.0 (no new card
      for a bug fix). `ios/.xcode.env.local` still has `EXPO_PUBLIC_USE_TEST_ADS=false`.
-   - Checked: type-check clean, iOS bundle builds. NOT yet checked on a device: needs a dusk
-     alert to arrive, then the app opened afterwards (expect no second alert).
+   - **Second fix in 1.1.1, the likely main cause of doubles (found while testing, Dec 7, 7:27
+     PM):** the scheduler runs once per locations/alerts change, and on app open several runs
+     overlap. Each read the same old `fires`, each queued a full set of notifications, and the
+     newest-run guard then dropped the older run's record, so its notifications stayed queued,
+     untracked, and fired as identical duplicates. Now: (a) runs are serialized (`runEvaluate`:
+     a run asked for during another is held and done once afterwards through the effect, with
+     fresh state); (b) each run first cancels any queued notification that no alert tracks
+     (cleans the leftovers already on 1.1.0 phones); (c) the run waits until saved alerts are
+     loaded (`hydrated`); (d) `ensureNotificationPermission` shares one in-flight request, for
+     the first-alert bug below. Files: `src/context/AlertsContext.tsx`,
+     `src/services/alertScheduling.ts`.
+   - **First-alert bug (older, seen in the test):** on a fresh install the first alert set
+     stayed "Watching, no qualifying nights yet" with nothing scheduled after Allow on the
+     notification prompt, until something changed. Likely cause: two permission requests at
+     once (fix (d)). NOT re-tested (the simulator's permission could not be reset).
+   - **TESTED, Dec 7, iPad Pro 13-inch simulator, Release build of this code (shows Version
+     1.1.1):** Death Valley NP alert (score 92) scheduled 5 fires (tonight 8:02:41 PM ET). App
+     sent to the background; the alert arrived ONCE at 8:02 PM. App then killed and cold-started
+     at 8:03 PM (the exact case that sent a second alert before): no second alert; Supabase
+     shows tonight's fire dropped, `lastImmediateFireDate` = "Mon Dec 07 2026", the other 4
+     fires rescheduled, no new fire for tonight; lock screen shows one notification.
+     Type-check clean, iOS bundle builds. NOT reproduced: the overlapping-runs race itself (it
+     depends on timing); the old build was not run side by side (the iPhone simulator's
+     ClearNight icon could not be reached from the background).
    - Not covered (was already so, unchanged): opening after midnight compares calendar dates,
      so a fire from before midnight does not count for "today".
    - **Why (src/context/AlertsContext.tsx, evaluateAndSchedule):** the dusk alert fires on
