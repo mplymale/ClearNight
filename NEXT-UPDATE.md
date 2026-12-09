@@ -1,6 +1,6 @@
 # ClearNight: notes for the next big update
 
-_Last updated Dec 7, 2026, 6:45 PM: **1.1.0 (38) is LIVE on the App Store (Mike, 6:36 PM). Bug fix 1.1.1 (39) in code and tested in the simulator, see section 4, item 2. Version 1.1.1 created in App Store Connect (What's New + review notes saved). Build 39 uploaded by Mike (8:18 PM), Ready to Submit in TestFlight, attached to 1.1.1 and saved (checked after a reload, 8:23 PM). Next: Mike presses Add for Review, then Submit for Review.** Earlier, Dec 6, 2:00 PM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says it looks good on iPhone and iPad. Build 38 is uploaded and attached to 1.1.0 in place of 37 (11:04 AM). Screenshots redone for build 38 and uploaded in Mike's order (8m, 11:38 AM). Final check in App Store Connect passed (8n, 1:42 PM); What's New gained an Interests section (8o, 1:43 PM). Large-iPhone screenshot slot replaced; 1.1.0 was taken out of Mike's unsent draft to do it (8p, 2:00 PM). Next: Mike presses Add for Review again and submits. **Start with "Where we are" just below.**_
+_Last updated Dec 8, 2026, 10:04 PM: 1.1.1 is live. Added section 5 (double free trial, revisit next update; Mike: "Ill keep as is") and section 6 (Apple Ads test running since Dec 8, plus one line of code for the next build). Previous update, Dec 7, 2026, 6:45 PM: **1.1.0 (38) is LIVE on the App Store (Mike, 6:36 PM). Bug fix 1.1.1 (39) in code and tested in the simulator, see section 4, item 2. Version 1.1.1 created in App Store Connect (What's New + review notes saved). Build 39 uploaded by Mike (8:18 PM), Ready to Submit in TestFlight, attached to 1.1.1 and saved (checked after a reload, 8:23 PM). Next: Mike presses Add for Review, then Submit for Review.** Earlier, Dec 6, 2:00 PM: version 1.1.0, build 38 in code (37 is the build Apple has). iPad support is now SWITCHED ON in the project (Mike, 5:48 PM: "yes lets go ipad"), stretched layout, all four orientations on iPad, iPhone unchanged. Device details are in analytics. Both need a fresh build: nothing of this is in the build on Mike's phone yet. Mike ran it on iPad and reports it works (6:12 PM). iPad screenshots made from real iPad simulator captures (8b). Version 1.1.0 exists in App Store Connect with the What's New text (8c). Build 37 is uploaded and attached (8, 8e); iPhone and iPad screenshots are redone and uploaded, seven each (8g). Map search, See on dark map and the dash fix are in code as build 38 (8j). The Forecast links are now one row of chips, Alert / Map / Share (8l); Mike says it looks good on iPhone and iPad. Build 38 is uploaded and attached to 1.1.0 in place of 37 (11:04 AM). Screenshots redone for build 38 and uploaded in Mike's order (8m, 11:38 AM). Final check in App Store Connect passed (8n, 1:42 PM); What's New gained an Interests section (8o, 1:43 PM). Large-iPhone screenshot slot replaced; 1.1.0 was taken out of Mike's unsent draft to do it (8p, 2:00 PM). Next: Mike presses Add for Review again and submits. **Start with "Where we are" just below.**_
 
 _Two files since Dec 5: this one (status, open steps, what comes next) and `NEXT-UPDATE-HISTORY.md` (the finished Dec 4-5 detail: Next steps A-D, widget, launch alerts, push switch, baseline, section 0). Both are in git and both are copied to the Claude project ("ClearNight next release plan" and "ClearNight release plan history"). Where this file says a section is "below" and it is not here, it is in the history file._
 
@@ -737,3 +737,52 @@ Ranked by fit with ClearNight's promise ("tell me when to look up") vs. cost:
 Open question before committing to features: PostHog showed ~9 active people in 30 days (early
 Nov brief). With that few users, App Store visibility (screenshots not showing in search results)
 and sharing may matter more than new features.
+
+## 5. Monetization: new users get two free weeks before paying (revisit next update)
+
+Found by Mike, Dec 8, 2026. Decision for now (Mike, 10:02 PM): **"lets revisit on the next update. Ill keep as is."**
+
+- **What happens:** every new install gets the app's own 7-day premium trial
+  (`TRIAL_LENGTH_DAYS = 7` in src/context/SubscriptionContext.tsx, no card involved). After it
+  ends the app drops to the free tier. When the user then buys Annual, Apple's own 7-day free
+  introductory offer on `com.clearnight.app.premium.annual` starts, and the charge comes 7 days
+  later. So a paying user gets 14 days free.
+- **Why it is not simply a bug:** Apple's trial has the card on file and charges unless
+  cancelled; in RevenueCat on Dec 8, roughly 5 of 7 recent Annual trials converted
+  ($12.99-16.93). The app's own trial needs the user to come back and decide later, which
+  usually converts worse.
+- **Options discussed:**
+  - A. Drop the app's own trial: show the paywall with Apple's 7-day trial during onboarding,
+    free tier if skipped. Claude's lean; standard pattern, most revenue per install.
+  - B. Remove Apple's trial on Annual: buying after the app's trial charges right away. Ends the
+    double week but loses the trial that converts well.
+  - C. Keep both, reword the paywall honestly ("Start your free week").
+- **Timing:** not during the Apple Ads test (section 6), so the two changes do not mix in the
+  results. After the ~Dec 22 decision, ship it as its own before-and-after change.
+
+## 6. Apple Ads test (started Dec 8, 2026) and one line for the next build
+
+- **Running since Dec 8, ~9:35 PM ET** (Mike activated them): "ClearNight - US - Core (exact)"
+  $3/day, max CPT $0.45, 17 exact keywords; "ClearNight - US - Discovery (broad + Search Match)"
+  $1/day, max CPT $0.30. "ClearNight - US - Brand" built but left paused on purpose. Dive Tend's
+  three campaigns paused. Account: Strange Glyph, LLC, org 23001290. Max spend $4/day.
+- **Checks:** Friday Dec 11, 8:40 AM (are ads getting impressions?); weekly scheduled check
+  Mondays 7:52 AM; fix-or-continue decision ~Dec 22, judged on cost per install. Revenue from ad
+  installs can't be read until ~day 30-45 (sales arrive ~7 days after install via Apple's trial).
+- **Value per install is uncertain:** Apple's cohort chart says ~$1.00-1.10 by day 35; the
+  purchase-level data for Nov 8-Dec 7 (10 purchases, $97 proceeds, 175 downloads) says ~$0.55.
+- **Next build, add one line:** `Purchases.enableAdServicesAttributionTokenCollection()` right
+  after `Purchases.configure(...)` in src/context/SubscriptionContext.tsx. RevenueCat's Apple
+  Search Ads integration was added Dec 8 (basic part done) but needs this token from the app
+  before purchases can be tied to ad keywords.
+- **Checked Dec 8, all fine:** purchases work end to end (a test purchase by someone else started
+  an Annual trial and showed in RevenueCat within 2 minutes); RevenueCat starts at launch with the
+  production key; App Store notifications point at the right RevenueCat address; agreements, bank,
+  tax and all three products are active/approved. The 11-day gap with no sales (Nov 27-Dec 8)
+  looks like a slow stretch, not a fault.
+- **Screenshots "missing" in App Store search:** most likely normal iOS behavior. Since iOS 15 the
+  App Store hides screenshots for apps already installed on that device. To confirm, search on a
+  device without ClearNight. Apple Ads' preview does show the first three screenshots.
+- **Not fixed yet:** the PostHog connection to Claude reports an invalid access token; reconnect it
+  before checking paywall events.
+
